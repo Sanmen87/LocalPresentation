@@ -3,12 +3,16 @@ export interface Brief {
   source_text?: string; context_tokens?: number | null;
   semantic_design?: boolean; vision_review?: boolean; image_policy?: 'auto' | 'required' | 'off'; slide_image_policies?: Record<number, 'auto' | 'required' | 'off'>;
   composition_engine?: 'legacy' | 'v2';
+  typography_engine?: 'legacy' | 'v2'; typography_profile?: TypographyProfile;
   slide_count_mode?: 'exact' | 'target' | 'auto'; tolerance?: number; min_slides?: number; max_slides?: number;
   template_tint?: string | null;
   template_variant?: string | null; heading_font?: FontFamily | null; body_font?: FontFamily | null; typography_scale?: number; layout_choices?: Record<number, LayoutName>;
 }
 export type LayoutName = 'cover' | 'content' | 'closing' | 'split_media' | 'cards' | 'columns' | 'statement' | 'section'
-export type DesignSelection = Pick<Brief, 'style' | 'template_id' | 'template_tint' | 'template_variant' | 'heading_font' | 'body_font' | 'typography_scale' | 'layout_choices' | 'design_prompt' | 'include_images' | 'image_policy' | 'slide_image_policies' | 'semantic_design' | 'vision_review' | 'composition_engine'>
+export type DesignSelection = Pick<Brief, 'style' | 'template_id' | 'template_tint' | 'template_variant' | 'heading_font' | 'body_font' | 'typography_scale' | 'layout_choices' | 'design_prompt' | 'include_images' | 'image_policy' | 'slide_image_policies' | 'semantic_design' | 'vision_review' | 'composition_engine' | 'typography_engine' | 'typography_profile'>
+export type TypographyProfile = 'corporate' | 'editorial' | 'educational' | 'technological' | 'minimal' | 'marketing'
+export type TypographyRole = 'display' | 'hero_statement' | 'cover_title' | 'slide_title' | 'section_title' | 'card_title' | 'lead' | 'body_large' | 'body' | 'supporting_text' | 'caption' | 'eyebrow' | 'quote' | 'metric' | 'call_to_action' | 'footer'
+export interface TextStyle { version: '2.0'; role: TypographyRole; dominant: boolean; spans: {start:number;end:number;text:string;weight?:400|600|700|null;color?:string|null}[] }
 export interface OutlineSlide { title: string; purpose: string; bullets: string[]; notes: string; image_prompt: string }
 export interface Outline { slides: OutlineSlide[] }
 export interface Storyboard { version: '1.0'; status: 'draft' | 'approved' | 'designed'; outline: Outline; source_run_id?: string | null; provider: string; model: string; rewritten: Record<number, string> }
@@ -19,10 +23,11 @@ export interface BackgroundPattern { kind: 'grid' | 'dots'; color: string; opaci
 export interface BackgroundStyle { layers: GradientLayer[]; pattern?: BackgroundPattern | null }
 export type TemplateCategory = 'education' | 'business' | 'technology' | 'creative' | 'focus' | 'personal'
 export type FontFamily = 'Arial' | 'Georgia' | 'Verdana' | 'Tahoma' | 'Trebuchet MS' | 'Courier New'
-export interface FontAsset { id: string; project_id: string; name: string; family: string; byte_size: number; created_at: string }
+export interface FontAsset { id: string; project_id: string; name: string; family: string; byte_size: number; created_at: string; face?:string;weight_min?:number;weight_max?:number;requested_family?:FontFamily;substitution?:boolean;cyrillic?:boolean;requested_weight?:number;actual_weight?:number;weight_adjusted?:boolean }
 export interface Element {
   id: string; kind: 'text' | 'shape' | 'image' | 'connector'; role: 'eyebrow' | 'title' | 'body' | 'decoration' | 'footer';
   group_id?: string | null; shape_purpose?: 'decoration' | 'background_panel' | 'semantic_container' | 'diagram_node' | null;
+  text_style?: TextStyle | null; container_style?: 'panel' | 'plain' | null;
   x: number; y: number; width: number; height: number; z_index: number; text: string;
   font_family?: FontFamily | null; font_asset_id?: string | null; text_align?: 'left' | 'center' | 'right'; line_height?: number | null;
   font_size: number; color: string; fill: string; weight: 400 | 600 | 700; radius: number;
@@ -48,12 +53,12 @@ export interface Slide {
   semantic_kind?: 'text' | 'cards' | 'comparison' | 'process' | 'callout' | null; composition?: CompositionSpec | null;
 }
 export interface CompositionSpec {
-  version: '2.0'; layout_family: 'text-only' | 'media-left' | 'media-right' | 'media-bottom' | 'full-bleed-left' | 'full-bleed-right' | 'asymmetric-split' | 'hero-statement' | 'comparison' | 'bento' | 'process' | 'editorial' | 'cover' | 'closing';
-  visual_emphasis: 'title' | 'content' | 'media' | 'balanced'; media_placement: 'none' | 'left' | 'right' | 'bottom' | 'background'; media_aspect_ratio: 'auto' | '16:9' | '4:3' | '1:1' | '3:4'; content_density: 'airy' | 'regular' | 'compact'; alignment: 'left' | 'center' | 'right'; spacing: 'tight' | 'normal' | 'relaxed'; grouping: 'preserve' | 'rows' | 'grid'; typography_variant: 'display' | 'editorial' | 'compact';
+  version: '2.0' | '2.1'; layout_family: 'text-only' | 'media-left' | 'media-right' | 'media-bottom' | 'full-bleed-left' | 'full-bleed-right' | 'asymmetric-split' | 'hero-statement' | 'comparison' | 'bento' | 'process' | 'editorial' | 'cover' | 'closing';
+  visual_emphasis: 'title' | 'content' | 'media' | 'balanced' | 'key_statement' | 'question' | 'metric' | 'quote' | 'warning' | 'diagram' | 'call_to_action'; emphasis_quote?:string; media_placement: 'none' | 'left' | 'right' | 'bottom' | 'background'; media_aspect_ratio: 'auto' | '16:9' | '4:3' | '1:1' | '3:4'; content_density: 'airy' | 'regular' | 'compact'; alignment: 'left' | 'center' | 'right'; spacing: 'tight' | 'normal' | 'relaxed'; grouping: 'preserve' | 'rows' | 'grid'; typography_variant: 'display' | 'editorial' | 'compact';
 }
 export interface Theme { name: string; background: string; background_style?: BackgroundStyle | null; foreground: string; accent: string; surface: string; font: FontFamily; font_asset_id?: string | null }
 export interface Presentation {
-  schema_version: '1.7' | '1.8' | '1.9' | '1.10' | '1.11' | '1.12' | '1.13'; project_id: string; title: string; language: 'ru' | 'en'; width: 1280; height: 720;
+  schema_version: '1.7' | '1.8' | '1.9' | '1.10' | '1.11' | '1.12' | '1.13' | '1.14'; project_id: string; title: string; language: 'ru' | 'en'; width: 1280; height: 720;
   theme: Theme; slides: Slide[]; generation: Record<string, string>
 }
 export interface ImageAsset {

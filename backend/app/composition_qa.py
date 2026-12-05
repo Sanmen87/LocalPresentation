@@ -9,7 +9,7 @@ def overlap(a,b):
     return max(0,min(a.x+a.width,b.x+b.width)-max(a.x,b.x))*max(0,min(a.y+a.height,b.y+b.height)-max(a.y,b.y))
 
 
-def assess(deck,original,candidate,profile,measurements,preferred):
+def assess(deck,original,candidate,profile,measurements,preferred,typography_policy=None):
     critical=[];warnings=[];old={e.id:e for e in original.elements};new={e.id:e for e in candidate.elements}
     if old.keys()!=new.keys():critical.append('element_identity_changed')
     if Counter(e.text for e in original.elements if e.kind=='text')!=Counter(e.text for e in candidate.elements if e.kind=='text'):critical.append('text_changed')
@@ -27,6 +27,7 @@ def assess(deck,original,candidate,profile,measurements,preferred):
     texts=[e for e in candidate.elements if e.kind=='text'];media=[e for e in candidate.elements if e.kind=='image']
     for e in texts:
         floor=16 if e.role in ('footer','eyebrow') else 32 if e.role=='title' else 22
+        if typography_policy and e.text_style:floor=typography_policy.roles[e.text_style.role].minimum
         if e.font_size<floor:critical.append('small_text:'+str(e.id))
     for i,a in enumerate(texts+media):
         for b in (texts+media)[i+1:]:

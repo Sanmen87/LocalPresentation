@@ -31,7 +31,7 @@ def test_catalog_is_categorized_and_every_layout_instantiates(client):
         images = all(any(block.slot == 'image' for block in layout.elements) for layout in (spec.cover, spec.content, spec.closing))
         brief = Brief(name='Catalog', topic='Create teaching slides', slide_count=3, style='template', template_id=UUID(row['id']), include_images=images)
         deck = compose_template(str(uuid4()), brief, outline, 'mock', '', AppliedTemplate(template_id=UUID(row['id']), name=row['name'], spec=spec))
-        assert len(deck.slides) == 3 and deck.schema_version == '1.13'
+        assert len(deck.slides) == 3 and deck.schema_version == '1.14'
         assert len(deck.slides[1].elements) >= 2
         assert len(background_css(deck.theme.background, deck.theme.background_style)) < 4000
 

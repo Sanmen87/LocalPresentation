@@ -64,6 +64,8 @@ class Pipeline:
                 selected = Brief.model_validate({**project.brief, **design.model_dump(mode='json')})
                 if selected.composition_engine == 'v2' and not selected.semantic_design:
                     raise Conflict('Composition v2 requires semantic design')
+                if selected.typography_engine == 'v2' and (not selected.semantic_design or selected.composition_engine!='v2'):
+                    raise Conflict('Adaptive typography requires Composition Engine v2 and semantic design')
                 if any(i<1 or i>len(storyboard.outline.slides) for i in selected.slide_image_policies):raise Conflict('Номер слайда в настройках изображений отсутствует')
                 if selected.vision_review and (not selected.semantic_design or self.settings.provider == 'ollama'):
                     raise Conflict('Визуальная проверка требует смыслового дизайна и LM Studio с vision-моделью (или явного MOCK)')
@@ -88,6 +90,9 @@ class Pipeline:
                     run.artifacts = {**run.artifacts, 'visual_version': 3}
                     if project.brief.get('composition_engine') == 'v2':
                         run.artifacts['composition_version'] = '2.0'
+                        if project.brief.get('typography_engine')=='v2':
+                            from app.typography_policy import policy
+                            run.artifacts.update(composition_version='2.1',typography_version='2.0',typography_policy=policy(project.brief.get('typography_profile','educational')).model_dump(mode='json'))
                     if project.brief['style'] != 'custom': run.stage = 'visual'
                 run.artifacts = {**run.artifacts, 'outline': storyboard.outline.model_dump(mode='json'), 'storyboard': storyboard.model_dump(mode='json'),
                                  'content_provider': 'mock' if 'mock' in storyboard.rewritten.values() else storyboard.provider,
@@ -164,7 +169,7 @@ class Pipeline:
             if workflow == 'design': stages = ('design', 'compose', 'render') if brief.style == 'custom' else ('compose', 'render')
             if workflow == 'design' and artifacts.get('visual_version') in (1, 2, 3):
                 stages = (('design',) if brief.style == 'custom' else ()) + ('visual', 'compose', 'qa', 'render')
-                if artifacts.get('composition_version') == '2.0':
+                if artifacts.get('composition_version') in ('2.0','2.1'):
                     stages = (('design',) if brief.style == 'custom' else ()) + ('visual', 'composition', 'compose', 'qa', 'render')
             if workflow != 'design' and artifacts.get('planning_version'): stages = ('plan', *stages)
             for stage_index, stage in enumerate(stages):
@@ -301,9 +306,11 @@ class Pipeline:
                         artifacts['composition_partial'] = values
                         self.update(run_id, artifacts=dict(artifacts), progress=int((stage_index+len(values)/len(artifacts['outline']['slides']))*100/len(stages)))
                     async with self.resources.lease(provider):
+                        from app.schemas import CompositionSpec,AdaptiveCompositionSpec
                         artifact = await plan_composition(provider, Outline.model_validate(artifacts['outline']), artifacts['visual'], brief,
                             DesignProfile.model_validate(artifacts['design_profile']), artifacts.get('composition_partial', []), save_composition,
-                            context_length, output_tokens, self.settings.inference_timeout)
+                            context_length, output_tokens, self.settings.inference_timeout,
+                            spec_type=AdaptiveCompositionSpec if artifacts.get('typography_version') else CompositionSpec,typography_context=artifacts.get('typography_policy'))
                     artifacts.pop('composition_partial', None)
                 elif stage == "compose":
                     outline = Outline.model_validate(artifacts["outline"])
@@ -329,11 +336,24 @@ class Pipeline:
                             from app.design_system import DesignProfile
                             design_profile=DesignProfile.model_validate(artifacts['design_profile'])
                             deck=compose_base(deck,outline,artifacts['visual'],brief,provider_name,model,design_profile)
-                            if artifacts.get('composition_version') == '2.0':
+                            if artifacts.get('composition_version') in ('2.0','2.1'):
                                 if profile:deck=apply_profile(deck,profile)
                                 from app.composition import choose,input_hash
                                 from app.composition_layouts import annotate
                                 from app.schemas import CompositionSpec,Slide
+                                if artifacts.get('typography_version')=='2.0':
+                                    from app.schemas import AdaptiveCompositionSpec
+                                    from app.typography_contracts import TypographyPolicy
+                                    from app.typography_layout import assign_roles
+                                    from app.typography_fonts import Registry
+                                    from app.typography_engine import choose,checkpoint_hash
+                                    typography_policy=TypographyPolicy.model_validate(artifacts['typography_policy'])
+                                    for i,s in enumerate(deck.slides):deck.slides[i]=assign_roles(annotate(s,artifacts['visual'][i]),AdaptiveCompositionSpec.model_validate(artifacts['composition'][i]),typography_policy)
+                                    artifacts['typography_fonts']=await asyncio.to_thread(Registry(self.store,project_id).bind,deck,typography_policy,brief,artifacts.get('typography_fonts'))
+                                    checkpoint()
+                                    spec_type=AdaptiveCompositionSpec
+                                    input_hash=lambda s,sp,dp:checkpoint_hash(s,sp,dp,typography_policy)
+                                else:spec_type=CompositionSpec
                                 saved=artifacts.setdefault('composition_layout_partial',[])
                                 for index,slide in enumerate(deck.slides):
                                     slide=annotate(slide,artifacts['visual'][index])
@@ -341,7 +361,7 @@ class Pipeline:
                                     # original native input snapshot before verifying its hash.
                                     if index < len(saved):
                                         entry=saved[index];slide=Slide.model_validate(entry['input'])
-                                    spec=CompositionSpec.model_validate(artifacts['composition'][index])
+                                    spec=spec_type.model_validate(artifacts['composition'][index])
                                     if index<len(saved):
                                         if saved[index]['report']['input_sha256'] != input_hash(slide,spec,design_profile):raise ValueError('Composition checkpoint input changed')
                                         deck.slides[index]=Slide.model_validate(saved[index]['slide']);continue
@@ -355,7 +375,7 @@ class Pipeline:
                                     self.update(run_id, artifacts=dict(artifacts), progress=int((stage_index+(index+1)/len(deck.slides))*100/len(stages)))
                                 artifacts['composition_report']=[entry['report'] for entry in saved]
                                 artifacts.pop('composition_layout_partial',None);artifacts.pop('composition_failure',None)
-                                deck.generation['composition_version']='2.0'
+                                deck.generation['composition_version']=artifacts['composition_version']
                             else:
                                 saved=artifacts.setdefault('hybrid_partial',[])
                                 for index,slide in enumerate(deck.slides):
@@ -376,7 +396,7 @@ class Pipeline:
                     if brief.style == 'template' and artifacts['template'].get('spec', {}).get('style_profile'):
                         deck.generation['template_run_id'] = run_id
                     if profile:
-                        if artifacts.get('composition_version') != '2.0':deck = apply_profile(deck, profile)
+                        if artifacts.get('composition_version') not in ('2.0','2.1'):deck = apply_profile(deck, profile)
                         import json
                         deck.generation.update(style_profile_run_id=run_id, style_profile_sha256=hashlib.sha256(json.dumps(artifacts['style_profile'], sort_keys=True).encode()).hexdigest())
                     if artifacts.get('plan'):
@@ -395,7 +415,7 @@ class Pipeline:
                     images, fonts = AssetStore(self.store).loader(project_id), FontStore(self.store).loader(project_id)
                     partial = artifacts.get('qa_partial', {})
                     if not partial:
-                        if artifacts.get('composition_version') == '2.0':
+                        if artifacts.get('composition_version') in ('2.0','2.1'):
                             from app.renderers.engine import inspect_layout
                             adjustments=[]
                             overflows=await asyncio.to_thread(inspect_layout,deck,images,fonts)

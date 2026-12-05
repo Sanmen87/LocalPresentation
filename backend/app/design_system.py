@@ -100,7 +100,7 @@ def check_design(deck,profile):
             # Topmost authored solid surface behind the text center; gradients are
             # separately reviewed in actual rendered previews, not certified here.
             cx,cy=el.x+el.width/2,el.y+el.height/2
-            surfaces=[e for e in slide.elements if e.kind=='shape' and e.z_index<el.z_index and e.x<=cx<=e.x+e.width and e.y<=cy<=e.y+e.height]
+            surfaces=[e for e in slide.elements if e.kind=='shape' and e.container_style!='plain' and e.z_index<el.z_index and e.x<=cx<=e.x+e.width and e.y<=cy<=e.y+e.height]
             if surfaces:bg=max(surfaces,key=lambda e:e.z_index).fill
             ratio=contrast(el.color,bg);minimum=3 if el.font_size>=24 or (el.font_size>=18.67 and el.weight>=600) else 4.5
             if ratio<minimum:issues.append({'slide_id':str(slide.id),'element_id':str(el.id),'kind':'contrast','ratio':round(ratio,2),'minimum':minimum})

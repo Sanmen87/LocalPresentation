@@ -17,6 +17,8 @@ import { StylePanel } from './StylePanel'
 import { useWorkflowText } from './workflowText'
 import { LayerControls } from './LayerControls'
 import { moveLayer, orderedElements } from './layers'
+import { TextStyleControls } from './TextStyleControls'
+import { fontManifest, physicalWeight, withFont, typographySettings } from './typography'
 import { removeConnected } from './connectors'
 import type { LayerAction } from './layers'
 import { useText } from '../i18n'
@@ -39,6 +41,7 @@ export function PresentationEditor(props: Props) {
   const [backgroundScope, setBackgroundScope] = useState('theme')
   const [aiPending, setAiPending] = useState(false)
   const [imagePending, setImagePending] = useState(false)
+  const [fontNotice,setFontNotice]=useState('')
   const fonts = useQuery({ queryKey: ['fonts', projectId], queryFn: () => api<FontAsset[]>(`/projects/${projectId}/assets/fonts`) })
   const fontLoading = useProjectFonts(projectId, value, onError)
   const fontInput = useRef<HTMLInputElement>(null)
@@ -63,6 +66,7 @@ export function PresentationEditor(props: Props) {
     const next = structuredClone(value); const target = next.slides[index].elements.find(el => el.id === id)
     if (!target) return
     Object.assign(target, updates)
+    if (updates.text!==undefined && target.text_style && !updates.text_style) target.text_style.spans=[]
     if (target.kind === 'text' && target.role === 'title' && target.text.trim()) next.slides[index].title = target.text
     commit(next, remember)
   }
@@ -112,11 +116,20 @@ export function PresentationEditor(props: Props) {
   function addBlock(kind: BlockKind) {
     if (slide.elements.length + blockCost(kind) > 30) return onError(t.elementLimit)
     const added = createBlock(kind, value.theme, blockLabels, t.newText)
+    if(value.generation.typography_version==='2.0'){
+      const faces=Object.values(fontManifest(value))
+      for(const e of added)if(e.kind==='text'){
+        const face=faces.find(f=>physicalWeight(f,e.weight)===e.weight)||faces[0]
+        if(face){e.font_asset_id=face.id;e.font_family=null;e.weight=physicalWeight(face,e.weight);e.text_style={version:'2.0',role:e.weight>=600?'card_title':'body',dominant:false,spans:[]}}
+      }
+    }
     const next = structuredClone(value); next.slides[index].elements.push(...added)
     if (kind === 'rectangle' || kind === 'divider') next.slides[index].elements = moveLayer(next.slides[index].elements, added[0].id, 'under-text')
     setSelectedId((added.find(el => el.kind === 'text') || added[0]).id); setTab('properties'); commit(next)
   }
-  function applyFont(id: string, wholeDeck = false) {
+  function applyFont(id: string, wholeDeck = false, info?:FontAsset) {
+    const asset=info||fonts.data?.find(f=>f.id===id)||fontManifest(value)[id]
+    if(value.generation.typography_version==='2.0'&&asset){commit(withFont(value,asset,slide.id,element.id,wholeDeck));setTab('properties');return}
     if (wholeDeck) {
       const next = structuredClone(value); next.theme.font_asset_id = id
       for (const item of next.slides) for (const el of item.elements) if (el.kind === 'text') { el.font_asset_id = null; el.font_family = null }
@@ -124,9 +137,29 @@ export function PresentationEditor(props: Props) {
     } else if (element.kind === 'text') { patch(element.id, { font_asset_id: id, font_family: null }); setTab('properties') }
   }
   const fontUpload = useMutation({ mutationFn: (file: File) => uploadFont(projectId, revision, file),
-    onSuccess: asset => { client.setQueryData<FontAsset[]>(['fonts', projectId], previous => [...(previous || []), asset]); if (element.kind === 'text') applyFont(asset.id) },
+    onSuccess: asset => { client.setQueryData<FontAsset[]>(['fonts', projectId], previous => [...(previous || []), asset]); if (element.kind === 'text') applyFont(asset.id,false,asset) },
     onError: error => onError(error.message),
   })
+  const resolveFont=useMutation({mutationFn:({family,weight}:{family:FontFamily;weight:Element['weight']})=>api<FontAsset>(`/projects/${projectId}/assets/fonts/resolve`,'POST',{revision,family,weight}),
+    onSuccess:asset=>{client.invalidateQueries({queryKey:['fonts',projectId]});applyFont(asset.id,false,asset);setFontNotice(asset.substitution?`${asset.requested_family} → ${asset.face||asset.family}`:'')},onError:err=>onError(err.message)})
+  function selectFont(chosen:string){
+    if(chosen.startsWith('asset:')){applyFont(chosen.slice(6));return}
+    if(value.generation.typography_version==='2.0'){
+      if(!chosen&&value.theme.font_asset_id){applyFont(value.theme.font_asset_id);return}
+      resolveFont.mutate({family:(chosen||value.theme.font) as FontFamily,weight:element.weight});return
+    }
+    patch(element.id,{font_asset_id:null,font_family:chosen as FontFamily||null})
+  }
+  function selectWeight(weight:Element['weight']){
+    if(value.generation.typography_version==='2.0'){
+      const meta=fontManifest(value)[element.font_asset_id||'']||fonts.data?.find(f=>f.id===element.font_asset_id)
+      if(meta&&physicalWeight(meta,weight)!==weight){
+        if(meta.requested_family){resolveFont.mutate({family:meta.requested_family,weight});return}
+        onError('Requested weight is absent in this font. Select or upload the matching physical face.');return
+      }
+    }
+    patch(element.id,{weight})
+  }
   const upload = useMutation({
     mutationFn: async ({ file, targetId, slideId }: { file: File; targetId: string | null; slideId: string }) => ({ asset: await uploadImage(projectId, revision, file), targetId, slideId }),
     onSuccess: ({ asset, targetId, slideId }) => {
@@ -142,8 +175,8 @@ export function PresentationEditor(props: Props) {
       setSelected(targetIndex); setSelectedId(id); setTab('properties'); commit(next)
     }, onError: error => onError(error.message),
   })
-  useEffect(() => { onUploading(upload.isPending || fontUpload.isPending || prompt.isPending || aiPending || imagePending); return () => onUploading(false) }, [upload.isPending, fontUpload.isPending, prompt.isPending, aiPending, imagePending, onUploading])
-  const disabled = busy || saving || upload.isPending || fontUpload.isPending || fontLoading || prompt.isPending || aiPending || imagePending
+  useEffect(() => { onUploading(upload.isPending || fontUpload.isPending || resolveFont.isPending || prompt.isPending || aiPending || imagePending); return () => onUploading(false) }, [upload.isPending, fontUpload.isPending, resolveFont.isPending, prompt.isPending, aiPending, imagePending, onUploading])
+  const disabled = busy || saving || upload.isPending || fontUpload.isPending || fontLoading || resolveFont.isPending || prompt.isPending || aiPending || imagePending
   useEffect(() => {
     function key(event: globalThis.KeyboardEvent) {
       if (disabled || !(event.ctrlKey || event.metaKey) || (event.target instanceof HTMLElement && (event.target.closest('input,textarea,select') || event.target.isContentEditable))) return
@@ -180,7 +213,7 @@ export function PresentationEditor(props: Props) {
     <section className="canvas-panel"><div className="canvas-toolbar editor-toolbar"><div className="insert-actions"><button className="button primary small" disabled={disabled} onClick={() => setTab('blocks')}>{t.addBlock}</button><button className="button secondary small" disabled={disabled || slide.elements.length >= 30} onClick={addText}><Type size={15}/>{t.addText}</button><button className="button secondary small" disabled={disabled || slide.elements.length >= 30} onClick={() => chooseImage(null)}>{upload.isPending ? <Loader2 className="spin" size={15}/> : <ImagePlus size={15}/>} {t.addImage}</button></div><div>
       <button className="icon-button" aria-label={t.undo} disabled={disabled || !past.length} onClick={undo}><Undo2 size={17}/></button><button className="icon-button" aria-label={t.redo} disabled={disabled || !future.length} onClick={redo}><Redo2 size={17}/></button><button className="icon-button" aria-label={t.fullScreen} onClick={() => preview.current?.requestFullscreen().catch(error => onError(error.message))}><Maximize2 size={16}/></button></div></div>
       <LayerControls elements={slide.elements} selectedId={element.id} disabled={disabled} onMove={layer} onLayers={() => setTab('layers')}/>
-      <ImageGenerationPanel projectId={projectId} revision={revision} deck={value} slide={slide} element={element} disabled={busy || saving || upload.isPending || fontUpload.isPending || fontLoading || prompt.isPending || aiPending} onPending={setImagePending} onError={onError} onApply={updates => patch(element.id, updates)} onFocus={(slideId, elementId) => { const i = value.slides.findIndex(s => s.id === slideId); if (i >= 0) { setSelected(i); setSelectedId(elementId) } }}/>
+      <ImageGenerationPanel projectId={projectId} revision={revision} deck={value} slide={slide} element={element} disabled={busy || saving || upload.isPending || fontUpload.isPending || fontLoading || resolveFont.isPending || prompt.isPending || aiPending} onPending={setImagePending} onError={onError} onApply={updates => patch(element.id, updates)} onFocus={(slideId, elementId) => { const i = value.slides.findIndex(s => s.id === slideId); if (i >= 0) { setSelected(i); setSelectedId(elementId) } }}/>
       <EditorAIActions projectId={projectId} revision={revision} deck={value} slide={slide} elementId={element.id} disabled={disabled} onError={onError} onPending={setAiPending} onApply={(candidate, targetId) => {
         const next = structuredClone(value); const target = next.slides.find(item => item.id === candidate.id)
         if (!target) return
@@ -217,16 +250,16 @@ export function PresentationEditor(props: Props) {
         {backgroundScope === 'slide' && <button className="text-button" disabled={disabled || (slide.background == null && slide.background_style == null)} onClick={() => { const next = structuredClone(value); next.slides[index].background = null; next.slides[index].background_style = null; commit(next) }}>{t.inheritTheme}</button>}
       </Tabs.Content>
       <Tabs.Content value="fonts" className="inspector-content"><h2>{t.fonts}</h2><p className="inspector-hint">{t.fontHelp}</p><button className="button secondary" disabled={disabled} onClick={() => fontInput.current?.click()}>{fontUpload.isPending ? <Loader2 className="spin" size={16}/> : <Type size={16}/>} {t.uploadFont}</button>
-        {fonts.isPending ? <p role="status">{t.loading}</p> : fonts.isError ? <p role="alert">{fonts.error.message}</p> : !fonts.data?.length ? <p className="inspector-hint">{t.fontEmpty}</p> : <div className="font-library">{fonts.data.map(font => <article key={font.id}><strong>{font.family}</strong><small>{font.name}</small><div><button className="text-button" disabled={disabled || element.kind !== 'text'} onClick={() => applyFont(font.id)}>{t.applyToText}</button><button className="text-button" disabled={disabled} onClick={() => applyFont(font.id, true)}>{t.applyToDeck}</button></div></article>)}</div>}
+        {fonts.isPending ? <p role="status">{t.loading}</p> : fonts.isError ? <p role="alert">{fonts.error.message}</p> : !fonts.data?.length ? <p className="inspector-hint">{t.fontEmpty}</p> : <div className="font-library">{fonts.data.map(font => <article key={font.id}><strong>{font.face||font.family}</strong><small>{font.name}</small><div><button className="text-button" disabled={disabled || element.kind !== 'text'} onClick={() => applyFont(font.id)}>{t.applyToText}</button><button className="text-button" disabled={disabled} onClick={() => applyFont(font.id, true)}>{t.applyToDeck}</button></div></article>)}</div>}
       </Tabs.Content>
       <Tabs.Content value="properties"><div className="panel-heading"><h2>{t.elementProperties}</h2><span>{String(index + 1).padStart(2, '0')}</span></div><fieldset disabled={disabled} className="slide-fields element-fields">
       <label>{t.selectedElement}<select value={element.id} onChange={event => setSelectedId(event.target.value)}>{slide.elements.map(el => <option key={el.id} value={el.id}>{el.kind === 'image' ? t.image : el.kind === 'shape' ? t.shape : el.role === 'title' ? t.title : t.text} · {(el.alt || el.text).slice(0, 32)}</option>)}</select></label>
       {element.kind === 'text' && <><label>{element.role === 'title' ? t.title : t.text}<textarea id="element-text" rows={4} maxLength={element.role === 'title' ? 120 : 600} value={element.text} onChange={event => patch(element.id, { text: event.target.value })}/></label>
         <FontPicker label={t.fontFamily} value={element.font_asset_id ? `asset:${element.font_asset_id}` : element.font_family || ''} disabled={disabled}
           inherit={{ label: t.themeFont, family: textFont(value.theme) }} fonts={fonts.data || []} projectId={projectId} sampleText={element.text}
-          onChange={chosen => patch(element.id, chosen.startsWith('asset:') ? { font_asset_id: chosen.slice(6), font_family: null } : { font_asset_id: null, font_family: chosen as FontFamily || null })}/>
-        <div className="property-row"><label>{t.fontSize}<input type="number" min={16} max={100} value={element.font_size} onChange={event => patch(element.id, { font_size: clamp(Number(event.target.value) || 16, 16, 100) })}/></label><label>{t.textColor}<input type="color" value={element.color} onChange={event => patch(element.id, { color: event.target.value })}/></label></div>
-        <label>{t.fontWeight}<select value={element.weight} onChange={event => patch(element.id, { weight: Number(event.target.value) as Element['weight'] })}><option value={400}>{t.regular}</option><option value={600}>600</option><option value={700}>{t.bold}</option></select></label>
+          onChange={selectFont}/>
+        <p className="form-help" role="status">{fontNotice}</p><div className="property-row"><label>{t.fontSize}<input type="number" min={16} max={100} value={element.font_size} onChange={event => patch(element.id, { font_size: clamp(Number(event.target.value) || 16, 16, 100) })}/></label><label>{t.textColor}<input type="color" value={element.color} onChange={event => patch(element.id, { color: event.target.value })}/></label></div>
+        {value.generation.typography_version==='2.0'&&<TextStyleControls settings={typographySettings(value)} key={element.id} element={element} accent={value.theme.accent} onChange={updates=>patch(element.id,updates)} onError={onError}/>}<label>{t.fontWeight}<select value={element.weight} onChange={event => selectWeight(Number(event.target.value) as Element['weight'])}><option value={400}>{t.regular}</option><option value={600}>600</option><option value={700}>{t.bold}</option></select></label>
         <div className="property-row"><label>{t.alignment}<select value={element.text_align || 'left'} onChange={event => patch(element.id, { text_align: event.target.value as Element['text_align'] })}><option value="left">{t.alignLeft}</option><option value="center">{t.alignCenter}</option><option value="right">{t.alignRight}</option></select></label><label>{t.lineHeight}<input type="number" min={0.8} max={2.5} step={0.05} value={element.line_height ?? (element.role === 'title' ? 1.12 : 1.22)} onChange={event => patch(element.id, { line_height: clamp(Number(event.target.value) || 1.22, 0.8, 2.5) })}/></label></div></>}
       {element.kind === 'shape' && <label>{t.fillColor}<input type="color" value={element.fill} onChange={event => patch(element.id, { fill: event.target.value })}/></label>}
       {element.kind === 'connector' && <><p className="form-help">{t.connectionHelp}</p>{(['connector_from', 'connector_to'] as const).map(key => <label key={key}>{key === 'connector_from' ? t.connectionFrom : t.connectionTo}<select value={element[key] || ''} onChange={e => patch(element.id, { [key]: e.target.value })}>{slide.elements.filter(e => e.kind !== 'connector' && e.id !== element[key === 'connector_from' ? 'connector_to' : 'connector_from']).map((e, i) => <option key={e.id} value={e.id}>{e.text.slice(0, 40) || `${t.shape} ${i + 1}`}</option>)}</select></label>)}<label>{t.connectionColor}<input type="color" value={element.color} onChange={e => patch(element.id, { color: e.target.value })}/></label><label>{t.strokeWidth}<input type="number" min={1} max={12} value={element.stroke_width || 3} onChange={e => patch(element.id, { stroke_width: clamp(Number(e.target.value) || 1, 1, 12) })}/></label></>}

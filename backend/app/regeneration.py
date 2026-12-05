@@ -22,6 +22,8 @@ def patch_element(source, patch, accent=None):
         raise ValueError(f"Properties {sorted(invalid)} do not apply to a {source.kind} block")
     if "font_family" in changes:
         changes["font_asset_id"] = None
+    if 'text' in changes and changes['text']!=source.text and source.text_style:
+        changes['text_style']={**source.text_style.model_dump(),'spans':[]}
     photo={key:changes.pop(key) for key in ('photo_frame','photo_caption','photo_rotation','photo_color','photo_secondary_color','photo_caption_color') if key in changes}
     if photo:
         from app.photo_frames import style_element
@@ -67,6 +69,7 @@ def proposal(slide: Slide, result, element_id=None, trace: AITrace | None = None
             title = next((element for element in next_slide.elements if element.kind == "text" and element.role == "title"), None)
             if title:
                 title.text = result.title
+                if title.text_style:title.text_style.spans=[]
         else:
             title = next((element for element in next_slide.elements if element.kind == "text" and element.role == "title"), None)
             if title:

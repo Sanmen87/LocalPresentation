@@ -22,7 +22,7 @@ export function FontPicker({ label, value, onChange, disabled = false, inherit, 
   const options = [
     ...(inherit ? [{ value: '', label: inherit.label, family: inherit.family, asset: '' }] : []),
     ...builtInFonts.map(f => ({ value: f, label: f, family: `"${f}", sans-serif`, asset: '' })),
-    ...fonts.map(f => ({ value: `asset:${f.id}`, label: f.family, family: `"${fontAlias(f.id)}", sans-serif`, asset: f.id })),
+    ...fonts.map(f => ({ value: `asset:${f.id}`, label: f.face || f.family, family: `"${fontAlias(f.id)}", sans-serif`, asset: f.id })),
   ]
   const current = options.find(o => o.value === value)
   const visible = options.filter(o => o.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))

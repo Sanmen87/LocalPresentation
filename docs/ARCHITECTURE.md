@@ -1,5 +1,11 @@
 # Architecture and decisions
 
+Phase 4.2 adds opt-in composition 2.1 / typography 2.0: global role policies,
+native local text decisions, physical embedded font resolution, content-sized
+containers and measured typography scoring. IR 1.14 adds optional metadata;
+legacy contracts retain their paths. See
+[Adaptive typography](ADAPTIVE_TYPOGRAPHY_V2.md) for formulas, bounds and evidence.
+
 Phase 4.1 adds an explicitly opted-in spatial compiler after semantic planning.
 CompositionSpec 2.0 is separate from VisualSceneV3; native grouped IR is evaluated
 by a bounded candidate engine before commit. See

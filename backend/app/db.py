@@ -164,7 +164,7 @@ def run_data(run: Run) -> dict:
     return {**{key: getattr(run, key) for key in ("id", "project_id", "status", "stage", "progress", "sequence", "provider", "model", "attempts", "error", "created_at", "updated_at")},
             'workflow': run.artifacts.get('workflow', 'legacy'),
             'has_visual': bool(run.artifacts.get('visual_version')),
-            'has_composition': run.artifacts.get('composition_version') == '2.0',
+            'has_composition': run.artifacts.get('composition_version') in ('2.0','2.1'),
             "completed_slides": len((run.artifacts.get("outline") or run.artifacts.get("outline_partial") or {}).get("slides", [])),
             'has_planning': bool(run.artifacts.get('planning_version')), 'plan_ready': 'plan' in run.artifacts,
             'planned_slide_count': run.artifacts.get('plan', {}).get('slide_count'),

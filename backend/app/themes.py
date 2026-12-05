@@ -163,6 +163,9 @@ def restyle(deck, spec, selection):
             if e.kind == 'text':
                 if e.color.lower() in mapping:
                     e.color = new_colors.heading if e.role == 'title' else mapping[e.color.lower()]
+                if e.text_style:
+                    for span in e.text_style.spans:
+                        if span.color and span.color.lower() in mapping:span.color=mapping[span.color.lower()]
                 if e.font_asset_id is None and (e.font_family is None or e.font_family in old_font_set):
                     e.font_family = tokens.typography.heading_font if e.role == 'title' else tokens.typography.body_font
                 role = 'display' if e.role == 'title' and slide == result.slides[0] else 'title' if e.role == 'title' else 'caption' if e.role in ('footer', 'eyebrow') else 'body'

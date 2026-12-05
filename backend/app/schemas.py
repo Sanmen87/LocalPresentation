@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from app.typography_contracts import TextStyle,TypographyProfile
 
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
 TemplateCategory = Literal['education', 'business', 'technology', 'creative', 'focus', 'personal']
@@ -77,6 +78,8 @@ class Brief(Schema):
     slide_image_policies: dict[int,Literal['auto','required','off']] = Field(default_factory=dict,max_length=100)
     semantic_design: bool = False
     composition_engine: Literal['legacy', 'v2'] = 'legacy'
+    typography_engine: Literal['legacy','v2'] = 'legacy'
+    typography_profile: TypographyProfile = 'educational'
     vision_review: bool = False
 
     @model_validator(mode="after")
@@ -221,12 +224,20 @@ class CompositionSpec(Schema):
         return self
 
 
+class AdaptiveCompositionSpec(CompositionSpec):
+    version: Literal['2.1']='2.1'
+    visual_emphasis: Literal['title','content','media','balanced','key_statement','question','metric','quote','warning','diagram','call_to_action']='balanced'
+    emphasis_quote: str=Field(default='',max_length=120)
+
+
 class Element(Schema):
     id: UUID = Field(default_factory=uuid4)
     kind: Literal["text", "shape", "image", "connector"]
     role: Literal["eyebrow", "title", "body", "decoration", "footer"] = "body"
     group_id: str | None = Field(default=None, pattern=r'^[a-zA-Z0-9_-]{1,48}$')
     shape_purpose: Literal['decoration','background_panel','semantic_container','diagram_node'] | None = None
+    container_style: Literal['panel','plain'] | None = None
+    text_style: TextStyle | None = None
     x: float = Field(ge=0, le=1280)
     y: float = Field(ge=0, le=720)
     width: float = Field(gt=0, le=1280)
@@ -257,6 +268,13 @@ class Element(Schema):
 
     @model_validator(mode="after")
     def bounds(self):
+        if self.text_style:
+            if self.kind!='text':raise ValueError('Text style requires text')
+            previous=0
+            for span in self.text_style.spans:
+                if span.start<previous or span.end<=span.start or self.text[span.start:span.end]!=span.text:raise ValueError('Typography spans must quote nonoverlapping existing text by Unicode code-point offsets')
+                previous=span.end
+        if self.container_style and (self.kind!='shape' or self.shape_purpose not in ('semantic_container','background_panel')):raise ValueError('Container presentation requires a semantic/background panel')
         if self.shape_purpose and self.kind != 'shape':
             raise ValueError('Shape purpose requires a shape')
         if self.effects and self.kind not in ('image','shape'):raise ValueError('Block effects require an image or shape')
@@ -303,7 +321,7 @@ class Slide(Schema):
     background_style: BackgroundStyle | None = None
     ai: AITrace | None = None
     semantic_kind: Literal['text','cards','comparison','process','callout'] | None = None
-    composition: CompositionSpec | None = None
+    composition: CompositionSpec | AdaptiveCompositionSpec | None = None
 
     @model_validator(mode='after')
     def connector_endpoints(self):
@@ -315,7 +333,7 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.13"] = "1.13"
+    schema_version: Literal["1.14"] = "1.14"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
@@ -328,8 +346,8 @@ class Presentation(Schema):
     @model_validator(mode="before")
     @classmethod
     def migrate_v1(cls, value):
-        if isinstance(value, dict) and value.get("schema_version") in ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12"):
-            return {**value, "schema_version": "1.13"}
+        if isinstance(value, dict) and value.get("schema_version") in ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13"):
+            return {**value, "schema_version": "1.14"}
         return value
 
     @model_validator(mode="after")
@@ -633,8 +651,16 @@ class DesignSelection(Schema):
     slide_image_policies: dict[int,Literal['auto','required','off']]=Field(default_factory=dict,max_length=100)
     semantic_design: bool = False
     composition_engine: Literal['legacy', 'v2'] = 'legacy'
+    typography_engine: Literal['legacy','v2'] = 'legacy'
+    typography_profile: TypographyProfile = 'educational'
     vision_review: bool = False
     layout_choices: dict[int, Literal['cover', 'content', 'closing', 'split_media', 'cards', 'columns', 'statement', 'section']] = Field(default_factory=dict, max_length=100)
+
+
+class ResolveFontRequest(Schema):
+    revision:int=Field(ge=1)
+    family:FontFamily
+    weight:Literal[400,600,700]=400
 
 
 class DesignStart(RevisionRequest):

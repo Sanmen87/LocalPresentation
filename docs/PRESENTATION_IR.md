@@ -82,3 +82,15 @@ effects and fonts remain native editable IR. Older 1.0–1.12 documents validate
 upgrade; existing scene/partial-run contracts are unchanged. Templates retain
 the optional element metadata through their existing native block snapshots.
 See [Composition Engine v2](COMPOSITION_ENGINE_V2.md).
+
+## IR 1.14: adaptive native typography
+
+Migration 0019 changes only project/compose version headers. Optional text-only
+`text_style` version 2.0 stores a semantic role, dominant flag and validated exact
+Unicode-code-point spans (source quote, physical weight, hex color). Shape-only
+`container_style=panel|plain` changes painting while retaining group semantics.
+Slides accept CompositionSpec 2.0 or opt-in AdaptiveCompositionSpec 2.1 with
+extended visual emphasis and an exact emphasis quote. Native text/geometry/font
+IDs remain authoritative. Global policies and embedded face manifests are
+frozen in generation/run metadata. Old 1.0–1.13 documents and old workflows
+remain valid. See [Adaptive typography](ADAPTIVE_TYPOGRAPHY_V2.md).

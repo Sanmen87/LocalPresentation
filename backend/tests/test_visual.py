@@ -45,7 +45,7 @@ def test_visual_pipeline_preserves_approved_text_and_selects_meaning(client, app
     assert [s['kind'] for s in report['scenes']] == ['comparison', 'process', 'cards', 'callout', 'text']
     assert report['qa']['mock'] and report['qa']['vision_enabled'] and len(report['qa']['slides']) == 5
     assert not report['qa']['overflows']
-    assert final['presentation']['schema_version'] == '1.13'
+    assert final['presentation']['schema_version'] == '1.14'
     assert client.get(f'/api/runs/{uuid4()}/visual').status_code == 404
 
 

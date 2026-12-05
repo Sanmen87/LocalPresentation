@@ -1,5 +1,13 @@
 # Pipeline
 
+Opt-in `typography_engine=v2` extends the existing composition call with focus
+and quote hints. Native groups precede role assignment and local font binding;
+composition 2.1 evaluates up to six candidates with two batched measurement
+rounds in one Chromium context. Per-slide layouts and immutable font/policy
+snapshots resume without repeated model calls. Legacy composition 2.0 and Visual
+contracts keep their execution paths. See
+[Adaptive typography](ADAPTIVE_TYPOGRAPHY_V2.md).
+
 For new semantic design runs with `composition_engine=v2`, the separate recorded
 contract is `visual → composition → compose → qa → render` (optional custom
 `design` first). Composition planning and measured layout selection checkpoint

@@ -1,5 +1,64 @@
 # Implementation status
 
+## Adaptive Typography / Phase 4.2 — 2026-12-05
+
+- Branch `feature/adaptive-typography-v2` starts at accepted `18d683b`. The plan,
+  alternatives and affected files were recorded before runtime changes in
+  [ADAPTIVE_TYPOGRAPHY_V2.md](ADAPTIVE_TYPOGRAPHY_V2.md). IR 1.14 / migration 0019
+  adds optional native roles/spans/plain containers; old composition 2.0 and
+  Visual v1/v2/v3 keep their paths. New opt-in composition 2.1 / typography 2.0
+  uses at most six candidates, six probes per text and two measured rounds.
+- Nineteen before/after slides (accepted seven plus twelve authored required
+  cases) retain identical native text and assets. Embedded physical local faces,
+  Cyrillic/glyph/weight validation, exact quoted marks, editor properties,
+  undo/save/reload and PDF are implemented. No weights/fonts were downloaded and
+  no image generation started. A paired same-font benchmark and all artifacts
+  are under ignored `test-results/typography-v2`.
+- Final Windows full suite: **304 passed in 314.95s**; Linux runtime:
+  **303 passed, 1 skipped in 230.11s** (frontend-source parity is not packaged
+  in the backend image). Frontend: **50 passed in 9.47s**, production build
+  passed; ten exported schemas checked. The nineteen-slide browser test passed all custom native text faces,
+  highlight undo/redo/save/reload, nineteen-page PDF, 390px mobile and no JS
+  errors. New regression tests cover individual invalid candidate rejection and
+  focus selection for parallel/dense cards.
+- The actual six-slide Gemma pilot completed: **18 responses / zero repairs /
+  20,606 tokens / 138.291s reported provider latency**. Selected layout evaluation
+  took **5.4492s for 36 candidates**, with six contexts/twelve rounds. The run
+  exposed candidate-level geometry rejection and dense grouped-focus defects;
+  both were fixed, tested and resumed using six saved scenes/specs and two saved
+  layouts. Sampled attempts total **176.906s**, excluding maintenance gaps and
+  separate export; this is a resumed diagnostic run, not a clean speed test.
+- A separate same-font/asset nineteen-slide pair, with no simultaneous heavy
+  checks, measured legacy **16.0871s** versus adaptive **14.9197s** candidate
+  evaluation. Browser contexts: **23→19**, rounds **23→38**, extra model calls
+  **zero**. Observed Python/Chromium tree RSS peaks: **439,951,360→469,999,616
+  bytes**. This single ordered run does not establish a general speedup.
+- Actual real-pilot named LM Studio RSS peak: **15,189,348,352 bytes**; sampling
+  client peak **81,117,184 bytes**, host available RAM minimum **1,590,124,544
+  bytes**. These RSS figures can double-count shared pages, and client RSS does
+  not include the Docker backend. VRAM/utilization was not reliably measured.
+- Every nineteen-slide PNG and all six real-pilot PDF pages were inspected
+  individually. Question **52→84px**, thesis **31→72px**, metric **28→96px**;
+  dense grouped body **24→22px** preserves all text. All selected candidates
+  pass numeric bounds/overflow/contrast/group/link/asset checks. Three weight
+  sets change winners on seven slides; formulas and sensitivity are documented.
+  Some repeated accent/editorial treatments and intentional outer whitespace
+  remain. Three provider-authored Russian vision summaries contain mojibake;
+  native text/PDF remain correct. Commercial visual quality is not claimed.
+- Standard real browser smoke also passed generation/edit/reload/redesign,
+  three-page PDF and mobile width 390px. Owned QA projects were removed; a final
+  comparison against the pre-phase backup preserved **all ten application
+  tables / three user projects / forty templates**, except version headers
+  deliberately upgraded by migration 0019. User-owned model instances match
+  before/after; one backend process remains healthy at localhost:8080.
+- Evidence: `test-results/typography-v2/{baseline.pdf,typography-v2.pdf,
+  comparison-contact-sheet.png}`, old/new IR and per-slide PNG under
+  `baseline`, `matched-baseline`, `matched-after`; typography decisions,
+  composition/quality/performance/font/weight reports, `editor` browser evidence
+  and `real` actual model-call/resource/individual-page evidence. Artifacts and
+  local font binaries stay outside Git. Existing Vite chunk and dependency
+  deprecation warnings remain nonblocking.
+
 ## Composition Engine v2 / Phase 4.1 — 2026-12-05
 
 - Work is on `feature/composition-engine-v2`; the implementation plan and observed

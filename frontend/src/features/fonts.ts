@@ -1,3 +1,4 @@
+import { fontManifest } from './typography'
 import { useEffect, useState } from 'react'
 import { fetchFont } from '../api'
 import type { Element, FontFamily, Presentation, Theme } from '../types'
@@ -10,6 +11,7 @@ export function textFont(theme: Theme, element?: Element) {
 }
 export function useProjectFonts(projectId: string, deck: Presentation, onError: (message: string) => void) {
   const ids = [...new Set([deck.theme.font_asset_id, ...deck.slides.flatMap(slide => slide.elements.map(el => el.font_asset_id))].filter((id): id is string => !!id))].sort().join(',')
+  const descriptors = JSON.stringify(Object.fromEntries(Object.entries(fontManifest(deck)).map(([id,f]) => [id, f.weight_min && f.weight_max ? (f.weight_min===f.weight_max ? `${f.weight_min}` : `${f.weight_min} ${f.weight_max}`) : '100 900'])))
   const [loading, setLoading] = useState(false)
   useEffect(() => {
     if (!ids) return
@@ -18,10 +20,10 @@ export function useProjectFonts(projectId: string, deck: Presentation, onError: 
     setLoading(true)
     Promise.all(ids.split(',').map(async id => {
       const content = await fetchFont(projectId, id)
-      const face = await new FontFace(fontAlias(id), content, { weight: '100 900' }).load()
+      const face = await new FontFace(fontAlias(id), content, { weight: JSON.parse(descriptors)[id] || '100 900' }).load()
       if (active) { document.fonts.add(face); faces.push(face) }
     })).catch(error => { if (active) onError(error.message) }).finally(() => { if (active) setLoading(false) })
     return () => { active = false; faces.forEach(face => document.fonts.delete(face)) }
-  }, [projectId, ids, onError])
+  }, [projectId, ids, descriptors, onError])
   return loading
 }

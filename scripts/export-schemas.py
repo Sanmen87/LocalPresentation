@@ -6,13 +6,15 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend'))
-from app.schemas import CompositionSpec,DesignSelection,Presentation,ReferenceSettings,Storyboard,StyleProfile,TemplateSpec
+from app.schemas import AdaptiveCompositionSpec,CompositionSpec,DesignSelection,Presentation,ReferenceSettings,Storyboard,StyleProfile,TemplateSpec
+from app.typography_contracts import TypographyPolicy,TextStyle
 
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
     models={'presentation-ir':Presentation,'design-selection':DesignSelection,'reference-settings':ReferenceSettings,
-            'storyboard':Storyboard,'style-profile':StyleProfile,'template-spec-v2':TemplateSpec,'composition-spec-v2':CompositionSpec}
+            'storyboard':Storyboard,'style-profile':StyleProfile,'template-spec-v2':TemplateSpec,'composition-spec-v2':CompositionSpec,
+            'composition-spec-v2-1':AdaptiveCompositionSpec,'typography-policy-v2':TypographyPolicy,'text-style-v2':TextStyle}
     stale=[]
     for name,model in models.items():
         path=ROOT/'examples'/(name+'.schema.json');expected=model.model_json_schema()

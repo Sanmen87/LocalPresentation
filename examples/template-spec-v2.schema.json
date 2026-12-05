@@ -357,6 +357,33 @@
           "default": null,
           "title": "Shape Purpose"
         },
+        "container_style": {
+          "anyOf": [
+            {
+              "enum": [
+                "panel",
+                "plain"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Container Style"
+        },
+        "text_style": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextStyle"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "x": {
           "maximum": 1280,
           "minimum": 0,
@@ -1376,6 +1403,115 @@
         "elements"
       ],
       "title": "TemplateLayout",
+      "type": "object"
+    },
+    "TextSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "maximum": 600,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "maximum": 600,
+          "minimum": 1,
+          "title": "End",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "enum": [
+                400,
+                600,
+                700
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "pattern": "^#[a-fA-F0-9]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "text"
+      ],
+      "title": "TextSpan",
+      "type": "object"
+    },
+    "TextStyle": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "role": {
+          "default": "body",
+          "enum": [
+            "display",
+            "hero_statement",
+            "cover_title",
+            "slide_title",
+            "section_title",
+            "card_title",
+            "lead",
+            "body_large",
+            "body",
+            "supporting_text",
+            "caption",
+            "eyebrow",
+            "quote",
+            "metric",
+            "call_to_action",
+            "footer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "dominant": {
+          "default": false,
+          "title": "Dominant",
+          "type": "boolean"
+        },
+        "spans": {
+          "items": {
+            "$ref": "#/$defs/TextSpan"
+          },
+          "maxItems": 8,
+          "title": "Spans",
+          "type": "array"
+        }
+      },
+      "title": "TextStyle",
       "type": "object"
     },
     "Theme": {

@@ -70,6 +70,7 @@ class MockProvider:
             if kind=='text' and payload['position']==1:family='cover'
             elif kind=='text' and payload['position']==payload['total']:family='closing'
             data={'layout_family':family,'media_placement':'right' if media else 'none'}
+            if payload.get('typography_profile'):data.update(version='2.1',emphasis_quote='')
         elif task in ('analysis', 'reduce'):
             items = payload['source']; events = []
             groups = [items[i:i + max(1, (len(items) + 7) // 8)] for i in range(0, len(items), max(1, (len(items) + 7) // 8))]

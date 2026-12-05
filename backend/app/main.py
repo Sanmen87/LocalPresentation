@@ -19,6 +19,7 @@ from app.fonts import FontStore, MAX_FONT_UPLOAD, normalize_font
 from app.pipeline import ACTIVE, Conflict, Pipeline
 from app.renderers.engine import browser_available, export_pdf, export_png, inspect_layout, render_html
 from app.schemas import AITrace, Brief, BriefUpdate, ElementPatch, ImagePrompt, ImagePromptRequest, Presentation, PresentationUpdate, RegenerateRequest, SaveTemplateRequest, SlideRewrite, TemplateCategoryUpdate
+from app.schemas import ResolveFontRequest
 from app.templates import TemplateStore, summary as template_summary
 from app.regeneration import cancellable, context as regeneration_context, proposal
 from app.materials import context_settings
@@ -268,6 +269,9 @@ def create_app(settings: Settings | None = None):
         updated_deck = update.presentation.model_copy(deep=True)
         updated_deck.slides = [candidate if item.id == candidate.id else item for item in updated_deck.slides]
         updated_deck = Presentation.model_validate(updated_deck.model_dump())
+        if update.presentation.generation.get('typography_version')=='2.0':
+            from app.typography_fonts import audit_deck
+            await asyncio.to_thread(audit_deck,updated_deck,fonts.loader(str(project_id)))
         with store.session() as session:
             editable(session, str(project_id), update.revision)
             assets.validate_references(session, updated_deck); fonts.validate_references(session, updated_deck)
@@ -419,7 +423,28 @@ def create_app(settings: Settings | None = None):
     async def list_fonts(project_id: UUID):
         with store.session() as session:
             get_project(session, str(project_id))
-            return [font_data(asset) for asset in session.scalars(select(FontAsset).where(FontAsset.project_id == str(project_id)).order_by(FontAsset.created_at))]
+            from app.typography_fonts import describe,public
+            return [{**font_data(asset),**public(describe(fonts.get(str(project_id),asset.id)))} for asset in session.scalars(select(FontAsset).where(FontAsset.project_id == str(project_id)).order_by(FontAsset.created_at))]
+
+    @app.get('/api/typography')
+    async def typography_catalog():
+        from app.typography_policy import PAIRS,policy
+        from app.typography_fonts import FILES,local_face,describe,public
+        def catalog():
+            faces=[]
+            for family in FILES:
+                try:
+                    meta=describe(local_face(family,400).read_bytes());faces.append(dict(requested_family=family,available=True,substitution=meta['family']!=family,**public(meta)))
+                except ValueError as error:faces.append(dict(requested_family=family,available=False,error=str(error)))
+            return {'version':'2.0','profiles':{name:policy(name).model_dump(mode='json') for name in PAIRS},'pairs':PAIRS,'local_faces':faces}
+        return await asyncio.to_thread(catalog)
+
+    @app.post('/api/projects/{project_id}/assets/fonts/resolve',status_code=201)
+    async def resolve_typography_font(project_id:UUID,request:ResolveFontRequest):
+        from app.typography_fonts import Registry
+        with store.session() as s:editable(s,str(project_id),request.revision)
+        result=await asyncio.to_thread(Registry(store,str(project_id)).resolve,request.family,request.weight,guard=lambda s:editable(s,str(project_id),request.revision))
+        store.mirror(str(project_id));return result
 
     @app.post("/api/projects/{project_id}/assets/fonts", status_code=201)
     async def upload_font(project_id: UUID, request: Request, revision: int = Query(ge=1), name: str = Query(default="font", min_length=1, max_length=200)):
@@ -429,6 +454,8 @@ def create_app(settings: Settings | None = None):
         with store.session.begin() as session:
             editable(session, str(project_id), revision)
             result = fonts.create(session, str(project_id), name, normalized)
+        from app.typography_fonts import describe,public
+        result={**result,**public(describe(normalized[0]))}
         store.mirror(str(project_id))
         return result
 
@@ -473,6 +500,7 @@ def create_app(settings: Settings | None = None):
                     'qa': run.artifacts.get('qa'), 'composition_version': run.artifacts.get('composition_version'),
                     'compositions': run.artifacts.get('composition', run.artifacts.get('composition_partial', [])),
                     'composition_report': run.artifacts.get('composition_report', []),
+                    'typography_version': run.artifacts.get('typography_version'), 'typography_fonts': run.artifacts.get('typography_fonts'),
                     'composition_failure': run.artifacts.get('composition_failure')}
 
     @app.get('/api/runs/{run_id}/source/{chunk_id}')

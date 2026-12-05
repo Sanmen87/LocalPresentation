@@ -220,6 +220,7 @@ def compose_template(project_id, brief, outline, provider, model, applied: Appli
             elif block.slot == "image":
                 if not brief.include_images: continue
                 element.asset_id = None; element.image_prompt = item.image_prompt; element.alt = item.title
+            if element.text_style and element.text!=block.element.text:element.text_style.spans=[]
             elements.append(Element.model_validate(element.model_dump()))
             id_map[block.element.id] = element.id
         if provider == "mock":

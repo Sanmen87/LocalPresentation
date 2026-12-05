@@ -147,6 +147,28 @@
       "title": "Composition Engine",
       "type": "string"
     },
+    "typography_engine": {
+      "default": "legacy",
+      "enum": [
+        "legacy",
+        "v2"
+      ],
+      "title": "Typography Engine",
+      "type": "string"
+    },
+    "typography_profile": {
+      "default": "educational",
+      "enum": [
+        "corporate",
+        "editorial",
+        "educational",
+        "technological",
+        "minimal",
+        "marketing"
+      ],
+      "title": "Typography Profile",
+      "type": "string"
+    },
     "vision_review": {
       "default": false,
       "title": "Vision Review",

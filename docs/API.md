@@ -1,5 +1,17 @@
 # API 0.1
 
+Phase 4.2 additionally accepts `design.typography_engine="v2"` and
+`design.typography_profile="educational"` (corporate/editorial/educational/
+technological/minimal/marketing). Both semantic design and composition v2 must
+be enabled; defaults remain legacy. The run freezes composition 2.1, typography
+2.0 and role/font policies. `GET /api/typography` lists profiles and actual local
+face/substitution availability. `POST /api/projects/{id}/assets/fonts/resolve`
+accepts revision/family/weight, checks revision and active runs before commit,
+and returns an immutable owned embedded font with physical metadata. Existing
+font list/upload responses additionally report actual face/weight/Cyrillic data.
+Visual reports include `typography_version` and `typography_fonts`. See the
+2.1 composition, typography-policy and text-style schemas under `examples/`.
+
 Composition Engine v2 is opt-in in the existing design request:
 `design.semantic_design=true`, `design.composition_engine="v2"`. This snapshots
 `composition_version=2.0`; defaults and old run execution stay unchanged.

@@ -1,0 +1,176 @@
+{
+  "$defs": {
+    "RolePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "minimum": {
+          "maximum": 100,
+          "minimum": 16,
+          "title": "Minimum",
+          "type": "integer"
+        },
+        "preferred": {
+          "maximum": 100,
+          "minimum": 16,
+          "title": "Preferred",
+          "type": "integer"
+        },
+        "maximum": {
+          "maximum": 100,
+          "minimum": 16,
+          "title": "Maximum",
+          "type": "integer"
+        },
+        "weights": {
+          "items": {
+            "enum": [
+              400,
+              600,
+              700
+            ],
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Weights",
+          "type": "array"
+        },
+        "preferred_weight": {
+          "default": 400,
+          "enum": [
+            400,
+            600,
+            700
+          ],
+          "title": "Preferred Weight",
+          "type": "integer"
+        },
+        "line_height": {
+          "maximum": 1.6,
+          "minimum": 1,
+          "title": "Line Height",
+          "type": "number"
+        },
+        "minimum_line_height": {
+          "default": 1,
+          "maximum": 1.6,
+          "minimum": 0.8,
+          "title": "Minimum Line Height",
+          "type": "number"
+        },
+        "maximum_line_height": {
+          "default": 1.6,
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Maximum Line Height",
+          "type": "number"
+        },
+        "alignments": {
+          "items": {
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Alignments",
+          "type": "array"
+        }
+      },
+      "required": [
+        "minimum",
+        "preferred",
+        "maximum",
+        "weights",
+        "line_height",
+        "alignments"
+      ],
+      "title": "RolePolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "2.0",
+      "default": "2.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "profile": {
+      "default": "educational",
+      "enum": [
+        "corporate",
+        "editorial",
+        "educational",
+        "technological",
+        "minimal",
+        "marketing"
+      ],
+      "title": "Profile",
+      "type": "string"
+    },
+    "roles": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RolePolicy"
+      },
+      "propertyNames": {
+        "enum": [
+          "display",
+          "hero_statement",
+          "cover_title",
+          "slide_title",
+          "section_title",
+          "card_title",
+          "lead",
+          "body_large",
+          "body",
+          "supporting_text",
+          "caption",
+          "eyebrow",
+          "quote",
+          "metric",
+          "call_to_action",
+          "footer"
+        ]
+      },
+      "title": "Roles",
+      "type": "object"
+    },
+    "container_mode": {
+      "default": "content",
+      "enum": [
+        "content",
+        "balanced"
+      ],
+      "title": "Container Mode",
+      "type": "string"
+    },
+    "max_candidates": {
+      "const": 6,
+      "default": 6,
+      "title": "Max Candidates",
+      "type": "integer"
+    },
+    "max_font_probes": {
+      "const": 6,
+      "default": 6,
+      "title": "Max Font Probes",
+      "type": "integer"
+    },
+    "max_measurement_rounds": {
+      "const": 2,
+      "default": 2,
+      "title": "Max Measurement Rounds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "roles"
+  ],
+  "title": "TypographyPolicy",
+  "type": "object"
+}

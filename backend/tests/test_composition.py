@@ -36,7 +36,7 @@ def test_versioned_spec_rejects_code_instead_of_executing_and_validates_placemen
     with pytest.raises(ValidationError):CompositionSpec(layout_family='text-only',media_placement='bottom')
     with pytest.raises(ValidationError):Element(kind='text',shape_purpose='diagram_node',text='x',x=0,y=0,width=100,height=100)
     deck,_,_=fixture_deck();old=deck.model_dump(mode='json');old['schema_version']='1.12'
-    assert Presentation.model_validate(old).schema_version=='1.13'
+    assert Presentation.model_validate(old).schema_version=='1.14'
 
 
 @pytest.mark.parametrize('index',[1,2,3,4])
