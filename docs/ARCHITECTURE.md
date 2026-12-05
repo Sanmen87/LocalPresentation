@@ -1,5 +1,11 @@
 # Architecture and decisions
 
+Phase 4.1 adds an explicitly opted-in spatial compiler after semantic planning.
+CompositionSpec 2.0 is separate from VisualSceneV3; native grouped IR is evaluated
+by a bounded candidate engine before commit. See
+[Composition Engine v2](COMPOSITION_ENGINE_V2.md) for the actual legacy/new paths,
+IR 1.13 compatibility, scoring, checkpoints and visual acceptance evidence.
+
 Phase 0/1 plus user-authorized editor/design extensions form a modular monolith with an independently built React client. The empty initial workspace contained no source or Git history. Initial host inspection found Python 3.12.10, Node 26.13.0, npm 11.20.0 and Docker Compose 5.7.0.
 
 1. FastAPI owns projects, pipeline, rendering and export. React uses a same-origin `/api` proxy in development and production. No cloud dependency is required.

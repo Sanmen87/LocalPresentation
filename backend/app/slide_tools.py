@@ -73,7 +73,16 @@ class Draft:
             self.slide=candidate;self.handles['new_photo']=image.id;self.added+=1;self.rendered=False
             return {'handle':'new_photo','status':'placeholder added; use set_layout, then render_preview; no raster was generated'}
         if name=='set_layout':
-            candidate=reflow(self.deck,self.slide,request.layout,self.profile,self.fonts);self.invariant(candidate)
+            if request.layout=='text' and any(e.kind=='image' for e in self.slide.elements):raise ValueError('Text-only cannot hide existing images')
+            if self.deck.generation.get('composition_version')=='2.0':
+                from app.composition import choose
+                from app.schemas import CompositionSpec
+                family={'media_right':'media-right','media_left':'media-left','media_bottom':'media-bottom','text':'text-only'}[request.layout]
+                spec=(self.slide.composition or CompositionSpec()).model_copy(update={'layout_family':family,'media_placement':request.layout.removeprefix('media_') if request.layout!='text' else 'none'})
+                candidate,self.composition_report=choose(self.deck,self.slide,spec,self.profile,self.images,self.fonts)
+            else:
+                candidate=reflow(self.deck,self.slide,request.layout,self.profile,self.fonts)
+            self.invariant(candidate)
             self.slide=candidate;self.rendered=False
             return {'layout':request.layout,'text_preserved':True,'image_handles':[k for k,v in self.handles.items() if any(e.id==v and e.kind=='image' for e in self.slide.elements)]}
         if name=='set_photo_frame':

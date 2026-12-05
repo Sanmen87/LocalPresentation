@@ -64,6 +64,12 @@ class MockProvider:
                 required=payload.get('image_policy')=='required'
                 if required:data.update(kind=kind,nodes=nodes,edges=[{'source':i,'target':i+1} for i in range(2)] if kind=='process' else [],illustration=True,image_prompt='MOCK useful illustration: '+slide['title'],image_frame='soft',image_caption='')
                 data['media_kind']='illustration' if data['illustration'] else 'none'
+        elif task == 'composition':
+            scene=payload['scene'];media=scene['illustration']
+            kind=scene['kind'];family={'cards':'bento','comparison':'comparison','process':'process','callout':'hero-statement'}.get(kind,'media-right' if media else 'text-only')
+            if kind=='text' and payload['position']==1:family='cover'
+            elif kind=='text' and payload['position']==payload['total']:family='closing'
+            data={'layout_family':family,'media_placement':'right' if media else 'none'}
         elif task in ('analysis', 'reduce'):
             items = payload['source']; events = []
             groups = [items[i:i + max(1, (len(items) + 7) // 8)] for i in range(0, len(items), max(1, (len(items) + 7) // 8))]

@@ -1,5 +1,13 @@
 # API 0.1
 
+Composition Engine v2 is opt-in in the existing design request:
+`design.semantic_design=true`, `design.composition_engine="v2"`. This snapshots
+`composition_version=2.0`; defaults and old run execution stay unchanged.
+`GET /api/runs/{id}/visual` additionally returns `composition_version`,
+`compositions`, `composition_report` and `composition_failure`. Run summaries
+include `has_composition` and may have stage `composition`. Typed contracts are
+published in `examples/composition-spec-v2.schema.json` and the IR 1.13 schema.
+
 Development base: `http://127.0.0.1:8765/api`; frontend/Compose use same-origin `/api`. Interactive OpenAPI: `/docs`. UUIDs are validated. Successful JSON responses use UTF-8. Optional `Authorization: Bearer <LPS_API_TOKEN>` is required everywhere except health when configured.
 
 | Method | Path | Purpose |

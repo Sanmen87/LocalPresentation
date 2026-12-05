@@ -21,7 +21,7 @@
     .image-placeholder { width:100%;height:100%;border:2px dashed currentColor;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:22px;line-height:1.3; }
     .mock-tag { position:absolute;top:14px;right:24px;z-index:100;font:700 16px Arial;color:{{ deck.theme.foreground }}; }
     .element img { display:block; width:100%; height:100%; }
-    @media screen { .slide + .slide { border-top: 1px solid {{ deck.theme.surface }}; } }
+    @media screen { .slide + .slide { box-shadow:inset 0 1px 0 {{ deck.theme.surface }}; } }
   </style>
 </head>
 <body>

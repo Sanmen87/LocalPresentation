@@ -48,7 +48,7 @@ def test_edit_brief_and_export(client, generated):
     response = client.put(f"/api/projects/{pid}/brief", json={**generated["brief"], "name": "Новая версия", "revision": generated["revision"]})
     assert response.status_code == 200
     assert response.json()["brief"]["name"] == "Новая версия"
-    assert client.get(f"/api/projects/{pid}/export/json").json()["schema_version"] == "1.12"
+    assert client.get(f"/api/projects/{pid}/export/json").json()["schema_version"] == "1.13"
     html = client.get(f"/api/projects/{pid}/export/html")
     assert "attachment" in html.headers["content-disposition"]
     assert html.text.count('<section class="slide"') == 6

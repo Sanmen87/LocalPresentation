@@ -76,6 +76,7 @@ class Brief(Schema):
     image_policy: Literal['auto','required','off'] = 'auto'
     slide_image_policies: dict[int,Literal['auto','required','off']] = Field(default_factory=dict,max_length=100)
     semantic_design: bool = False
+    composition_engine: Literal['legacy', 'v2'] = 'legacy'
     vision_review: bool = False
 
     @model_validator(mode="after")
@@ -197,10 +198,35 @@ class BlockEffects(Schema):
     caption_color: Color='#333333'
 
 
+LayoutFamily = Literal['text-only','media-left','media-right','media-bottom','full-bleed-left','full-bleed-right','asymmetric-split','hero-statement','comparison','bento','process','editorial','cover','closing']
+
+
+class CompositionSpec(Schema):
+    version: Literal['2.0'] = '2.0'
+    layout_family: LayoutFamily = 'text-only'
+    visual_emphasis: Literal['title','content','media','balanced'] = 'balanced'
+    media_placement: Literal['none','left','right','bottom','background'] = 'none'
+    media_aspect_ratio: Literal['auto','16:9','4:3','1:1','3:4'] = 'auto'
+    content_density: Literal['airy','regular','compact'] = 'regular'
+    alignment: Literal['left','center','right'] = 'left'
+    spacing: Literal['tight','normal','relaxed'] = 'normal'
+    grouping: Literal['preserve','rows','grid'] = 'preserve'
+    typography_variant: Literal['display','editorial','compact'] = 'editorial'
+
+    @model_validator(mode='after')
+    def placement_contract(self):
+        expected={'media-left':'left','media-right':'right','media-bottom':'bottom','full-bleed-left':'left','full-bleed-right':'right','asymmetric-split':'right'}.get(self.layout_family)
+        if expected and self.media_placement!=expected:raise ValueError('Layout family requires media placement '+expected)
+        if self.layout_family=='text-only' and self.media_placement!='none':raise ValueError('Text-only cannot place or hide images')
+        return self
+
+
 class Element(Schema):
     id: UUID = Field(default_factory=uuid4)
     kind: Literal["text", "shape", "image", "connector"]
     role: Literal["eyebrow", "title", "body", "decoration", "footer"] = "body"
+    group_id: str | None = Field(default=None, pattern=r'^[a-zA-Z0-9_-]{1,48}$')
+    shape_purpose: Literal['decoration','background_panel','semantic_container','diagram_node'] | None = None
     x: float = Field(ge=0, le=1280)
     y: float = Field(ge=0, le=720)
     width: float = Field(gt=0, le=1280)
@@ -231,6 +257,8 @@ class Element(Schema):
 
     @model_validator(mode="after")
     def bounds(self):
+        if self.shape_purpose and self.kind != 'shape':
+            raise ValueError('Shape purpose requires a shape')
         if self.effects and self.kind not in ('image','shape'):raise ValueError('Block effects require an image or shape')
         if self.effects and self.kind!='image' and (self.effects.frame not in ('none','line') or self.effects.rotation or self.effects.caption):raise ValueError('Photo frames, captions and rotation require an image')
         if self.effects and self.effects.frame=='circle' and abs(self.width-self.height)>.01:raise ValueError('Circle frames require equal width and height')
@@ -274,6 +302,8 @@ class Slide(Schema):
     background: Color | None = None
     background_style: BackgroundStyle | None = None
     ai: AITrace | None = None
+    semantic_kind: Literal['text','cards','comparison','process','callout'] | None = None
+    composition: CompositionSpec | None = None
 
     @model_validator(mode='after')
     def connector_endpoints(self):
@@ -285,7 +315,7 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.12"] = "1.12"
+    schema_version: Literal["1.13"] = "1.13"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
@@ -298,8 +328,8 @@ class Presentation(Schema):
     @model_validator(mode="before")
     @classmethod
     def migrate_v1(cls, value):
-        if isinstance(value, dict) and value.get("schema_version") in ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11"):
-            return {**value, "schema_version": "1.12"}
+        if isinstance(value, dict) and value.get("schema_version") in ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12"):
+            return {**value, "schema_version": "1.13"}
         return value
 
     @model_validator(mode="after")
@@ -602,6 +632,7 @@ class DesignSelection(Schema):
     image_policy: Literal['auto','required','off']='auto'
     slide_image_policies: dict[int,Literal['auto','required','off']]=Field(default_factory=dict,max_length=100)
     semantic_design: bool = False
+    composition_engine: Literal['legacy', 'v2'] = 'legacy'
     vision_review: bool = False
     layout_choices: dict[int, Literal['cover', 'content', 'closing', 'split_media', 'cards', 'columns', 'statement', 'section']] = Field(default_factory=dict, max_length=100)
 

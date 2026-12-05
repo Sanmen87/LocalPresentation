@@ -113,6 +113,7 @@ function Workspace({ projectId, system, onError }: { projectId: string; system?:
   const currentRun = runs.data?.[0]; const busy = active(currentRun)
   const generationStages: Run['stage'][] = currentRun?.workflow === 'text' ? ['outline'] : currentRun?.workflow === 'design' ? project.data?.brief.style === 'custom' ? currentRun.has_visual ? ['design', 'visual', 'compose', 'qa', 'render'] : ['design', 'compose', 'render'] : currentRun.has_visual ? ['visual', 'compose', 'qa', 'render'] : ['compose', 'render'] : project.data?.brief.style === 'custom' ? ['outline', 'design', 'compose', 'render'] : ['outline', 'compose', 'render']
   if (currentRun?.has_planning && currentRun.workflow !== 'design') generationStages.unshift('plan')
+  if (currentRun?.has_composition) generationStages.splice(generationStages.indexOf('compose'), 0, 'composition')
   const phase = step || (project.data?.storyboard ? project.data.storyboard.status === 'designed' ? 'slides' : project.data.storyboard.status === 'approved' ? 'design' : 'text' : project.data?.presentation ? 'slides' : 'text')
   useEffect(() => {
     setUnsaved(dirty || reviewDirty)

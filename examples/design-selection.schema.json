@@ -138,6 +138,15 @@
       "title": "Semantic Design",
       "type": "boolean"
     },
+    "composition_engine": {
+      "default": "legacy",
+      "enum": [
+        "legacy",
+        "v2"
+      ],
+      "title": "Composition Engine",
+      "type": "string"
+    },
     "vision_review": {
       "default": false,
       "title": "Vision Review",

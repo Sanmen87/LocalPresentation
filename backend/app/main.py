@@ -470,7 +470,10 @@ def create_app(settings: Settings | None = None):
             if run is None: raise KeyError('Run not found')
             get_project(session, run.project_id)
             return {'provider': run.provider, 'scenes': run.artifacts.get('visual', run.artifacts.get('visual_partial', [])),
-                    'qa': run.artifacts.get('qa')}
+                    'qa': run.artifacts.get('qa'), 'composition_version': run.artifacts.get('composition_version'),
+                    'compositions': run.artifacts.get('composition', run.artifacts.get('composition_partial', [])),
+                    'composition_report': run.artifacts.get('composition_report', []),
+                    'composition_failure': run.artifacts.get('composition_failure')}
 
     @app.get('/api/runs/{run_id}/source/{chunk_id}')
     async def generation_source(run_id: UUID, chunk_id: str):

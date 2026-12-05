@@ -71,3 +71,14 @@ Migration 0016 changes only project/compose version headers. BlockEffects adds a
 ## IR 1.12: effective image prompts and shared design
 
 Migration 0017 changes only previous project/compose headers. ImageGeneration optionally adds effective_prompt and palette_profile_sha256; canonical prompt stays unchanged for edit/stale/variant checks. New image tasks freeze palette_version/profile in their input and use the effective prompt in their validated graph. Legacy tasks retain the original graph/prompt contract. Design profiles remain typed snapshots in run artifacts and serialized generation metadata; authoritative text, image assets, geometry and fonts remain native IR. Scoped tools return one candidate IR slide, not executable scripts or HTML; application still requires ordinary revision-checked save. Visual v3 shared examples/media policies coexist with unchanged stored v1/v2 scenes. See DESIGN_SYSTEM_TOOLS.md.
+
+## IR 1.13: native composition and semantic groups
+
+Migration 0018 updates only existing project/compose version headers. Slide may
+store `semantic_kind` and typed `CompositionSpec` version 2.0. Element optionally
+stores `group_id` and a shape-only purpose: decoration, background_panel,
+semantic_container or diagram_node. Text, geometry, UUID endpoints, assets,
+effects and fonts remain native editable IR. Older 1.0–1.12 documents validate and
+upgrade; existing scene/partial-run contracts are unchanged. Templates retain
+the optional element metadata through their existing native block snapshots.
+See [Composition Engine v2](COMPOSITION_ENGINE_V2.md).

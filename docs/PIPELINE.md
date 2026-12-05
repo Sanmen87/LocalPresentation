@@ -1,5 +1,12 @@
 # Pipeline
 
+For new semantic design runs with `composition_engine=v2`, the separate recorded
+contract is `visual → composition → compose → qa → render` (optional custom
+`design` first). Composition planning and measured layout selection checkpoint
+per slide; six candidates and two browser measurement passes are the limit.
+Legacy runs retain their recorded paths. See
+[Composition Engine v2](COMPOSITION_ENGINE_V2.md).
+
 New runs with lecture/source material, or target/auto length, use `plan → outline → [design] → compose → render`. Short topic-only briefs in exact mode keep `outline → [design] → compose → render`. Custom visual design remains the existing validated three-layout design stage. Presentation IR is the authoritative editable document; the semantic plan is an immutable generation contract, not executable code or a replacement for IR.
 
 ## Semantic planning

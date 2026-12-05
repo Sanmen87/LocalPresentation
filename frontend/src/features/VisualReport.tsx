@@ -6,6 +6,8 @@ import { photoPresets } from './photoFrameLayout'
 import { useStudio } from '../store'
 
 interface Report {
+  composition_version?: string | null;
+  composition_report?: { selected: { layout_family: string }; candidate_count: number; score: number; seconds: number }[];
   provider: string; scenes: { kind: string; reason: string; illustration: boolean; image_frame?: string; image_caption?: string }[];
   qa: null | { vision_enabled?: boolean; mock?: boolean; needs_review?: boolean; adjustments: { element_id: string }[]; overflows: { element_id: string }[];
     design_checks?: { solid_color_issues: {slide_id:string;element_id:string;kind:string;ratio:number;minimum:number}[];shared_coverage_repairs?:number[] };
@@ -18,6 +20,7 @@ export function VisualReport({ run }: { run: Run }) {
   const report = details.data, qa = report?.qa
   return <details className="generation-plan visual-report"><summary>{t.visualReport}{qa?.needs_review ? ` · ${t.reviewNeeded}` : ''}{report?.provider === 'mock' ? ' · MOCK' : ''}</summary>
     <p className="form-help">{t.visualReportHelp}</p>{details.error && <p role="alert">{details.error.message}</p>}
+    {report?.composition_version && <><p>Composition Engine {report.composition_version}</p><ol>{report.composition_report?.map((row, i) => <li key={i}>{row.selected.layout_family} · {row.candidate_count} {language === 'ru' ? 'кандидатов' : 'candidates'} · {row.score.toFixed(1)} / 100 · {row.seconds.toFixed(2)} s</li>)}</ol></>}
     {report && <ol>{report.scenes.map((scene, i) => <li key={i}><strong>{scene.kind}{scene.illustration && scene.image_frame && ` · ${photoPresets.find(p => p.id === scene.image_frame)?.[language === 'ru' ? 'name_ru' : 'name_en'] || scene.image_frame}`}</strong><p>{scene.reason}</p>{scene.image_caption && <p>{scene.image_caption}</p>}</li>)}</ol>}
     {qa && <><p>{qa.mock ? `MOCK · ${t.mockNote}` : qa.needs_review ? t.reviewNeeded : qa.vision_enabled ? t.noVisibleIssues : t.geometryOnly}</p><p>{t.textFitted}: {new Set(qa.adjustments.map(a => a.element_id)).size}</p>
       {!!qa.overflows.length && <p role="alert">{qa.overflows.length} × text_overflow</p>}

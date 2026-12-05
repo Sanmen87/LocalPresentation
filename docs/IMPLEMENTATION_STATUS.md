@@ -1,5 +1,68 @@
 # Implementation status
 
+## Composition Engine v2 / Phase 4.1 — 2026-12-05
+
+- Work is on `feature/composition-engine-v2`; the implementation plan and observed
+  storyboard-to-render path were written before runtime changes. A seven-slide
+  baseline was frozen in its own SQLite store with IR, semantic scenes, per-slide
+  PNG, contact sheet, PDF and measured QA. User projects/templates were not test
+  fixtures.
+- Added opt-in `composition_engine=v2` / recorded composition contract 2.0,
+  separate from existing Visual v1/v2/v3. CompositionSpec describes fourteen
+  authored spatial families and bounded design tokens. IR 1.13 / migration 0018
+  adds native groups, shape purposes and per-slide composition metadata; old
+  documents/runs retain their content and execution contracts.
+- At most six candidates per slide are measured together in Chromium, fitted
+  once within readable floors, remeasured if needed, rejected for critical
+  content/structure/bounds/overlap/contrast failures and ranked across all valid
+  choices. Containers and connector UUIDs survive media placement. Per-slide
+  spec/layout checkpoints, diagnostic reports, UI opt-in/progress/reporting and
+  v2 draft-tool dispatch are implemented. The ordinary legacy fitter is skipped
+  after v2 selection.
+- Real installed Gemma was tested twice on seven owned QA slides. An initial
+  required-media schema failure was reproduced and fixed with per-slide enums;
+  explicit resume reused successful scenes/specs. The final clean run took
+  **226.646 s**, **21 responses / zero repairs**, **30,035 tokens**. Layout
+  evaluation covered **42 candidates in 4.9953 s**. Approved native text was
+  identical in the before/after pair; numeric QA found zero text overflows,
+  overlaps or failed solid contrast checks. Actual vision review retained three
+  warnings on two slides. A real five-tool image-placeholder/layout proposal
+  took **19.317 s**, kept containers/text and left the saved deck unchanged.
+- Observed peak named LM Studio RSS was **16,640,323,584 bytes**; sampling-client
+  peak RSS **81,285,120 bytes**, minimum host available RAM **2,438,078,464 bytes**.
+  RSS can count shared pages repeatedly. GPU peak/utilization was not measured.
+  No new weights or fonts were downloaded; no image-generation tasks were
+  started. One existing owned JPEG was reused in comparison exports after the
+  model's placeholder-layout review.
+- Actual checks so far: **280 backend tests on Windows**, **46 frontend tests**,
+  TypeScript/Vite builds, seven published schema checks, fourteen-family native
+  atlas, editor screenshots and fourteen-page PDF. Browser checks cover native
+  edit/undo/redo/save/reload, exact text/groups/connections and 390px width. The
+  standard real-provider three-slide smoke passed with a 360-second generation
+  wait; a first 180-second browser wait was too short for a legacy outline reply
+  that reached the output cap and repaired successfully in 203.019 HTTP seconds.
+  The final Linux full run passed **279 tests + one platform skip** in 189.82 s;
+  the final Windows full run passed in 245.27 s. New composition tests cover all
+  fourteen families, best-candidate ranking, media/group invariants, failure
+  diagnostics, model wire constraints and both plan/layout resume paths.
+- All owned pilot/browser projects were permanently removed after artifact
+  capture. Deployment uses guarded online SQLite backups and comparison of all
+  ten application tables. The current final backup is
+  `/studio/data/backups/before-workflow-466b6b1ca0804aa8a94a9f7a2926e08c.sqlite3`
+  with **3 user projects / 40 templates**. The final database matched all ten
+  application tables against the original pre-work backup
+  `/studio/data/backups/before-workflow-b604eb6254b044f69757269607c399b5.sqlite3`,
+  allowing only version-header upgrades. Both services are healthy on 8080;
+  active_provider/release_warning are null, loaded model instances match the
+  initial state and Comfy reports no reserved torch memory.
+- Visual assessment: panels/grouping and media placement improve over baseline;
+  short-slide whitespace, narrow comparison columns and diagram explanation
+  association still need judgement. Passing tests is not commercial quality
+  parity. Full architecture, reproduction, metrics and limits:
+  [COMPOSITION_ENGINE_V2.md](COMPOSITION_ENGINE_V2.md). Local deliverables are in
+  ignored `test-results/composition-v2`, including the final paired contact sheet
+  and real tool proposal.
+
 ## Git source packaging — 2026-12-05
 
 Prepared the source repository at [Sanmen87/LocalPresentation](https://github.com/Sanmen87/LocalPresentation) as private. Git excludes local configuration/secrets, project databases/assets, model weights, caches, virtual environments, node_modules, builds and QA exports. README now describes the current design/image workflow. Pilot scripts accept explicit source/reference parameters instead of a personal machine path. All six published JSON schemas were regenerated from current Pydantic contracts and `scripts/export-schemas.py --check` passed; script compilation and both updated CLI help checks passed. A pre-publication scan found no known credential patterns or actual nonempty local secret values in candidate source files. Runtime/model settings and user presentations were not changed by packaging.

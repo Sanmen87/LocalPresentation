@@ -81,6 +81,29 @@ def inspect_layout(deck: Presentation, image_loader=None, font_loader=None) -> l
         return page.locator(".element[data-kind='text'],.effect-caption").evaluate_all("""elements => elements.filter(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map(el => ({element_id: el.dataset.elementId || el.closest('[data-element-id]').dataset.elementId, issue: el.classList.contains('effect-caption') ? 'caption_overflow' : 'text_overflow'}))""")
 
 
+def measure_candidates(deck, candidates, image_loader=None, font_loader=None):
+    """One browser session for a bounded batch, addressed by index (IDs are shared).
+
+    Candidates are private copies of ONE slide. Rendering does not persist this
+    temporary multi-page document or reassign their stable IDs.
+    """
+    if not 1 <= len(candidates) <= 6:
+        raise ValueError('Measure one to six composition candidates')
+    temporary=deck.model_copy(update={'slides':candidates})
+    with rendered_page(render_html(temporary,image_loader,font_loader)) as page:
+        return page.locator('.slide').evaluate_all("""slides => slides.map(slide => {
+          const outer = slide.getBoundingClientRect();
+          return [...slide.querySelectorAll('.element,.effect-caption')].map(e => {
+            const r=e.getBoundingClientRect();
+            return {id:e.dataset.elementId || e.closest('[data-element-id]').dataset.elementId,
+              caption:e.classList.contains('effect-caption'), kind:e.dataset.kind || 'caption',
+              x:r.x-outer.x,y:r.y-outer.y,width:r.width,height:r.height,
+              scroll_height:e.scrollHeight,scroll_width:e.scrollWidth,
+              client_height:e.clientHeight,client_width:e.clientWidth};
+          });
+        })""")
+
+
 def fit_scene_text(deck, image_loader=None, font_loader=None):
     """Bounded fitting using measured Chromium overflow; never changes text/frames."""
     import math

@@ -326,6 +326,37 @@
           "title": "Role",
           "type": "string"
         },
+        "group_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z0-9_-]{1,48}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group Id"
+        },
+        "shape_purpose": {
+          "anyOf": [
+            {
+              "enum": [
+                "decoration",
+                "background_panel",
+                "semantic_container",
+                "diagram_node"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shape Purpose"
+        },
         "x": {
           "maximum": 1280,
           "minimum": 0,
