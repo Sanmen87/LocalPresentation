@@ -1,0 +1,7 @@
+# POC results
+
+Pre-implementation evidence is static source review. Whole-app Presenton/GrapesJS/Eigenpal POCs, PPTX round-trip experiments and performance comparisons were not run; they are not prerequisites for this bounded change. No numerical fidelity or speed claims are inferred.
+
+The selected integration is the existing IR with a typed block catalog, Radix sidebar and project font assets. Actual native Chromium checks passed via scripts/smoke-sidebar.py: a six-element card preset was added and undone/redone in one step; color/size/alignment and a custom font were saved and reloaded; the PDF contained an embedded StudioFixture font; the exported HTML loaded the same font from a local file without the server; trash/restore preserved the deck and incremented revision. Widths 1366/1024/390 produced no horizontal overflow or page JavaScript errors. The test uses an original fixture font, not a licensed Windows font.
+
+Existing generation and text/image editor browser scripts also passed against isolated mock storage. Backend tests verify legacy migration, embedding restrictions, compressed-font limits, ownership, authentication, integrity, revision conflicts and active-run protection. Final deployment/Linux results are recorded in [implementation status](../IMPLEMENTATION_STATUS.md). This validates the selected product integration; it does not benchmark the external editors or establish PPTX fidelity.

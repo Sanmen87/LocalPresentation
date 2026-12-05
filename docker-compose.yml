@@ -1,0 +1,41 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      LPS_PROVIDER: ${LPS_PROVIDER:-mock}
+      LPS_LMSTUDIO_URL: http://host.docker.internal:1234
+      LPS_LMSTUDIO_MODEL: ${LPS_LMSTUDIO_MODEL:-}
+      LPS_LMSTUDIO_CONTEXT_LENGTH: ${LPS_LMSTUDIO_CONTEXT_LENGTH:-8192}
+      LPS_LMSTUDIO_MAX_TOKENS: ${LPS_LMSTUDIO_MAX_TOKENS:-4096}
+      LPS_LMSTUDIO_REASONING: ${LPS_LMSTUDIO_REASONING:-off}
+      LPS_LMSTUDIO_API_KEY: ${LPS_LMSTUDIO_API_KEY:-}
+      LPS_INFERENCE_TIMEOUT: ${LPS_INFERENCE_TIMEOUT:-120}
+      LPS_OLLAMA_URL: http://host.docker.internal:11434
+      LPS_OLLAMA_MODEL: ${LPS_OLLAMA_MODEL:-}
+      LPS_OLLAMA_CONTEXT_LENGTH: ${LPS_OLLAMA_CONTEXT_LENGTH:-8192}
+      LPS_API_TOKEN: ${LPS_API_TOKEN:-}
+      LPS_IMAGE_PROVIDER: ${LPS_IMAGE_PROVIDER:-comfyui}
+      LPS_COMFYUI_URL: http://host.docker.internal:8188
+      LPS_COMFYUI_OWNER_TOKEN: ${LPS_COMFYUI_OWNER_TOKEN:-}
+      LPS_IMAGE_TIMEOUT: ${LPS_IMAGE_TIMEOUT:-900}
+    volumes:
+      - studio-data:/studio/data
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    init: true
+    shm_size: 256mb
+    restart: unless-stopped
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  studio-data:

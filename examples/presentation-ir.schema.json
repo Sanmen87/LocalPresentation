@@ -1,0 +1,1043 @@
+{
+  "$defs": {
+    "AITrace": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "mock",
+            "lmstudio",
+            "ollama",
+            "comfyui"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "maxLength": 300,
+          "title": "Model",
+          "type": "string"
+        },
+        "instruction": {
+          "maxLength": 2000,
+          "title": "Instruction",
+          "type": "string"
+        },
+        "created_at": {
+          "maxLength": 60,
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "instruction",
+        "created_at"
+      ],
+      "title": "AITrace",
+      "type": "object"
+    },
+    "BackgroundPattern": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "grid",
+            "dots"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "color": {
+          "default": "#487FB4",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "opacity": {
+          "default": 0.06,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Opacity",
+          "type": "number"
+        },
+        "spacing": {
+          "default": 40,
+          "maximum": 120,
+          "minimum": 12,
+          "title": "Spacing",
+          "type": "number"
+        },
+        "thickness": {
+          "default": 1,
+          "maximum": 3,
+          "minimum": 0.5,
+          "title": "Thickness",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "BackgroundPattern",
+      "type": "object"
+    },
+    "BackgroundStyle": {
+      "additionalProperties": false,
+      "properties": {
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/GradientLayer"
+          },
+          "maxItems": 4,
+          "title": "Layers",
+          "type": "array"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackgroundPattern"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "BackgroundStyle",
+      "type": "object"
+    },
+    "BlockEffects": {
+      "additionalProperties": false,
+      "properties": {
+        "shadow": {
+          "default": "none",
+          "enum": [
+            "none",
+            "soft",
+            "floating"
+          ],
+          "title": "Shadow",
+          "type": "string"
+        },
+        "frame": {
+          "default": "none",
+          "enum": [
+            "none",
+            "line",
+            "photo",
+            "polaroid",
+            "matte",
+            "offset",
+            "gradient",
+            "inset",
+            "circle",
+            "browser",
+            "corners",
+            "cut",
+            "tape",
+            "leaf",
+            "stack"
+          ],
+          "title": "Frame",
+          "type": "string"
+        },
+        "frame_color": {
+          "default": "#FFFFFF",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Frame Color",
+          "type": "string"
+        },
+        "border_color": {
+          "default": "#CCD3D8",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Border Color",
+          "type": "string"
+        },
+        "border_width": {
+          "default": 1,
+          "maximum": 12,
+          "minimum": 0,
+          "title": "Border Width",
+          "type": "integer"
+        },
+        "frame_width": {
+          "default": 12,
+          "maximum": 40,
+          "minimum": 1,
+          "title": "Frame Width",
+          "type": "integer"
+        },
+        "secondary_color": {
+          "default": "#A777E3",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Secondary Color",
+          "type": "string"
+        },
+        "gradient_angle": {
+          "default": 135,
+          "maximum": 360,
+          "minimum": 0,
+          "title": "Gradient Angle",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 12,
+          "maximum": 24,
+          "minimum": 2,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "rotation": {
+          "default": 0,
+          "maximum": 8,
+          "minimum": -8,
+          "title": "Rotation",
+          "type": "number"
+        },
+        "caption": {
+          "default": "",
+          "maxLength": 60,
+          "title": "Caption",
+          "type": "string"
+        },
+        "caption_color": {
+          "default": "#333333",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Caption Color",
+          "type": "string"
+        }
+      },
+      "title": "BlockEffects",
+      "type": "object"
+    },
+    "Element": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "shape",
+            "image",
+            "connector"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "role": {
+          "default": "body",
+          "enum": [
+            "eyebrow",
+            "title",
+            "body",
+            "decoration",
+            "footer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "x": {
+          "maximum": 1280,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 720,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "title": "Width",
+          "type": "number"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 720,
+          "title": "Height",
+          "type": "number"
+        },
+        "z_index": {
+          "default": 1,
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Z Index",
+          "type": "integer"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 600,
+          "title": "Text",
+          "type": "string"
+        },
+        "font_size": {
+          "default": 28,
+          "maximum": 100,
+          "minimum": 16,
+          "title": "Font Size",
+          "type": "integer"
+        },
+        "font_family": {
+          "anyOf": [
+            {
+              "enum": [
+                "Arial",
+                "Georgia",
+                "Verdana",
+                "Tahoma",
+                "Trebuchet MS",
+                "Courier New"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Font Family"
+        },
+        "font_asset_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Font Asset Id"
+        },
+        "text_align": {
+          "default": "left",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "title": "Text Align",
+          "type": "string"
+        },
+        "line_height": {
+          "anyOf": [
+            {
+              "maximum": 2.5,
+              "minimum": 0.8,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line Height"
+        },
+        "color": {
+          "default": "#202924",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "fill": {
+          "default": "#E4E8DE",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Fill",
+          "type": "string"
+        },
+        "weight": {
+          "default": 400,
+          "enum": [
+            400,
+            600,
+            700
+          ],
+          "title": "Weight",
+          "type": "integer"
+        },
+        "radius": {
+          "default": 0,
+          "maximum": 400,
+          "minimum": 0,
+          "title": "Radius",
+          "type": "integer"
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Id"
+        },
+        "alt": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Alt",
+          "type": "string"
+        },
+        "object_fit": {
+          "default": "cover",
+          "enum": [
+            "cover",
+            "contain"
+          ],
+          "title": "Object Fit",
+          "type": "string"
+        },
+        "focal_x": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Focal X",
+          "type": "number"
+        },
+        "focal_y": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Focal Y",
+          "type": "number"
+        },
+        "image_prompt": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Image Prompt",
+          "type": "string"
+        },
+        "ai": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AITrace"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "connector_from": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Connector From"
+        },
+        "connector_to": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Connector To"
+        },
+        "stroke_width": {
+          "default": 3,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Stroke Width",
+          "type": "integer"
+        },
+        "image_generation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageGeneration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "effects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BlockEffects"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "title": "Element",
+      "type": "object"
+    },
+    "GradientLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "radial",
+          "enum": [
+            "radial",
+            "linear"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "shape": {
+          "default": "circle",
+          "enum": [
+            "circle",
+            "ellipse"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "center_x": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Center X",
+          "type": "number"
+        },
+        "center_y": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Center Y",
+          "type": "number"
+        },
+        "angle": {
+          "default": 135,
+          "maximum": 360,
+          "minimum": 0,
+          "title": "Angle",
+          "type": "number"
+        },
+        "spread": {
+          "default": 100,
+          "maximum": 200,
+          "minimum": 10,
+          "title": "Spread",
+          "type": "number"
+        },
+        "stops": {
+          "items": {
+            "$ref": "#/$defs/GradientStop"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Stops",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stops"
+      ],
+      "title": "GradientLayer",
+      "type": "object"
+    },
+    "GradientStop": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "opacity": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Opacity",
+          "type": "number"
+        },
+        "offset": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "number"
+        }
+      },
+      "required": [
+        "color",
+        "offset"
+      ],
+      "title": "GradientStop",
+      "type": "object"
+    },
+    "ImageGeneration": {
+      "additionalProperties": false,
+      "properties": {
+        "effective_prompt": {
+          "anyOf": [
+            {
+              "maxLength": 3000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Prompt"
+        },
+        "palette_profile_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette Profile Sha256"
+        },
+        "provider": {
+          "enum": [
+            "mock",
+            "comfyui"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "job_id": {
+          "format": "uuid",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "workflow": {
+          "enum": [
+            "txt2img.v1",
+            "img2img.v1"
+          ],
+          "title": "Workflow",
+          "type": "string"
+        },
+        "checkpoint": {
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Checkpoint",
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            "sd15",
+            "sdxl"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 2000,
+          "minLength": 3,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "negative_prompt": {
+          "default": "",
+          "maxLength": 1500,
+          "title": "Negative Prompt",
+          "type": "string"
+        },
+        "seed": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "maximum": 1536,
+          "minimum": 256,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 1536,
+          "minimum": 256,
+          "title": "Height",
+          "type": "integer"
+        },
+        "steps": {
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "cfg": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Cfg",
+          "type": "number"
+        },
+        "sampler": {
+          "default": "euler",
+          "enum": [
+            "euler",
+            "dpmpp_2m"
+          ],
+          "title": "Sampler",
+          "type": "string"
+        },
+        "scheduler": {
+          "default": "normal",
+          "enum": [
+            "normal",
+            "karras"
+          ],
+          "title": "Scheduler",
+          "type": "string"
+        },
+        "denoise": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0.1,
+          "title": "Denoise",
+          "type": "number"
+        },
+        "profile": {
+          "default": "balanced",
+          "enum": [
+            "conservative",
+            "balanced",
+            "quality"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "source_asset_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Asset Id"
+        },
+        "source_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Sha256"
+        },
+        "variant_index": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Variant Index",
+          "type": "integer"
+        },
+        "variant_count": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Variant Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provider",
+        "job_id",
+        "workflow",
+        "checkpoint",
+        "family",
+        "prompt",
+        "seed",
+        "width",
+        "height",
+        "steps",
+        "cfg"
+      ],
+      "title": "ImageGeneration",
+      "type": "object"
+    },
+    "Slide": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "layout": {
+          "enum": [
+            "hero",
+            "cards",
+            "split",
+            "closing",
+            "custom"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/Element"
+          },
+          "maxItems": 30,
+          "minItems": 1,
+          "title": "Elements",
+          "type": "array"
+        },
+        "notes": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "pattern": "^p[0-9]{4,6}$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "background": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Background"
+        },
+        "background_style": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackgroundStyle"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ai": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AITrace"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "title",
+        "layout",
+        "elements"
+      ],
+      "title": "Slide",
+      "type": "object"
+    },
+    "Theme": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "editorial",
+          "enum": [
+            "editorial",
+            "midnight",
+            "botanical",
+            "custom"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "background": {
+          "default": "#F5F5F0",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Background",
+          "type": "string"
+        },
+        "background_style": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackgroundStyle"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "foreground": {
+          "default": "#202924",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Foreground",
+          "type": "string"
+        },
+        "accent": {
+          "default": "#466C52",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Accent",
+          "type": "string"
+        },
+        "surface": {
+          "default": "#E4E8DE",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Surface",
+          "type": "string"
+        },
+        "font": {
+          "default": "Arial",
+          "enum": [
+            "Arial",
+            "Georgia",
+            "Verdana",
+            "Tahoma",
+            "Trebuchet MS",
+            "Courier New"
+          ],
+          "title": "Font",
+          "type": "string"
+        },
+        "font_asset_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Font Asset Id"
+        }
+      },
+      "title": "Theme",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.12",
+      "default": "1.12",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "project_id": {
+      "format": "uuid",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "language": {
+      "default": "ru",
+      "enum": [
+        "ru",
+        "en"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "width": {
+      "const": 1280,
+      "default": 1280,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "const": 720,
+      "default": 720,
+      "title": "Height",
+      "type": "integer"
+    },
+    "theme": {
+      "$ref": "#/$defs/Theme"
+    },
+    "slides": {
+      "items": {
+        "$ref": "#/$defs/Slide"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Slides",
+      "type": "array"
+    },
+    "generation": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Generation",
+      "type": "object"
+    }
+  },
+  "required": [
+    "project_id",
+    "title",
+    "theme",
+    "slides"
+  ],
+  "title": "Presentation",
+  "type": "object"
+}

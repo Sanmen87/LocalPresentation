@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#F5F5F0"/>
+  <rect x="1060" y="148" width="148" height="340" rx="70" fill="#466C52"/>
+  <circle cx="1023" cy="503" r="33" fill="#E4E8DE"/>
+  <text x="72" y="70" font-family="Arial" font-size="18" fill="#466C52" letter-spacing="3">LOCAL PRESENTATION STUDIO</text>
+  <text x="72" y="245" font-family="Arial" font-size="64" font-weight="700" fill="#202924">Локальные идеи.</text>
+  <text x="72" y="320" font-family="Arial" font-size="64" font-weight="700" fill="#202924">Большие возможности.</text>
+  <text x="76" y="460" font-family="Arial" font-size="28" fill="#202924">Визуальный референс первого оформления</text>
+  <text x="72" y="675" font-family="Arial" font-size="18" fill="#466C52">Авторская векторная графика · не AI-изображение</text>
+</svg>

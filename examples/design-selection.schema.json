@@ -1,0 +1,167 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "style": {
+      "default": "editorial",
+      "enum": [
+        "editorial",
+        "midnight",
+        "botanical",
+        "custom",
+        "template"
+      ],
+      "title": "Style",
+      "type": "string"
+    },
+    "template_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Template Id"
+    },
+    "template_tint": {
+      "anyOf": [
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Template Tint"
+    },
+    "template_variant": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Template Variant"
+    },
+    "heading_font": {
+      "anyOf": [
+        {
+          "enum": [
+            "Arial",
+            "Georgia",
+            "Verdana",
+            "Tahoma",
+            "Trebuchet MS",
+            "Courier New"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Heading Font"
+    },
+    "body_font": {
+      "anyOf": [
+        {
+          "enum": [
+            "Arial",
+            "Georgia",
+            "Verdana",
+            "Tahoma",
+            "Trebuchet MS",
+            "Courier New"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Body Font"
+    },
+    "typography_scale": {
+      "default": 1,
+      "maximum": 1.2,
+      "minimum": 0.8,
+      "title": "Typography Scale",
+      "type": "number"
+    },
+    "design_prompt": {
+      "default": "",
+      "maxLength": 3000,
+      "title": "Design Prompt",
+      "type": "string"
+    },
+    "include_images": {
+      "default": true,
+      "title": "Include Images",
+      "type": "boolean"
+    },
+    "image_policy": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "required",
+        "off"
+      ],
+      "title": "Image Policy",
+      "type": "string"
+    },
+    "slide_image_policies": {
+      "additionalProperties": {
+        "enum": [
+          "auto",
+          "required",
+          "off"
+        ],
+        "type": "string"
+      },
+      "maxProperties": 100,
+      "title": "Slide Image Policies",
+      "type": "object"
+    },
+    "semantic_design": {
+      "default": false,
+      "title": "Semantic Design",
+      "type": "boolean"
+    },
+    "vision_review": {
+      "default": false,
+      "title": "Vision Review",
+      "type": "boolean"
+    },
+    "layout_choices": {
+      "additionalProperties": {
+        "enum": [
+          "cover",
+          "content",
+          "closing",
+          "split_media",
+          "cards",
+          "columns",
+          "statement",
+          "section"
+        ],
+        "type": "string"
+      },
+      "maxProperties": 100,
+      "title": "Layout Choices",
+      "type": "object"
+    }
+  },
+  "title": "DesignSelection",
+  "type": "object"
+}

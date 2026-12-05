@@ -1,0 +1,10 @@
+{
+  "name": "editorial",
+  "background": "#F5F5F0",
+  "foreground": "#202924",
+  "accent": "#466C52",
+  "surface": "#E4E8DE",
+  "font": "Arial",
+  "provenance": "Built-in authored design; not a vision-model analysis",
+  "reference": "reference.svg"
+}

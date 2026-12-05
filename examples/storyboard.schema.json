@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "Outline": {
+      "additionalProperties": false,
+      "properties": {
+        "slides": {
+          "items": {
+            "$ref": "#/$defs/OutlineSlide"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Slides",
+          "type": "array"
+        }
+      },
+      "required": [
+        "slides"
+      ],
+      "title": "Outline",
+      "type": "object"
+    },
+    "OutlineSlide": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "purpose": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Purpose",
+          "type": "string"
+        },
+        "bullets": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Bullets",
+          "type": "array"
+        },
+        "notes": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Notes",
+          "type": "string"
+        },
+        "image_prompt": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Image Prompt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "purpose",
+        "bullets"
+      ],
+      "title": "OutlineSlide",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "status": {
+      "default": "draft",
+      "enum": [
+        "draft",
+        "approved",
+        "designed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "outline": {
+      "$ref": "#/$defs/Outline"
+    },
+    "source_run_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Run Id"
+    },
+    "provider": {
+      "default": "manual",
+      "enum": [
+        "mock",
+        "lmstudio",
+        "ollama",
+        "manual"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "model": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Model",
+      "type": "string"
+    },
+    "rewritten": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 100,
+      "title": "Rewritten",
+      "type": "object"
+    }
+  },
+  "required": [
+    "outline"
+  ],
+  "title": "Storyboard",
+  "type": "object"
+}

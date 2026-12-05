@@ -1,0 +1,109 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "tags": {
+      "items": {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 12,
+      "title": "Tags",
+      "type": "array"
+    },
+    "comment": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Comment",
+      "type": "string"
+    },
+    "kind": {
+      "default": "presentation",
+      "enum": [
+        "presentation",
+        "palette",
+        "typography",
+        "layout",
+        "image",
+        "brand",
+        "negative"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "priority": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Priority",
+      "type": "integer"
+    },
+    "scope": {
+      "default": "project",
+      "enum": [
+        "project",
+        "slides",
+        "element"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "slides": {
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 100,
+      "title": "Slides",
+      "type": "array"
+    },
+    "element_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Element Id"
+    },
+    "element_slide": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Element Slide"
+    },
+    "use_palette": {
+      "default": true,
+      "title": "Use Palette",
+      "type": "boolean"
+    },
+    "use_typography": {
+      "default": true,
+      "title": "Use Typography",
+      "type": "boolean"
+    },
+    "use_layout": {
+      "default": true,
+      "title": "Use Layout",
+      "type": "boolean"
+    },
+    "use_imagery": {
+      "default": true,
+      "title": "Use Imagery",
+      "type": "boolean"
+    }
+  },
+  "title": "ReferenceSettings",
+  "type": "object"
+}

@@ -1,0 +1,26 @@
+"""Publish current typed contracts without loading models or user project data."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'backend'))
+from app.schemas import DesignSelection,Presentation,ReferenceSettings,Storyboard,StyleProfile,TemplateSpec
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
+    models={'presentation-ir':Presentation,'design-selection':DesignSelection,'reference-settings':ReferenceSettings,
+            'storyboard':Storyboard,'style-profile':StyleProfile,'template-spec-v2':TemplateSpec}
+    stale=[]
+    for name,model in models.items():
+        path=ROOT/'examples'/(name+'.schema.json');expected=model.model_json_schema()
+        if args.check:
+            if not path.exists() or json.loads(path.read_text(encoding='utf-8'))!=expected:stale.append(path.name)
+        else:path.write_text(json.dumps(expected,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    if stale:raise SystemExit('Outdated schemas: '+', '.join(stale))
+    print(('Checked' if args.check else 'Exported')+' six current schemas')
+
+
+if __name__=='__main__':main()

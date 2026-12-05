@@ -1,0 +1,73 @@
+# Presentation IR 1.7
+
+Source of truth: `backend/app/schemas.py::Presentation`. Pydantic emits JSON Schema; unknown fields, unsupported versions and unknown kinds are rejected. The generated JSON Schema is included at `examples/presentation-ir.schema.json`.
+
+- `schema_version`: `1.7`. Legacy `1.0`–`1.6` input is explicitly upgraded on validation; migrations 0002–0008 upgrade saved presentations and compose checkpoints without changing text, IDs or geometry. Other versions are rejected.
+- `project_id`: owning UUID. `title`, `language`, `width=1280`, `height=720`.
+- `theme`: validated six-digit colors, built-in font enum (Arial/Georgia/Verdana/Tahoma/Trebuchet MS/Courier New), optional project `font_asset_id`, theme name (including custom).
+- `slides`: 1–100 stable UUIDs, title, layout enum, notes, source UUIDs and elements.
+- Elements: `text`, `shape` or `image`; stable UUID, semantic role, x/y/width/height in canvas pixels, z-index, typography or fill/radius.
+- Image fields: project-scoped `asset_id` UUID, plain `alt`, optional `image_prompt` (max 2000 chars), `object_fit` (cover/contain), `focal_x`/`focal_y` in 0–100 percent. No arbitrary URL, file path, SVG or data URI is accepted from the client. An image needs either a project asset or a nonempty prompt; a prompt-only block is rendered as an explicitly labelled empty frame. Uploading/replacing its asset preserves its prompt. Asset ownership and aggregate size are validated before saving. Text/shape elements cannot reference image assets.
+- Text fields: optional `font_family` or `font_asset_id` (mutually exclusive), `text_align` left/center/right, optional `line_height` 0.8–2.5. Font precedence: element custom → element built-in → theme custom → theme built-in. Non-text elements cannot reference fonts.
+- Bounds and uniqueness are validated. NaN, infinity, CSS injection, script-bearing HTML and unsupported element kinds are rejected. Text is plain data and autoescaped when rendered.
+- `generation`: provider/model/prompt version. Mock output has a visible label and explicit notes.
+- Slides may override the theme with nullable `background`. Slides/elements may carry `ai` provenance: provider, model, user instruction and creation time. Scoped regeneration sets provenance only within its target; MOCK traces are labelled in preview/export. Old documents default to no overrides/traces.
+- Theme and slide may also contain `background_style: {layers: [...]}`. At most four ordered layers; each is radial/linear with center_x/center_y 0–100%, angle 0–360 degrees, spread 10–200% and 2–8 ordered stops. Stops contain six-digit hex color, opacity 0–1 and offset 0–100%. Radial layers use CSS circle/farthest-corner sizing; spread scales stop offsets. The existing background color remains the base. Missing/null slide style inherits the theme only when slide background is also null; an explicit local background color without a style is solid. An empty layers list is explicitly solid. All numbers must be finite. No CSS string, URL, HTML or script is accepted as background data.
+
+Generation derives slide UUIDs from project UUID and slide position and element UUIDs from slide/role. This keeps identities stable across full regeneration of the same positions; semantic matching across reordered slides is a later editor feature. Saves retain the IDs supplied by the editor.
+
+HTML, PDF and PNG derive from the same validated IR. React renders the same element geometry and text directly for live preview. Built-in fonts use system fallbacks; uploaded project fonts are loaded through FontFace in preview and embedded as WOFF2 data URIs in HTML/PDF/PNG. Built-in font metrics and rasterization can differ across OSes. Exact cross-platform pixel identity is not promised.
+
+Raster bytes and normalized metadata are stored separately from IR under each project and in `image_assets`. HTML/PDF/PNG receive a project-scoped loader which verifies the SHA-256 and embeds immutable raster data. Exported HTML is self-contained; JSON references local assets and must be backed up with the complete project. Missing/corrupt images cause an explicit error rather than silently exporting a blank box.
+
+Tables, charts, SVG, groups, connectors, user HTML and arbitrary canvas dimensions remain unsupported. Manual text/image editing, bounded raster uploads and a session undo/redo history are now implemented; broader Phase 4 editing and version restoration remain deferred.
+
+Font bytes live under project `assets/fonts/` with metadata in `font_assets`. The selected custom font must belong to the same project. HTML/PDF/PNG embed fonts after integrity verification and wait for `document.fonts.ready`. JSON exports contain asset references, not font/image bytes; retain the full project for backups. Migration 0003 adds font storage and nullable project `deleted_at`, with no filesystem deletion.
+
+Migration 0005 adds the style library and nullable project `template_snapshot`. A template holds sanitized cover/content/closing slots and palette, plus independently copied font files under `data/templates/<uuid>/fonts/`. Selecting one clones its fonts under new project-owned UUIDs and stores an immutable snapshot. Runs retain a snapshot too. Instantiation supplies fresh text and image prompts, generates stable project-specific IDs and retains layout/typography. Body slots receive new bullet groups; unused body text slots may be omitted and multiple image slots start with the slide's image prompt. Library deletion never removes project snapshots or copied assets.
+
+Migration 0006 upgrades saved deck/compose schema versions and seeds the authored «Мягкие углы» template once, if the 100-entry library has room. Deleting it is persistent; startup does not recreate it. Template layouts preserve per-slide background_style as well as color, and theme gradients remain in the snapshot. Optional Brief template_tint recolors gradient stops when instantiating the project, without altering the library or immutable source snapshot; clearing the tint restores original snapshot colors. Existing presentations retain their solid backgrounds until explicitly edited or regenerated.
+
+IR 1.6 extends radial layers with optional shape=circle/ellipse (legacy default circle) and background_style with optional pattern. A pattern is grid/dots with hex color, opacity 0–1, spacing 12–120px and thickness/radius 0.5–3px; null means none. Fixed renderer code produces bounded repeating gradients, not arbitrary CSS/URLs. Tint affects pattern ink and gradient accents while retaining opaque near-white and dark base stops for readable central/dark areas.
+
+Migration 0007 adds library category (education/business/technology/creative/focus/personal) and nullable builtin_key. Existing user styles default to personal; the existing soft-corner preset is categorized without rewriting its spec, fonts or revision. Fourteen additional authored styles are inserted once; a previously deleted soft-corner preset is not resurrected. Projects/snapshots remain independent of category metadata. The limit is 100 user styles, excluding built-in presets. Category edits increment library revision and leave style/project snapshots unchanged.
+
+IR 1.7 adds `Slide.source_chunk_ids` (up to 1000 programmatically assigned p0001-style IDs). The existing UUID `source_ids` field retains its earlier meaning. Chunk IDs are scoped by generation.plan_run_id and source_sha256; the immutable plan and original Brief live in SQLite/run mirrors. Existing slides default to an empty list. Migration 0008 updates saved decks and compose checkpoints without changing content, revisions, geometry, template snapshots or legacy execution mode. JSON export preserves these links; backup the full project/database to retain referenced run/source data.
+
+Phase 2 keeps IR 1.7 unchanged. Applied profile colors/backgrounds/fonts and generated prompts are ordinary IR properties. generation.style_profile_run_id/style_profile_sha256 identify the immutable run snapshot; template_run_id identifies the historical applied template. Project.style_profile and template manifest provenance are typed side contracts, not replacements for rendered IR. Reference deletion does not change an existing deck.
+# Text review and template v2 compatibility
+
+Layer editing keeps IR 1.7 and the existing 0–20 z_index / 30-element bounds. Paint order is (z_index, stable array position), matching CSS and Jinja's stable sort. Reordering normalizes the ordered array to bounded z-indices; positions beyond 20 share index 20 and retain their distinct array order. Text/geometry/assets/IDs stay unchanged, so even 30 initially tied objects can move one step reliably in preview and export. New rectangle/divider blocks are inserted below all existing text, above earlier background decorations. No schema migration is required.
+
+Migration 0010 adds nullable Project.storyboard; it does not alter Presentation IR 1.7, saved decks or existing run artifacts. Storyboard 1.0 is a typed intermediate text document (Outline plus approval/provenance), committed in SQLite and mirrored to storyboard.json. Finished visual content remains ordinary editable IR.
+
+TemplateSpec accepts version 1.0/2.0. V2 adds ThemeTokens (semantic colors, heading/body families, type scale/weights/line heights), coordinated variants, explicit block token bindings, optional background-token bindings and five additional named layouts. Old specs retain their three layouts and literal properties. Catalog records receive a deterministic v2 adapter only on read/attachment, preserving original DB rows and pre-existing snapshots.
+
+The compiler resolves selected tokens into each Element's color/fill/font_family/font_size/weight/line_height and theme/slide backgrounds. React/HTML/PDF/PNG do not interpret a new CSS language. New-design runs keep content/design run IDs and an outline SHA; original source links remain historical after manual text edits. Style changes record their template identity/tokens while retaining the text, element/slide IDs, geometry, notes and assets. Saving a v2 design retains its source family's extra layouts/palettes from the immutable design run, independent of later library changes.
+
+Migration 0012 adds five original use-case TemplateSpec v2 families from `template_catalog_expansion.json`. Their palettes, font pairs, backgrounds and eight named layouts compile to the existing IR; no Presentation IR or snapshot migration is required. No third-party HTML/CSS or design assets are included.
+
+
+
+## IR 1.9: image provenance
+
+Migration 0014 creates checkpointed image_tasks and changes only previous projects.presentation / runs.artifacts.compose version headers to 1.9. Older IR remains readable; existing text, geometry, connectors, assets, fonts, backgrounds and snapshots are preserved.
+
+An image Element may carry image_generation with provider (comfyui or explicitly marked mock), job UUID, versioned workflow, checkpoint/family, prompt/negative prompt, seed, width/height, steps/CFG, sampler/scheduler, denoise, resource profile and optional source asset/hash. Actual immutable raster bytes remain project assets. AITrace additionally accepts comfyui. Saving a reusable style strips image assets/prompts/generation provenance from template slots. Manual image replacement clears obsolete trace; prompt edits preserve pixels and allow a stale-prompt indicator.
+
+Image jobs persist proposals outside Presentation. No image result or progress can overwrite the deck without the ordinary explicit revision-checked save. HTML/PDF/PNG retain the same raster renderer and matching element/layer order.
+
+
+## IR 1.10: image choices and block effects
+
+Migration 0015 upgrades only existing presentation/compose version headers. Element.effects optionally stores bounded shadow/frame presets, frame/border colors and widths. Element.radius supplies rounding when effects are enabled for images; old unstyled image appearance is preserved. Shapes may use shadows/borders; photo/Polaroid frames require an image. Typed properties compile to matching React/HTML/PDF/PNG styles and stay in reusable template slots. No new HTML-only source of truth is introduced.
+
+ImageGeneration adds variant_index/count (defaults 1 for old data). Choice assets remain immutable project rasters; the selected choice is stored through asset_id plus its own seed/provenance. Extra candidates/checkpoints remain in ImageTask.result.variants, leaving the deck unchanged until explicit apply/save. Legacy one-image results and jobs remain valid. See IMAGE_CHOICES_EFFECTS.md.
+
+## IR 1.11: photo frames
+
+Migration 0016 changes only project/compose version headers. BlockEffects adds authored matte/offset/gradient/inset/circle/browser/corners/cut/tape/leaf/stack frame IDs, secondary color, gradient angle, offset, rotation (−8…8°), caption (60 characters) and caption color. Existing fields/defaults remain compatible; frame padding now accepts 1–40 px. Shapes retain none/line frames and cannot carry captions/rotation. A circular frame requires a square image box. Renderers keep decorative layers and caption attached to the image; connector endpoints follow rotated boxes. Template extraction clears photo captions while retaining frame settings. See [PHOTO_FRAMES.md](PHOTO_FRAMES.md).
+
+## IR 1.12: effective image prompts and shared design
+
+Migration 0017 changes only previous project/compose headers. ImageGeneration optionally adds effective_prompt and palette_profile_sha256; canonical prompt stays unchanged for edit/stale/variant checks. New image tasks freeze palette_version/profile in their input and use the effective prompt in their validated graph. Legacy tasks retain the original graph/prompt contract. Design profiles remain typed snapshots in run artifacts and serialized generation metadata; authoritative text, image assets, geometry and fonts remain native IR. Scoped tools return one candidate IR slide, not executable scripts or HTML; application still requires ordinary revision-checked save. Visual v3 shared examples/media policies coexist with unchanged stored v1/v2 scenes. See DESIGN_SYSTEM_TOOLS.md.

@@ -1,0 +1,547 @@
+{
+  "$defs": {
+    "BackgroundPattern": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "grid",
+            "dots"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "color": {
+          "default": "#487FB4",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "opacity": {
+          "default": 0.06,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Opacity",
+          "type": "number"
+        },
+        "spacing": {
+          "default": 40,
+          "maximum": 120,
+          "minimum": 12,
+          "title": "Spacing",
+          "type": "number"
+        },
+        "thickness": {
+          "default": 1,
+          "maximum": 3,
+          "minimum": 0.5,
+          "title": "Thickness",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "BackgroundPattern",
+      "type": "object"
+    },
+    "BackgroundStyle": {
+      "additionalProperties": false,
+      "properties": {
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/GradientLayer"
+          },
+          "maxItems": 4,
+          "title": "Layers",
+          "type": "array"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackgroundPattern"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "BackgroundStyle",
+      "type": "object"
+    },
+    "DesignPalette": {
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Background",
+          "type": "string"
+        },
+        "background_style": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackgroundStyle"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "foreground": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Foreground",
+          "type": "string"
+        },
+        "accent": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Accent",
+          "type": "string"
+        },
+        "surface": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Surface",
+          "type": "string"
+        },
+        "font": {
+          "enum": [
+            "Arial",
+            "Georgia",
+            "Verdana",
+            "Tahoma",
+            "Trebuchet MS",
+            "Courier New"
+          ],
+          "title": "Font",
+          "type": "string"
+        }
+      },
+      "required": [
+        "background",
+        "foreground",
+        "accent",
+        "surface",
+        "font"
+      ],
+      "title": "DesignPalette",
+      "type": "object"
+    },
+    "GradientLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "radial",
+          "enum": [
+            "radial",
+            "linear"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "shape": {
+          "default": "circle",
+          "enum": [
+            "circle",
+            "ellipse"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "center_x": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Center X",
+          "type": "number"
+        },
+        "center_y": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Center Y",
+          "type": "number"
+        },
+        "angle": {
+          "default": 135,
+          "maximum": 360,
+          "minimum": 0,
+          "title": "Angle",
+          "type": "number"
+        },
+        "spread": {
+          "default": 100,
+          "maximum": 200,
+          "minimum": 10,
+          "title": "Spread",
+          "type": "number"
+        },
+        "stops": {
+          "items": {
+            "$ref": "#/$defs/GradientStop"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Stops",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stops"
+      ],
+      "title": "GradientLayer",
+      "type": "object"
+    },
+    "GradientStop": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "opacity": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Opacity",
+          "type": "number"
+        },
+        "offset": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "number"
+        }
+      },
+      "required": [
+        "color",
+        "offset"
+      ],
+      "title": "GradientStop",
+      "type": "object"
+    },
+    "ReferenceSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "tags": {
+          "items": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Tags",
+          "type": "array"
+        },
+        "comment": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Comment",
+          "type": "string"
+        },
+        "kind": {
+          "default": "presentation",
+          "enum": [
+            "presentation",
+            "palette",
+            "typography",
+            "layout",
+            "image",
+            "brand",
+            "negative"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "priority": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "scope": {
+          "default": "project",
+          "enum": [
+            "project",
+            "slides",
+            "element"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "slides": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 100,
+          "title": "Slides",
+          "type": "array"
+        },
+        "element_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Element Id"
+        },
+        "element_slide": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Element Slide"
+        },
+        "use_palette": {
+          "default": true,
+          "title": "Use Palette",
+          "type": "boolean"
+        },
+        "use_typography": {
+          "default": true,
+          "title": "Use Typography",
+          "type": "boolean"
+        },
+        "use_layout": {
+          "default": true,
+          "title": "Use Layout",
+          "type": "boolean"
+        },
+        "use_imagery": {
+          "default": true,
+          "title": "Use Imagery",
+          "type": "boolean"
+        }
+      },
+      "title": "ReferenceSettings",
+      "type": "object"
+    },
+    "ScopedStyle": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/StyleEvidence"
+        },
+        "observation": {
+          "$ref": "#/$defs/StyleObservation"
+        }
+      },
+      "required": [
+        "evidence",
+        "observation"
+      ],
+      "title": "ScopedStyle",
+      "type": "object"
+    },
+    "StyleEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "reference_id": {
+          "format": "uuid",
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "title": "Name",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "mock",
+            "lmstudio",
+            "ollama"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "maxLength": 300,
+          "title": "Model",
+          "type": "string"
+        },
+        "page": {
+          "maximum": 200,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "settings": {
+          "$ref": "#/$defs/ReferenceSettings"
+        }
+      },
+      "required": [
+        "reference_id",
+        "project_id",
+        "name",
+        "sha256",
+        "provider",
+        "model",
+        "page",
+        "settings"
+      ],
+      "title": "StyleEvidence",
+      "type": "object"
+    },
+    "StyleObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "palette": {
+          "$ref": "#/$defs/DesignPalette"
+        },
+        "typography": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Typography",
+          "type": "string"
+        },
+        "composition": {
+          "maxLength": 700,
+          "minLength": 1,
+          "title": "Composition",
+          "type": "string"
+        },
+        "image_style": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Image Style",
+          "type": "string"
+        },
+        "density": {
+          "enum": [
+            "airy",
+            "balanced",
+            "dense"
+          ],
+          "title": "Density",
+          "type": "string"
+        },
+        "caveats": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Caveats",
+          "type": "string"
+        }
+      },
+      "required": [
+        "palette",
+        "typography",
+        "composition",
+        "image_style",
+        "density"
+      ],
+      "title": "StyleObservation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "palette": {
+      "$ref": "#/$defs/DesignPalette"
+    },
+    "typography": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Typography",
+      "type": "string"
+    },
+    "composition": {
+      "default": "",
+      "maxLength": 700,
+      "title": "Composition",
+      "type": "string"
+    },
+    "image_style": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Image Style",
+      "type": "string"
+    },
+    "density": {
+      "default": "balanced",
+      "enum": [
+        "airy",
+        "balanced",
+        "dense"
+      ],
+      "title": "Density",
+      "type": "string"
+    },
+    "avoid": {
+      "items": {
+        "maxLength": 700,
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Avoid",
+      "type": "array"
+    },
+    "apply_palette": {
+      "default": true,
+      "title": "Apply Palette",
+      "type": "boolean"
+    },
+    "apply_typography": {
+      "default": true,
+      "title": "Apply Typography",
+      "type": "boolean"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/StyleEvidence"
+      },
+      "maxItems": 32,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "overrides": {
+      "items": {
+        "$ref": "#/$defs/ScopedStyle"
+      },
+      "maxItems": 32,
+      "title": "Overrides",
+      "type": "array"
+    }
+  },
+  "required": [
+    "palette"
+  ],
+  "title": "StyleProfile",
+  "type": "object"
+}
