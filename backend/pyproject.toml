@@ -22,7 +22,7 @@ test = ["pytest>=8,<10", "pytest-asyncio>=0.25,<2", "pypdf>=5,<7"]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["photo_frame_catalog.json", "renderers/*.j2", "providers/*.txt", "migrations/*.py", "migrations/versions/*.py", "migrations/data/*.json"]
+app = ["photo_frame_catalog.json", "icon_catalog.json", "renderers/*.j2", "providers/*.txt", "migrations/*.py", "migrations/versions/*.py", "migrations/data/*.json"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

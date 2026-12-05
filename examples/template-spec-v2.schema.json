@@ -38,6 +38,147 @@
       "title": "AITrace",
       "type": "object"
     },
+    "ArtObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "composition": {
+          "default": "open",
+          "enum": [
+            "grid",
+            "asymmetric",
+            "linear",
+            "open"
+          ],
+          "title": "Composition",
+          "type": "string"
+        },
+        "cards": {
+          "default": "subtle",
+          "enum": [
+            "none",
+            "subtle",
+            "prominent"
+          ],
+          "title": "Cards",
+          "type": "string"
+        },
+        "borders": {
+          "default": "none",
+          "enum": [
+            "none",
+            "hairline",
+            "accent"
+          ],
+          "title": "Borders",
+          "type": "string"
+        },
+        "whitespace": {
+          "default": "balanced",
+          "enum": [
+            "compact",
+            "balanced",
+            "generous"
+          ],
+          "title": "Whitespace",
+          "type": "string"
+        },
+        "accents": {
+          "default": "type",
+          "enum": [
+            "type",
+            "icon",
+            "panel"
+          ],
+          "title": "Accents",
+          "type": "string"
+        },
+        "typography": {
+          "default": "restrained",
+          "enum": [
+            "restrained",
+            "editorial",
+            "expressive"
+          ],
+          "title": "Typography",
+          "type": "string"
+        },
+        "imagery": {
+          "default": "mixed",
+          "enum": [
+            "photograph",
+            "illustration",
+            "diagram",
+            "mixed"
+          ],
+          "title": "Imagery",
+          "type": "string"
+        },
+        "icons": {
+          "default": "none",
+          "enum": [
+            "none",
+            "outline"
+          ],
+          "title": "Icons",
+          "type": "string"
+        },
+        "decorations": {
+          "default": "restrained",
+          "enum": [
+            "none",
+            "restrained"
+          ],
+          "title": "Decorations",
+          "type": "string"
+        },
+        "process": {
+          "anyOf": [
+            {
+              "enum": [
+                "connected_cards",
+                "numbered_steps",
+                "horizontal_timeline",
+                "vertical_timeline"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Process"
+        },
+        "comparison": {
+          "anyOf": [
+            {
+              "enum": [
+                "paired_cards",
+                "open_columns"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Comparison"
+        },
+        "proportions": {
+          "default": "balanced",
+          "enum": [
+            "balanced",
+            "text_dominant",
+            "media_dominant"
+          ],
+          "title": "Proportions",
+          "type": "string"
+        }
+      },
+      "title": "ArtObservation",
+      "type": "object"
+    },
     "BackgroundPattern": {
       "additionalProperties": false,
       "properties": {
@@ -309,10 +450,46 @@
             "text",
             "shape",
             "image",
-            "connector"
+            "connector",
+            "icon"
           ],
           "title": "Kind",
           "type": "string"
+        },
+        "icon_id": {
+          "anyOf": [
+            {
+              "enum": [
+                "check",
+                "warning",
+                "target",
+                "document",
+                "search",
+                "shield",
+                "lightbulb",
+                "network",
+                "clock",
+                "chart",
+                "quote",
+                "step-1",
+                "step-2",
+                "step-3",
+                "step-4",
+                "step-5"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon Id"
+        },
+        "icon_badge": {
+          "default": false,
+          "title": "Icon Badge",
+          "type": "boolean"
         },
         "role": {
           "default": "body",
@@ -736,6 +913,32 @@
     "ImageGeneration": {
       "additionalProperties": false,
       "properties": {
+        "art_direction_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Art Direction Sha256"
+        },
+        "effective_negative_prompt": {
+          "anyOf": [
+            {
+              "maxLength": 1500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Negative Prompt"
+        },
         "effective_prompt": {
           "anyOf": [
             {
@@ -1155,6 +1358,17 @@
           "maxLength": 500,
           "title": "Caveats",
           "type": "string"
+        },
+        "art_direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtObservation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -1246,6 +1460,27 @@
           "maxItems": 32,
           "title": "Overrides",
           "type": "array"
+        },
+        "art_direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtObservation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "art_apply_layout": {
+          "default": true,
+          "title": "Art Apply Layout",
+          "type": "boolean"
+        },
+        "art_apply_imagery": {
+          "default": true,
+          "title": "Art Apply Imagery",
+          "type": "boolean"
         }
       },
       "required": [

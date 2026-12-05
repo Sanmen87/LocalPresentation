@@ -125,7 +125,7 @@ def test_ir_10_migrates_without_losing_text(generated):
     old = generated["presentation"]
     old["schema_version"] = "1.0"
     upgraded = Presentation.model_validate(old)
-    assert upgraded.schema_version == "1.14"
+    assert upgraded.schema_version == "1.15"
     assert upgraded.slides[0].title == old["slides"][0]["title"]
 
 
@@ -161,6 +161,6 @@ def test_alembic_upgrades_existing_project_ir(tmp_path, generated):
     store.migrate()
     with store.session() as session:
         saved = session.get(Project, generated["id"])
-        assert saved.presentation["schema_version"] == "1.14"
+        assert saved.presentation["schema_version"] == "1.15"
         assert saved.presentation["slides"] == legacy["slides"]
     store.engine.dispose()

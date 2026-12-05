@@ -29,6 +29,13 @@ def derive_profile(rows):
     profile.density = next((StyleObservation.model_validate(row.analysis['observation']).density for row in positive if row.settings.get('use_layout', True)), 'balanced')
     profile.overrides = [ScopedStyle(evidence=evidence(row), observation=StyleObservation.model_validate(row.analysis['observation']))
                          for row in reversed(usable) if row.settings.get('scope', 'project') != 'project' or row.settings.get('kind') == 'negative']
+    candidate=next((row for row in positive if row.settings.get('use_layout',True) and row.analysis['observation'].get('art_direction')),None)
+    imagery=next((row for row in positive if row.settings.get('use_imagery',True) and row.analysis['observation'].get('art_direction')),None)
+    profile.art_apply_layout=bool(candidate);profile.art_apply_imagery=bool(imagery)
+    if candidate or imagery:profile.art_direction=StyleObservation.model_validate((candidate or imagery).analysis['observation']).art_direction.model_copy(deep=True)
+    if imagery:
+        observed=StyleObservation.model_validate(imagery.analysis['observation']).art_direction
+        profile.art_direction.imagery=observed.imagery;profile.art_direction.proportions=observed.proportions
     return profile
 
 

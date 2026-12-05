@@ -76,12 +76,15 @@ class Draft:
             return {'handle':'new_photo','status':'placeholder added; use set_layout, then render_preview; no raster was generated'}
         if name=='set_layout':
             if request.layout=='text' and any(e.kind=='image' for e in self.slide.elements):raise ValueError('Text-only cannot hide existing images')
-            if self.deck.generation.get('composition_version') in ('2.0','2.1'):
+            if self.deck.generation.get('composition_version') in ('2.0','2.1','2.2'):
                 from app.composition import choose
                 from app.schemas import CompositionSpec
                 if self.deck.generation.get('typography_version')=='2.0':
                     from app.typography_engine import choose
                     from app.schemas import AdaptiveCompositionSpec as CompositionSpec
+                if self.deck.generation.get('art_direction_version')=='1.0':
+                    from app.art_engine import choose
+                    from app.schemas import ArtisticCompositionSpec as CompositionSpec
                 family={'media_right':'media-right','media_left':'media-left','media_bottom':'media-bottom','text':'text-only'}[request.layout]
                 spec=(self.slide.composition or CompositionSpec()).model_copy(update={'layout_family':family,'media_placement':request.layout.removeprefix('media_') if request.layout!='text' else 'none'})
                 candidate,self.composition_report=choose(self.deck,self.slide,spec,self.profile,self.images,self.fonts)

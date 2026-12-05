@@ -1,3 +1,4 @@
+import { NativeIcon } from './NativeIcon'
 import { textSegments } from '../features/typography'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
@@ -83,7 +84,7 @@ export function SlideCanvas({ slide, theme, label, projectId, interactive = fals
         onDoubleClick={() => { if (interactive && el.kind === 'text') document.getElementById('element-text')?.focus() }} style={{
         left: el.x, top: el.y, width: el.width, height: el.height, zIndex: el.z_index,
         ...(el.kind === 'text' ? { fontSynthesis: el.text_style ? 'none' : undefined, fontFamily: textFont(theme, el), textAlign: el.text_align, lineHeight: el.line_height ?? undefined, color: el.color, fontSize: el.font_size, fontWeight: el.weight } : el.kind === 'shape' ? { background: el.container_style === 'plain' ? 'transparent' : el.fill, borderRadius: el.radius } : {}), ...effectStyles(el),
-      }}>{el.kind === 'text' ? textSegments(el).map((part,i) => <span key={i} style={{fontWeight:part.weight || undefined,color:part.color || undefined}}>{part.text}</span>) : el.kind === 'image' ? <PhotoFrameContent element={el}>{projectId && el.asset_id ? <AssetImage projectId={projectId} element={el}/> : <div className="image-placeholder" style={{ background: theme.surface, color: theme.foreground }}><ImageIcon size={40}/><span>{t.imagePending}</span></div>}</PhotoFrameContent> : null}</div>)}
+      }}>{el.kind === 'text' ? textSegments(el).map((part,i) => <span key={i} style={{fontWeight:part.weight || undefined,color:part.color || undefined}}>{part.text}</span>) : el.kind === 'icon' ? <NativeIcon element={el}/> : el.kind === 'image' ? <PhotoFrameContent element={el}>{projectId && el.asset_id ? <AssetImage projectId={projectId} element={el}/> : <div className="image-placeholder" style={{ background: theme.surface, color: theme.foreground }}><ImageIcon size={40}/><span>{t.imagePending}</span></div>}</PhotoFrameContent> : null}</div>)}
       {(slide.ai?.provider === 'mock' || slide.elements.some(el => el.ai?.provider === 'mock')) && <span className="canvas-mock-tag" style={{ color: theme.foreground }}>MOCK</span>}
       {interactive && selected && selected.kind !== 'connector' && scale > 0 && <div className="element-selection" style={{ left: selected.x, top: selected.y, width: selected.width, height: selected.height, borderWidth: 2 / scale, transform: selected.effects?.rotation ? `rotate(${selected.effects.rotation}deg)` : undefined }}>
         <button className="resize-handle" aria-label={t.resizeElement} style={{ width: 12 / scale, height: 12 / scale, bottom: -6 / scale, right: -6 / scale }}

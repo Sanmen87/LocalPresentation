@@ -1,4 +1,13 @@
-# Presentation IR 1.7
+# Presentation IR
+
+## IR 1.15: artistic composition and native icons
+
+Migration 0020 changes only existing project/run deck headers. Optional artistic
+CompositionSpec 2.2 contains typed GrammarSpec; native `kind=icon` uses a closed
+local ID, badge, color, stroke and editable geometry. Classified shapes may stay
+plain without losing semantic identity. Image provenance optionally records art
+hash/effective negative prompt. Old IR 1.0–1.14 and Visual/Composition/Typography
+contracts remain valid. See [Art direction](ART_DIRECTION_V1.md).
 
 Source of truth: `backend/app/schemas.py::Presentation`. Pydantic emits JSON Schema; unknown fields, unsupported versions and unknown kinds are rejected. The generated JSON Schema is included at `examples/presentation-ir.schema.json`.
 

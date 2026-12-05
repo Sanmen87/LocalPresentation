@@ -233,9 +233,10 @@ specifications and the first two layouts were reused without extra inference.
 Sampled attempt times are **126.460 + 2.180 + 48.266 = 176.906s**, excluding the
 maintenance gap and separate export. This is a resumed diagnostic run, not a
 clean end-to-end before/after speed comparison. Tests ran concurrently during
-parts of it. Actual vision reported no issues, as did numeric QA, but three
-provider-authored Russian review summaries contained mojibake; native slide text
-and the visually inspected PDF were unaffected. Vision is advisory, not proof.
+parts of it. Actual vision reported no issues, as did numeric QA, and native slide text/PDF were unaffected. Phase 4.3 corrected the earlier
+mojibake attribution: UTF-8 JSON had been read by a diagnostic probe using the
+Windows CP1251 default. Stored provider summaries are correct; no provider-side
+corruption was established. Vision remains advisory, not proof.
 
 Observed real-pilot named LM Studio RSS peaks at **15,189,348,352 bytes**,
 sampling client peak **81,117,184 bytes**, host available RAM minimum

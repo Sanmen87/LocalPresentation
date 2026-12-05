@@ -12,19 +12,19 @@ def checkpoint_hash(slide,spec,profile,policy):
     return hashlib.sha256((input_hash(slide,spec,profile)+policy.model_dump_json()).encode()).hexdigest()
 
 
-def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=None,capture=None):
+def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=None,capture=None,extension=None):
     from app.typography_policy import policy as make_policy
     from app.typography_contracts import TypographyPolicy
     from app.renderers.engine import typography_candidates
     if policy is None:policy=TypographyPolicy.model_validate_json(deck.generation['typography_policy']) if deck.generation.get('typography_policy') else make_policy()
     start=time.perf_counter();cpu=time.process_time();candidates=[];plans=[];reports=[]
-    for proposed in candidate_specs(slide,spec):
+    for proposed in (extension.candidates(slide,spec) if extension else candidate_specs(slide,spec)):
         try:
-            candidate,plan=prepare(slide,proposed,profile,policy);candidates.append(candidate);plans.append(plan)
+            candidate,plan=(extension.prepare if extension else prepare)(slide,proposed,profile,policy);candidates.append(candidate);plans.append(plan)
         except ValueError as error:reports.append(dict(valid=False,score=0,critical=['geometry_validation'],error=str(error)[:500],spec=proposed.model_dump(mode='json')))
     summary=dict(version='2.1',typography_version='2.0',input_sha256=checkpoint_hash(slide,spec,profile,policy),candidates=reports)
     if candidates:
-        candidates,measurements,probes,instrumentation=typography_candidates(deck,candidates,plans,policy,adapt,image_loader,font_loader)
+        candidates,measurements,probes,instrumentation=typography_candidates(deck,candidates,plans,policy,extension.adapt if extension else adapt,image_loader,font_loader)
         valid=[]
         for candidate,measured in zip(candidates,measurements):
             try:candidate=Slide.model_validate(candidate.model_dump(mode='json'))
@@ -33,6 +33,8 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
                 continue
             gate=assess(deck,slide,candidate,profile,measured,spec,policy);quality=score(candidate,measured,policy,deck,preferred_family=spec.layout_family)
             gate.update(spec=candidate.composition.model_dump(mode='json'),typography=quality,score=quality['score']);gate['critical']+=quality['critical'];gate['valid']=not gate['critical'];reports.append(gate)
+            if extension:
+                gate['art_direction']=extension.score(candidate);gate['score']=round(.8*quality['score']+.2*gate['art_direction']['score'],3)
             if gate['valid']:valid.append((gate['score'],len(valid),candidate,gate))
         if capture:capture(candidates,reports,measurements)
         summary.update(**instrumentation,browser_passes=instrumentation['measurement_rounds'])

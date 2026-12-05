@@ -91,6 +91,12 @@ class ImageJobs:
                 selected=next(s for s in source.slides if s.id==request.slide_id)
                 if selected.background:design_profile.colors.background=selected.background
                 payload['design_profile']=design_profile.model_dump(mode='json')
+                if source.generation.get('art_direction_profile'):
+                    import json
+                    from app.art_contracts import ArtDirectionProfile
+                    frozen=json.loads(source.generation.get('art_slide_profiles','{}')).get(str(selected.id))
+                    payload['art_direction_profile']=ArtDirectionProfile.model_validate(frozen).model_dump(mode='json') if frozen else ArtDirectionProfile.model_validate_json(source.generation['art_direction_profile']).model_dump(mode='json')
+                    payload['art_image_composition']={'placement':selected.composition.media_placement if selected.composition else 'balanced','ratio':selected.composition.media_aspect_ratio if selected.composition else 'auto'}
             task = ImageTask(project_id=project_id, project_revision=project.revision, provider=self.provider.name, input=payload,artifacts={'image_variants_version':1})
             session.add(task); session.flush(); task_id = task.id
         self.mirror(task_id); self.launch(task_id)

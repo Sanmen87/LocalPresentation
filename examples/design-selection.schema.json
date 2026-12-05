@@ -169,6 +169,28 @@
       "title": "Typography Profile",
       "type": "string"
     },
+    "art_direction_engine": {
+      "default": "legacy",
+      "enum": [
+        "legacy",
+        "v1"
+      ],
+      "title": "Art Direction Engine",
+      "type": "string"
+    },
+    "art_direction_style": {
+      "default": "educational",
+      "enum": [
+        "editorial",
+        "corporate",
+        "technical",
+        "educational",
+        "minimal",
+        "marketing"
+      ],
+      "title": "Art Direction Style",
+      "type": "string"
+    },
     "vision_review": {
       "default": false,
       "title": "Vision Review",

@@ -39,6 +39,17 @@ async def execute(jobs,task_id):
             from app.design_system import DesignProfile,contextual_prompt,profile_hash
             design_profile=DesignProfile.model_validate(row.input['design_profile'])
             effective_prompt=contextual_prompt(p.prompt,design_profile);palette_hash=profile_hash(design_profile)
+        effective_negative=p.negative_prompt
+        if row.input.get('art_direction_profile'):
+            from app.art_contracts import ArtDirectionProfile
+            from app.art_direction import image_hint,digest
+            art=ArtDirectionProfile.model_validate(row.input['art_direction_profile']);composition=row.input.get('art_image_composition',{})
+            effective_prompt+='\n\n'+image_hint(art,composition.get('placement','balanced'),composition.get('ratio','auto'))
+            artifacts['art_direction_sha256']=digest(art)
+            artifacts['negative_prompt_guidance']='No unrelated technology motifs, inconsistent lighting, lettering, logos or decorative frames.'
+            effective_negative=(p.negative_prompt+', ' if p.negative_prompt else '')+artifacts['negative_prompt_guidance']
+            if len(effective_negative)>1500:raise ValueError('Effective negative prompt exceeds 1500 characters; canonical prompt is preserved')
+        if len(effective_prompt)>3000:raise ValueError('Effective art-directed prompt exceeds 3000 characters; canonical prompt is preserved')
         count=p.variant_count
         jobs.update(task_id,status='running',stage='waiting_for_gpu',error=None)
         async with asyncio.timeout(min(3600,jobs.settings.image_timeout*count)):
@@ -82,7 +93,7 @@ async def execute(jobs,task_id):
                                 uploaded=artifacts.get('uploaded')
                                 if source and not uploaded:
                                     uploaded=await jobs.provider.upload(task_id,content,source.media_type);artifacts['uploaded']=uploaded
-                                workflow=graph(p.model_copy(update={'prompt':effective_prompt}),seed,f'{task_id}-v{index+1}',uploaded)
+                                workflow=graph(p.model_copy(update={'prompt':effective_prompt,'negative_prompt':effective_negative}),seed,f'{task_id}-v{index+1}',uploaded)
                                 artifacts['workflow']=workflow
                                 jobs.update(task_id,artifacts=dict(artifacts),attempts=jobs.get(task_id).attempts+1)
                                 await jobs.provider.submit(prompt_id,task_id,workflow)
@@ -107,6 +118,7 @@ async def execute(jobs,task_id):
                     if normalized[2:]!=(p.width,p.height):raise AssetError('Размер результата ComfyUI отличается от утверждённых параметров задачи')
                     trace=ImageGeneration(provider=jobs.provider.name,job_id=UUID(task_id),workflow=p.mode+'.v1',checkpoint=p.checkpoint,family=p.family,prompt=p.prompt,negative_prompt=p.negative_prompt,seed=seed,width=p.width,height=p.height,steps=p.steps,cfg=p.cfg,sampler=p.sampler,scheduler=p.scheduler,denoise=1 if p.mode=='txt2img' else p.denoise,profile=p.profile,source_asset_id=p.source_asset_id,source_sha256=artifacts.get('source_sha256'),variant_index=index+1,variant_count=count)
                     if row.input.get('palette_version')==1:trace.effective_prompt=effective_prompt;trace.palette_profile_sha256=palette_hash
+                    if row.input.get('art_direction_profile'):trace.art_direction_sha256=artifacts['art_direction_sha256'];trace.effective_negative_prompt=effective_negative
                     artifacts.update(prompt_id=None,workflow=None,remote_unconfirmed=False,active_variant=index+2)
                     with jobs.store.session.begin() as session:
                         task=session.get(ImageTask,task_id)

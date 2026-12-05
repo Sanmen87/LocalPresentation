@@ -1,5 +1,11 @@
 # Architecture and decisions
 
+Phase 4.3 adds an opt-in artistic grammar compiler to the existing measured
+candidate engine. ArtDirectionProfile 1.0 links DesignProfile without competing
+palette/fonts; CompositionSpec 2.2 adds one typed grammar choice. IR 1.15 stores
+native icons/plain classified shapes. References, image provenance and GPU leases
+reuse existing subsystems. See [Art direction](ART_DIRECTION_V1.md).
+
 Phase 4.2 adds opt-in composition 2.1 / typography 2.0: global role policies,
 native local text decisions, physical embedded font resolution, content-sized
 containers and measured typography scoring. IR 1.14 adds optional metadata;

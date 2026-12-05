@@ -1,5 +1,12 @@
 # Added open-source dependencies
 
+Phase 4.3's sixteen presentation icon paths in `backend/app/icon_catalog.json`
+are original geometric primitives distributed under the project's MIT license.
+They are not copied from Lucide or another presentation vendor. The matching
+frontend JSON is a parity-checked copy. Existing lucide-react continues to supply
+application chrome; no CDN/icon/font assets were downloaded. The user-supplied
+Gamma PDF is a private QA reference, not a vendored asset.
+
 No source from the evaluated presentation applications is vendored. Upstream library licenses and notices below accompany the added font/sidebar dependencies. Existing dependencies retain their own licenses.
 
 

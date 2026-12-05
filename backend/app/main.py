@@ -336,6 +336,9 @@ def create_app(settings: Settings | None = None):
                 if request.slide_id and not any(s.id==request.slide_id for s in source.slides):raise HTTPException(422,'Slide is absent')
                 from app.design_system import profile_from_deck,profile_guidance
                 design_context=profile_guidance(profile_from_deck(source))
+                if source.generation.get('art_direction_profile'):
+                    from app.art_direction import from_deck,for_slide,image_hint
+                    design_context['art_direction']=image_hint(for_slide(source,request.slide_id) if request.slide_id else from_deck(source))
                 if request.slide_id:
                     selected=next(s for s in source.slides if s.id==request.slide_id)
                     design_context['slide_background']=selected.background or source.theme.background
@@ -501,6 +504,7 @@ def create_app(settings: Settings | None = None):
                     'compositions': run.artifacts.get('composition', run.artifacts.get('composition_partial', [])),
                     'composition_report': run.artifacts.get('composition_report', []),
                     'typography_version': run.artifacts.get('typography_version'), 'typography_fonts': run.artifacts.get('typography_fonts'),
+                    'art_direction_version':run.artifacts.get('art_direction_version'),'art_direction_profile':run.artifacts.get('art_direction_profile'),'art_slide_profiles':run.artifacts.get('art_slide_profiles'),
                     'composition_failure': run.artifacts.get('composition_failure')}
 
     @app.get('/api/runs/{run_id}/source/{chunk_id}')

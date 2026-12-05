@@ -1,5 +1,83 @@
 # Implementation status
 
+## Art Direction / Phase 4.3 — 2026-12-05
+
+- Branch `feature/art-direction-v1` starts at accepted `6164da6`; the architectural
+  plan/alternatives/risks were recorded before implementation in ART_DIRECTION_V1.md.
+  The nineteen-slide Typography v2 baseline was frozen with hashes and unchanged
+  native text/assets. New opt-in composition 2.2 / art direction 1.0 uses IR 1.15
+  (migration 0020, existing project/run headers only).
+- Added six artistic profiles linked to DesignProfile; typed reference art
+  observations with separate versioned cache, priorities/scopes and portable
+  evidence; native visual grammar and sixteen original local vector icon IDs.
+  Same catalog renders in React and SVG export; no downloaded icon/font/model
+  assets. Existing typography measurements/candidate engine is extended rather
+  than duplicated; budgets remain six candidates/two rounds and one existing
+  per-slide composition inference call.
+- Three nineteen-slide styles and a ten-slide grammar atlas render on identical
+  content/fonts/images. All original native IDs and text survive. New regression
+  checks cover four process forms, comparison parity, explicit-only process
+  attachment, icon safety/parity, cached references, image canonical/effective
+  provenance and resume. Final Linux image: **317 passed, 1 skipped in 235.77s**;
+  the skip is an existing frontend-source parity check outside the backend image.
+  Windows full suite before the last two regression cases: **316 passed in
+  428.80s**; the final focused art suite including those cases: **14 passed in
+  36.68s**. Frontend: **52 passed in 8.87s**; TypeScript/Vite and both Docker
+  builds passed. All thirteen published schemas and `git diff --check` passed.
+- User activity continued during acceptance: a fourth user project and new image
+  jobs exist. A strict deployment comparison detected a newly created image-task
+  row, not a change to previous rows; no rollback or user-job cancellation was
+  performed. Real QA calls use the existing shared GPU queue. Data verification
+  accounts explicitly for concurrent user changes, not erasing them. The final
+  guarded deployment used `/studio/data/backups/before-workflow-0d5a2dabbb3742e1919e3e71828698c1.sqlite3`.
+  Exact read-only comparison after all owned QA cleanup passed for **all ten
+  application tables, four user projects and forty templates**. Migration 0020
+  is deployed; both services are healthy at localhost:8080.
+- Individually inspected **57 style pages, ten atlas examples and six actual
+  Gemma pages**. All three nineteen-slide decks preserve 82 original text
+  elements verbatim, all original native IDs, four image blocks/canonical
+  prompts/effects, theme/physical faces and connections. Baseline manifest hashes
+  match. No hard overflow/overlap/solid-contrast violations in selected layouts.
+  Semantic variety is visible in processes, comparison panels/open groups and
+  icons, but not every result improves: technical slide 6 wraps dense text too
+  much beside media; editorial quotation ornaments are redundant on some
+  covers/questions/numbers. Real pilot slide 5 over-wraps a long side heading.
+- Installed **Gemma 4 12B** completed six real slides: **18 responses, zero
+  repairs, 25,900 tokens, 413.412s summed provider latency**. One additional real
+  Gamma page-10 art observation was cached and reused without another call.
+  Vision reported one card-hierarchy warning, retained without automatic repair.
+  The process correctly attached original bullets using explicit source IDs.
+  Pilot icon requests had empty IDs; meaningful glyph selection is demonstrated
+  by clearly authored CPU fixtures, not claimed as a successful model choice.
+- Actual pilot observation totals **593.202s across two attempts**, excluding
+  the interruption gap; it resumed existing semantic checkpoints. Concurrent
+  user Gemma/Comfy activity caused severe RAM pressure (minimum available
+  78,954,496 bytes), so this is not a clean speed/overhead comparison. Named
+  LM Studio processes reached 17,446,035,456 bytes RSS; shared pages may be
+  counted repeatedly. GPU utilization/peak VRAM were not measured. User-owned
+  model instances match before/after.
+- Clean sequential CPU layout measurement on nineteen identical frozen slides:
+  baseline **16.1846s**, corporate **13.5232s**, editorial **13.2365s**, technical
+  **14.3027s**, zero model calls. Art decks use nineteen browser contexts and
+  thirty-eight measurement rounds each; observed Python-plus-children peak RSS
+  is about 473–476 MB. This single ordered run does not establish a general
+  speed advantage.
+- Production nineteen-slide browser check passed native icon editing,
+  highlights/undo/redo/save/reload, embedded physical fonts, nineteen-page PDF,
+  390px mobile and no JS errors. Required standard generation/edit/reload/
+  redesign/export smoke passed separately with three PDF pages and no JS errors.
+  Only exact owned fixtures were removed afterward. Image direction/provenance
+  is unit/integration tested with labelled mocks; no automatic or real image
+  generation was initiated for Phase 4.3.
+- Corrected the Phase 4.2 mojibake diagnosis: saved UTF-8 provider summaries are
+  valid Russian. A Windows diagnostic reader omitted `encoding='utf-8'` and
+  decoded them as CP1251. All eighteen current wire responses match UTF-8/HTTPX
+  and show no suspicious strings; content is never automatically recoded.
+  Artifacts and individual review/resource/encoding reports are under ignored
+  `test-results/art-direction-v1`. See [ART_DIRECTION_V1.md](ART_DIRECTION_V1.md)
+  for architecture, reproduction and remaining visual limitations. No claim of
+  commercial-generator quality is made from passing tests.
+
 ## Adaptive Typography / Phase 4.2 — 2026-12-05
 
 - Branch `feature/adaptive-typography-v2` starts at accepted `18d683b`. The plan,
@@ -43,8 +121,10 @@
   pass numeric bounds/overflow/contrast/group/link/asset checks. Three weight
   sets change winners on seven slides; formulas and sensitivity are documented.
   Some repeated accent/editorial treatments and intentional outer whitespace
-  remain. Three provider-authored Russian vision summaries contain mojibake;
-  native text/PDF remain correct. Commercial visual quality is not claimed.
+  remain. Phase 4.3 corrected the earlier mojibake attribution: a diagnostic probe
+  read valid UTF-8 JSON using the Windows CP1251 default. Stored summaries and
+  native text/PDF are correct; no provider-side corruption was established.
+  Commercial visual quality is not claimed.
 - Standard real browser smoke also passed generation/edit/reload/redesign,
   three-page PDF and mobile width 390px. Owned QA projects were removed; a final
   comparison against the pre-phase backup preserved **all ten application

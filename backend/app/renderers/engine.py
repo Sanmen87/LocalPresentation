@@ -48,7 +48,8 @@ def render_html(deck: Presentation, image_loader=None, font_loader=None) -> str:
         return font_alias(deck.theme.font_asset_id) if deck.theme.font_asset_id else deck.theme.font
     mock_slides = {str(slide.id) for slide in deck.slides if slide.ai and slide.ai.provider == "mock" or any(el.ai and el.ai.provider == "mock" for el in slide.elements)}
     from app.typography_policy import text_segments
-    return environment.get_template("deck.html.j2").render(deck=deck, images=images, fonts=fonts, font_weights=font_weights, text_segments=text_segments, family=family, mock_slides=mock_slides, background_css=background_css, slide_background=slide_background, connector_points=connector_points, effect_styles=effect_styles)
+    from app.icons import CATALOG
+    return environment.get_template("deck.html.j2").render(deck=deck, images=images, fonts=fonts, font_weights=font_weights, text_segments=text_segments, icon_paths=CATALOG, family=family, mock_slides=mock_slides, background_css=background_css, slide_background=slide_background, connector_points=connector_points, effect_styles=effect_styles)
 
 
 def browser_available() -> bool:

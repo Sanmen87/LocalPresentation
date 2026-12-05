@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from app.typography_contracts import TextStyle,TypographyProfile
+from app.art_contracts import ArtStyle,ArtObservation,GrammarSpec,IconId
 
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
 TemplateCategory = Literal['education', 'business', 'technology', 'creative', 'focus', 'personal']
@@ -80,6 +81,8 @@ class Brief(Schema):
     composition_engine: Literal['legacy', 'v2'] = 'legacy'
     typography_engine: Literal['legacy','v2'] = 'legacy'
     typography_profile: TypographyProfile = 'educational'
+    art_direction_engine: Literal['legacy','v1']='legacy'
+    art_direction_style: ArtStyle='educational'
     vision_review: bool = False
 
     @model_validator(mode="after")
@@ -157,6 +160,8 @@ class AITrace(Schema):
 
 
 class ImageGeneration(Schema):
+    art_direction_sha256:str|None=Field(default=None,pattern=r'^[a-f0-9]{64}$')
+    effective_negative_prompt:str|None=Field(default=None,max_length=1500)
     effective_prompt: str|None=Field(default=None,max_length=3000)
     palette_profile_sha256: str|None=Field(default=None,pattern=r'^[a-f0-9]{64}$')
     provider: Literal['mock','comfyui']
@@ -230,9 +235,16 @@ class AdaptiveCompositionSpec(CompositionSpec):
     emphasis_quote: str=Field(default='',max_length=120)
 
 
+class ArtisticCompositionSpec(AdaptiveCompositionSpec):
+    version:Literal['2.2']='2.2'
+    grammar:GrammarSpec=Field(default_factory=GrammarSpec)
+
+
 class Element(Schema):
     id: UUID = Field(default_factory=uuid4)
-    kind: Literal["text", "shape", "image", "connector"]
+    kind: Literal["text", "shape", "image", "connector", "icon"]
+    icon_id:IconId|None=None
+    icon_badge:bool=False
     role: Literal["eyebrow", "title", "body", "decoration", "footer"] = "body"
     group_id: str | None = Field(default=None, pattern=r'^[a-zA-Z0-9_-]{1,48}$')
     shape_purpose: Literal['decoration','background_panel','semantic_container','diagram_node'] | None = None
@@ -274,7 +286,10 @@ class Element(Schema):
             for span in self.text_style.spans:
                 if span.start<previous or span.end<=span.start or self.text[span.start:span.end]!=span.text:raise ValueError('Typography spans must quote nonoverlapping existing text by Unicode code-point offsets')
                 previous=span.end
-        if self.container_style and (self.kind!='shape' or self.shape_purpose not in ('semantic_container','background_panel')):raise ValueError('Container presentation requires a semantic/background panel')
+        if self.container_style and (self.kind!='shape' or not self.shape_purpose):raise ValueError('Container presentation requires a classified shape')
+        if (self.kind=='icon') != (self.icon_id is not None):raise ValueError('Native icons require a known local catalog ID')
+        if self.icon_badge and self.kind!='icon':raise ValueError('Icon badge requires an icon')
+        if self.kind=='icon' and self.text:raise ValueError('Use native text elements for editable icon labels')
         if self.shape_purpose and self.kind != 'shape':
             raise ValueError('Shape purpose requires a shape')
         if self.effects and self.kind not in ('image','shape'):raise ValueError('Block effects require an image or shape')
@@ -321,7 +336,7 @@ class Slide(Schema):
     background_style: BackgroundStyle | None = None
     ai: AITrace | None = None
     semantic_kind: Literal['text','cards','comparison','process','callout'] | None = None
-    composition: CompositionSpec | AdaptiveCompositionSpec | None = None
+    composition: CompositionSpec | AdaptiveCompositionSpec | ArtisticCompositionSpec | None = None
 
     @model_validator(mode='after')
     def connector_endpoints(self):
@@ -333,7 +348,7 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.14"] = "1.14"
+    schema_version: Literal["1.15"] = "1.15"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
@@ -346,8 +361,8 @@ class Presentation(Schema):
     @model_validator(mode="before")
     @classmethod
     def migrate_v1(cls, value):
-        if isinstance(value, dict) and value.get("schema_version") in ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13"):
-            return {**value, "schema_version": "1.14"}
+        if isinstance(value, dict) and value.get("schema_version") in ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14"):
+            return {**value, "schema_version": "1.15"}
         return value
 
     @model_validator(mode="after")
@@ -499,6 +514,7 @@ class ReferenceAnalysisRequest(Schema):
     revision: int = Field(ge=1)
     page: int = Field(default=1, ge=1, le=200)
     force: bool = False
+    art_direction:bool=False
 
 
 class StyleObservation(Schema):
@@ -508,6 +524,7 @@ class StyleObservation(Schema):
     image_style: str = Field(min_length=1, max_length=500)
     density: Literal['airy', 'balanced', 'dense']
     caveats: str = Field(default='', max_length=500)
+    art_direction:ArtObservation|None=None
 
 
 class StyleEvidence(Schema):
@@ -539,6 +556,9 @@ class StyleProfile(Schema):
     apply_typography: bool = True
     evidence: list[StyleEvidence] = Field(default_factory=list, max_length=32)
     overrides: list[ScopedStyle] = Field(default_factory=list, max_length=32)
+    art_direction:ArtObservation|None=None
+    art_apply_layout:bool=True
+    art_apply_imagery:bool=True
 
 
 class StyleProfileUpdate(Schema):
@@ -653,6 +673,8 @@ class DesignSelection(Schema):
     composition_engine: Literal['legacy', 'v2'] = 'legacy'
     typography_engine: Literal['legacy','v2'] = 'legacy'
     typography_profile: TypographyProfile = 'educational'
+    art_direction_engine: Literal['legacy','v1']='legacy'
+    art_direction_style: ArtStyle='educational'
     vision_review: bool = False
     layout_choices: dict[int, Literal['cover', 'content', 'closing', 'split_media', 'cards', 'columns', 'statement', 'section']] = Field(default_factory=dict, max_length=100)
 

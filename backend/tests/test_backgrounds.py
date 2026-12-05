@@ -97,7 +97,7 @@ def test_old_ir_and_gradient_seed_are_compatible():
     deck = compose(str(uuid4()), Brief(name='Old', topic='Old presentation'), Outline(slides=[OutlineSlide(title='Old', purpose='Test', bullets=['Test'])]), 'mock', '')
     raw = deck.model_dump(mode='json'); raw['schema_version'] = '1.4'
     restored = Presentation.model_validate(raw)
-    assert restored.schema_version == '1.14' and restored.theme.background_style is None
+    assert restored.schema_version == '1.15' and restored.theme.background_style is None
     TemplateSpec.model_validate(reference())
 
 

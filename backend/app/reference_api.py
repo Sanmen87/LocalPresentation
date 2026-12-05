@@ -104,20 +104,21 @@ def install(app, store, settings, get_project, editable):
         with store.session() as session:
             project = editable(session, str(project_id), update.revision); row = files.get(session, project_id, file_id)
             if row.role != 'reference': raise AssetError('Vision-анализ доступен для визуальных референсов')
-            if row.analysis and row.analysis.get('version') == '1.0' and row.analysis.get('sha256') == row.sha256 and not update.force and row.analysis['page'] == update.page and row.analysis['provider'] == settings.provider and row.analysis['model'] == settings.selected_model:
+            if row.analysis and row.analysis.get('version') == ('2.0' if update.art_direction else '1.0') and row.analysis.get('sha256') == row.sha256 and not update.force and row.analysis['page'] == update.page and row.analysis['provider'] == settings.provider and row.analysis['model'] == settings.selected_model:
                 return {**file_data(row), 'project_revision': project.revision, 'cached': True}
             image, mime = files.preview(row, update.page)
             sha, context = row.sha256, project.brief.get('context_tokens')
         provider = app.state.pipeline.registry.get(settings.provider, context)
         async def work():
             async with app.state.pipeline.resources.lease(provider):
-                async with asyncio.timeout(settings.inference_timeout): return await provider.analyze_reference(image, mime)
+                async with asyncio.timeout(settings.inference_timeout): return await provider.analyze_reference(image, mime,art_direction=True) if update.art_direction else await provider.analyze_reference(image,mime)
         try: observation = StyleObservation.model_validate(await cancellable(request, work()))
         except TimeoutError as error: raise HTTPException(504, 'Vision-модель не ответила вовремя; прежний анализ сохранён') from error
         except ValueError as error: raise AssetError(str(error)) from error
+        if update.art_direction and observation.art_direction is None:raise AssetError('Reference analysis did not return typed art observations; previous analysis preserved')
         with store.session.begin() as session:
             project = editable(session, str(project_id), update.revision); row = files.get(session, project_id, file_id)
-            row.analysis = {'version': '1.0', 'observation': observation.model_dump(mode='json'), 'sha256': sha, 'page': update.page,
+            row.analysis = {'version': '2.0' if update.art_direction else '1.0', 'observation': observation.model_dump(mode='json'), 'sha256': sha, 'page': update.page,
                             'provider': settings.provider, 'model': settings.selected_model, 'created_at': now()}
             files.recount(session, row); touched(project); result = {**file_data(row), 'project_revision': project.revision, 'cached': False}
         mirror(str(project_id)); return result

@@ -1,5 +1,15 @@
 # API 0.1
 
+Phase 4.3: opt-in `design.art_direction_engine="v1"` requires semantic design,
+composition v2 and typography v2. `art_direction_style` accepts corporate,
+editorial, technical, educational, minimal or marketing. Runs freeze composition
+2.2/art 1.0 and global/per-slide profiles; visual reports expose those snapshots.
+Reference `/analyze` accepts `art_direction=true` for a separate 2.0 typed/cache
+contract. Derived/editable StyleProfile adds art observations and layout/imagery
+influence switches. Native icon IDs are finite; arbitrary paths/markup are not
+accepted. New image tasks may record art/effective-negative provenance while
+canonical prompts and legacy input contracts remain unchanged.
+
 Phase 4.2 additionally accepts `design.typography_engine="v2"` and
 `design.typography_profile="educational"` (corporate/editorial/educational/
 technological/minimal/marketing). Both semantic design and composition v2 must

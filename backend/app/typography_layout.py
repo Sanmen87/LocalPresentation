@@ -109,7 +109,7 @@ def adapt(slide,plan,probes,policy):
     for g in groups:
         members=[e for e in s.elements if e.group_id==g['id']];texts=[e for e in members if e.kind=='text'];pad=g['padding']
         width=probes.get('group_widths',{}).get(g['id'],g['width']);gx=g['x']+(g['width']-width)/2
-        cap=122 if plan['process'] else row_h
+        cap=plan.get('process_cap',122) if plan['process'] else row_h
         # Reserve a natural label at its preferred size, then fit remaining text.
         remaining=cap-2*pad-10*max(0,len(texts)-1);heights=[]
         for i,e in enumerate(texts):

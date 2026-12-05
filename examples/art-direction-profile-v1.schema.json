@@ -1,0 +1,267 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "design_profile_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Design Profile Sha256",
+      "type": "string"
+    },
+    "artistic_style": {
+      "default": "educational",
+      "enum": [
+        "editorial",
+        "corporate",
+        "technical",
+        "educational",
+        "minimal",
+        "marketing"
+      ],
+      "title": "Artistic Style",
+      "type": "string"
+    },
+    "mood": {
+      "default": "calm",
+      "enum": [
+        "calm",
+        "precise",
+        "confident",
+        "expressive"
+      ],
+      "title": "Mood",
+      "type": "string"
+    },
+    "composition_preferences": {
+      "items": {
+        "enum": [
+          "editorial",
+          "bento",
+          "process",
+          "comparison",
+          "hero-statement",
+          "text-only"
+        ],
+        "type": "string"
+      },
+      "maxItems": 6,
+      "title": "Composition Preferences",
+      "type": "array"
+    },
+    "visual_density": {
+      "default": "balanced",
+      "enum": [
+        "compact",
+        "balanced",
+        "airy"
+      ],
+      "title": "Visual Density",
+      "type": "string"
+    },
+    "whitespace": {
+      "default": "balanced",
+      "enum": [
+        "compact",
+        "balanced",
+        "generous"
+      ],
+      "title": "Whitespace",
+      "type": "string"
+    },
+    "geometry": {
+      "default": "rounded",
+      "enum": [
+        "square",
+        "rounded",
+        "soft"
+      ],
+      "title": "Geometry",
+      "type": "string"
+    },
+    "card_usage": {
+      "default": "subtle",
+      "enum": [
+        "none",
+        "subtle",
+        "prominent"
+      ],
+      "title": "Card Usage",
+      "type": "string"
+    },
+    "border_usage": {
+      "default": "none",
+      "enum": [
+        "none",
+        "hairline",
+        "accent"
+      ],
+      "title": "Border Usage",
+      "type": "string"
+    },
+    "decoration_policy": {
+      "default": "restrained",
+      "enum": [
+        "none",
+        "restrained"
+      ],
+      "title": "Decoration Policy",
+      "type": "string"
+    },
+    "iconography_style": {
+      "default": "outline",
+      "enum": [
+        "none",
+        "outline"
+      ],
+      "title": "Iconography Style",
+      "type": "string"
+    },
+    "process": {
+      "default": "numbered_steps",
+      "enum": [
+        "connected_cards",
+        "numbered_steps",
+        "horizontal_timeline",
+        "vertical_timeline"
+      ],
+      "title": "Process",
+      "type": "string"
+    },
+    "comparison": {
+      "default": "open_columns",
+      "enum": [
+        "paired_cards",
+        "open_columns"
+      ],
+      "title": "Comparison",
+      "type": "string"
+    },
+    "statement": {
+      "default": "open_statement",
+      "enum": [
+        "open_statement",
+        "icon_statement",
+        "accent_panel",
+        "editorial_quote",
+        "highlighted_phrase"
+      ],
+      "title": "Statement",
+      "type": "string"
+    },
+    "groups": {
+      "default": "plain_groups",
+      "enum": [
+        "plain_groups",
+        "numbered_groups",
+        "icon_groups",
+        "subtle_panels",
+        "bento_groups"
+      ],
+      "title": "Groups",
+      "type": "string"
+    },
+    "typography_direction": {
+      "default": "restrained",
+      "enum": [
+        "restrained",
+        "editorial",
+        "expressive"
+      ],
+      "title": "Typography Direction",
+      "type": "string"
+    },
+    "imagery_medium": {
+      "default": "mixed",
+      "enum": [
+        "photograph",
+        "illustration",
+        "diagram",
+        "mixed"
+      ],
+      "title": "Imagery Medium",
+      "type": "string"
+    },
+    "imagery_lighting": {
+      "default": "soft",
+      "enum": [
+        "natural",
+        "soft",
+        "studio"
+      ],
+      "title": "Imagery Lighting",
+      "type": "string"
+    },
+    "imagery_saturation": {
+      "default": "muted",
+      "enum": [
+        "muted",
+        "natural",
+        "selective"
+      ],
+      "title": "Imagery Saturation",
+      "type": "string"
+    },
+    "image_composition": {
+      "default": "balanced",
+      "enum": [
+        "balanced",
+        "text_dominant",
+        "media_dominant"
+      ],
+      "title": "Image Composition",
+      "type": "string"
+    },
+    "image_consistency": {
+      "const": "cohesive",
+      "default": "cohesive",
+      "title": "Image Consistency",
+      "type": "string"
+    },
+    "source_hashes": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Source Hashes",
+      "type": "array"
+    },
+    "avoid_grammars": {
+      "items": {
+        "enum": [
+          "auto",
+          "connected_cards",
+          "numbered_steps",
+          "horizontal_timeline",
+          "vertical_timeline",
+          "paired_cards",
+          "open_columns",
+          "emphasized_alternative",
+          "open_statement",
+          "icon_statement",
+          "accent_panel",
+          "editorial_quote",
+          "highlighted_phrase",
+          "plain_groups",
+          "numbered_groups",
+          "icon_groups",
+          "subtle_panels",
+          "bento_groups"
+        ],
+        "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Avoid Grammars",
+      "type": "array"
+    }
+  },
+  "required": [
+    "design_profile_sha256",
+    "composition_preferences"
+  ],
+  "title": "ArtDirectionProfile",
+  "type": "object"
+}

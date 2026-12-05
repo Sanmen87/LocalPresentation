@@ -1,0 +1,77 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "representation": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "connected_cards",
+        "numbered_steps",
+        "horizontal_timeline",
+        "vertical_timeline",
+        "paired_cards",
+        "open_columns",
+        "emphasized_alternative",
+        "open_statement",
+        "icon_statement",
+        "accent_panel",
+        "editorial_quote",
+        "highlighted_phrase",
+        "plain_groups",
+        "numbered_groups",
+        "icon_groups",
+        "subtle_panels",
+        "bento_groups"
+      ],
+      "title": "Representation",
+      "type": "string"
+    },
+    "icons": {
+      "items": {
+        "enum": [
+          "check",
+          "warning",
+          "target",
+          "document",
+          "search",
+          "shield",
+          "lightbulb",
+          "network",
+          "clock",
+          "chart",
+          "quote",
+          "step-1",
+          "step-2",
+          "step-3",
+          "step-4",
+          "step-5"
+        ],
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Icons",
+      "type": "array"
+    },
+    "icon_purpose": {
+      "default": "none",
+      "enum": [
+        "none",
+        "category",
+        "stage",
+        "warning",
+        "quotation",
+        "goal"
+      ],
+      "title": "Icon Purpose",
+      "type": "string"
+    }
+  },
+  "title": "GrammarSpec",
+  "type": "object"
+}

@@ -1,5 +1,13 @@
 # Pipeline
 
+With `art_direction_engine=v1`, the existing visual/composition requests receive
+frozen global/per-slide artistic rules. Composition 2.2 chooses one compatible
+grammar and known semantic icons; the compiler produces native IR before the
+same capped six spatial candidates/two typography measurement rounds. Explicit
+unique process source links can attach original paragraphs to nodes; ambiguous
+links stay shared. Font/profile/input snapshots resume without repeating saved
+inference. See [Art direction](ART_DIRECTION_V1.md).
+
 Opt-in `typography_engine=v2` extends the existing composition call with focus
 and quote hints. Native groups precede role assignment and local font binding;
 composition 2.1 evaluates up to six candidates with two batched measurement

@@ -5,7 +5,7 @@ from app.visual import VisualScene,VisualSceneV3,check_scene,scene_messages,comp
 from app.design_system import DesignProfile,profile_guidance,policy_at,contextual_prompt
 
 
-async def plan(provider,outline,brief,previous,checkpoint,context,output,timeout,profile):
+async def plan(provider,outline,brief,previous,checkpoint,context,output,timeout,profile,art_context=None):
     scenes=[VisualSceneV3.model_validate(s) for s in previous]
     if len(scenes)>len(outline.slides):raise ValueError('Invalid visual checkpoint')
     for i,slide in enumerate(outline.slides):
@@ -23,6 +23,9 @@ async def plan(provider,outline,brief,previous,checkpoint,context,output,timeout
         messages[0]['content']=messages[0]['content'].replace('No image is the default: illustration=false, image_prompt="". ','').replace('An optional illustration is allowed only for a text scene when it adds information, allow_images=true, with a specific prompt. ','An image may accompany ANY kind: text, cards, comparison, process or callout. Select media independently of the semantic structure. ')
         messages[0]['content']+=' Read image_policy: required means include an image; off means no image; auto means actively consider an informative photo, screenshot, illustration or concrete example. A relevant workspace/equipment photo or person doing the described task can anchor abstract text in a concrete example; it need not introduce a new factual claim. Consider such an anchor when several previous slides have no media, without forcing unrelated pictures. Do not reject an informative image merely because cards/process/comparison is chosen. Use media_kind photo/illustration/screenshot for images, otherwise none. For cards/comparison, a common example or qualification can use shared_bullet_indices, rendered below the groups; every approved bullet must appear exactly once in nodes or this shared list. For process/text/callout leave shared_bullet_indices empty. Follow design_context; put its palette/lighting into the image prompt, while preserving natural object colors. Do not paint labels, borders or captions into generated pixels.'
         payload=json.loads(messages[1]['content']);payload.update(design_context=profile_guidance(profile),image_policy=policy,allow_images=policy!='off')
+        if art_context:
+            payload['art_direction']=art_context[i]
+            messages[0]['content']+=' Follow the supplied artistic image medium, lighting and treatment without changing its authoritative palette/fonts. Cite process node bullet_indices only for genuinely associated explanations. Never pair nodes and paragraphs merely because their counts match. An unassigned explanation remains shared.'
         messages[1]['content']=json.dumps(payload,ensure_ascii=False)
         wire=VisualSceneV3.model_json_schema();wire['properties'].pop('coverage_repaired');wire['required']=list(wire['properties'])
         node=wire['$defs']['VisualNode'];node['required']=list(node['properties']);node['properties']['bullet_indices']['items']['enum']=list(range(len(slide.bullets)))
@@ -65,7 +68,8 @@ def compose_base(deck,outline,scenes,brief,provider,model,profile):
         scene=VisualSceneV3.model_validate(raw_scene)
         if scene.illustration:
             from app.photo_frames import style_element
-            image=Element(kind='image',x=800,y=240,width=416,height=368,alt=slide.title,image_prompt=contextual_prompt(scene.image_prompt,profile)[:2000])
+            canonical=scene.image_prompt if brief.art_direction_engine=='v1' else contextual_prompt(scene.image_prompt,profile)[:2000]
+            image=Element(kind='image',x=800,y=240,width=416,height=368,alt=slide.title,image_prompt=canonical)
             slide.elements.append(style_element(image,scene.image_frame,scene.image_caption,accent=profile.colors.accent))
     deck.generation.update(visual_version='3',design_profile=profile.model_dump_json())
     return deck

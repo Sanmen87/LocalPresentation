@@ -45,9 +45,15 @@ def assess(deck,original,candidate,profile,measurements,preferred,typography_pol
             if e.group_id!=panel.group_id and overlap(panel,e)>4:critical.append('group_collision:'+str(e.id))
     # Unclassified/decoration shapes are preserved, and may not accidentally hide text.
     for p in candidate.elements:
+        if candidate.composition.version=='2.2' and p.container_style=='plain':continue
         if p.kind!='shape' or p.shape_purpose in ('semantic_container','diagram_node','background_panel'):continue
         for e in texts:
             if overlap(p,e)>4:critical.append('decoration_overlap:'+str(p.id))
+    if candidate.composition.version=='2.2':
+        icons=[e for e in candidate.elements if e.kind=='icon']
+        for i,a in enumerate(icons):
+            for b in texts+media+icons[i+1:]:
+                if overlap(a,b)>4:critical.append('icon_collision:'+str(a.id)+':'+str(b.id))
     checks=check_design(deck.model_copy(update={'slides':[candidate]}),profile)
     if checks['solid_color_issues']:critical.append('contrast')
     if candidate.background_style or deck.theme.background_style:warnings.append('gradient_contrast_requires_visual_review')

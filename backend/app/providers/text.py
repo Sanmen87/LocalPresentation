@@ -25,7 +25,7 @@ class TextProvider(Protocol):
     async def release(self) -> None: ...
     async def planning(self, task, messages, schema, validate, *, json_schema=None): ...
     async def planned_outline(self, brief, messages) -> Outline: ...
-    async def analyze_reference(self, data, mime): ...
+    async def analyze_reference(self, data, mime, *, art_direction=False): ...
     async def review_slide(self, data, mime, payload): ...
 
 
@@ -71,6 +71,7 @@ class MockProvider:
             elif kind=='text' and payload['position']==payload['total']:family='closing'
             data={'layout_family':family,'media_placement':'right' if media else 'none'}
             if payload.get('typography_profile'):data.update(version='2.1',emphasis_quote='')
+            if payload.get('art_direction'):data.update(version='2.2',grammar={'representation':'auto','icons':[],'icon_purpose':'none'})
         elif task in ('analysis', 'reduce'):
             items = payload['source']; events = []
             groups = [items[i:i + max(1, (len(items) + 7) // 8)] for i in range(0, len(items), max(1, (len(items) + 7) // 8))]
@@ -122,10 +123,10 @@ class MockProvider:
             slides.append(OutlineSlide(title=title, purpose="Демонстрационная структура" if ru else "Demonstration outline", bullets=bullets, image_prompt=f"MOCK prompt: editorial illustration about {title}, balanced composition, soft natural lighting, muted colors, no text or logos" if brief.include_images else "", notes="MOCK: это шаблонные тезисы, а не результат исследования. Замените их своими материалами." if ru else "MOCK: template content, not research. Replace with your own material."))
         return Outline(slides=slides)
 
-    async def analyze_reference(self, data, mime):
+    async def analyze_reference(self, data, mime, *, art_direction=False):
         return StyleObservation.model_validate({'palette': {'background': '#F4F7FA', 'foreground': '#20354A', 'accent': '#337EB8', 'surface': '#E4EDF5', 'font': 'Arial'},
             'typography': 'MOCK · Крупный заголовок и короткие подписи', 'composition': 'MOCK · Текст слева, иллюстрация справа, свободные поля',
-            'image_style': 'MOCK · Плоская иллюстрация', 'density': 'airy', 'caveats': 'MOCK: демонстрационный результат; изображение не анализировалось моделью'})
+            'image_style': 'MOCK · Плоская иллюстрация', 'art_direction': __import__('app.art_contracts',fromlist=['ArtObservation']).ArtObservation().model_dump() if art_direction else None, 'density': 'airy', 'caveats': 'MOCK: демонстрационный результат; изображение не анализировалось моделью'})
 
     async def review_slide(self, data, mime, payload):
         from app.visual import VisualReview
@@ -215,7 +216,7 @@ class OllamaProvider:
     async def planned_outline(self, brief, messages):
         return await self._structured(messages, Outline, lambda result: check_outline(brief, result), json_schema=outline_schema(brief.slide_count))
 
-    async def analyze_reference(self, data, mime):
+    async def analyze_reference(self, data, mime, *, art_direction=False):
         raise ValueError('Анализ референсов доступен через LM Studio с vision-моделью или в явном MOCK-режиме')
 
     async def design(self, brief, outline, *, style_context=None):
