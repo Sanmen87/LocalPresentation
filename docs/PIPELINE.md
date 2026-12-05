@@ -1,5 +1,14 @@
 # Pipeline
 
+Opt-in Phase 4.4: approved storyboard -> optional custom design -> shared frozen
+DesignProfile/ArtDirectionProfile -> `deck_visual` (DeckVisualPlan 1.0) -> existing
+VisualSceneV3 -> Composition 2.2 -> native IR -> measured ranking -> QA -> render.
+Compact decks use one global call; longer decks checkpoint one common strategy
+and bounded sections. Source lecture is not repeated. Local scene/composition
+requests receive relevant intentions; candidates make no model calls. The same
+GPU lease manager owns the additional planning stage. Resource planning never
+starts ComfyUI. See [DECK_VISUAL_DIRECTOR_V1.md](DECK_VISUAL_DIRECTOR_V1.md).
+
 With `art_direction_engine=v1`, the existing visual/composition requests receive
 frozen global/per-slide artistic rules. Composition 2.2 chooses one compatible
 grammar and known semantic icons; the compiler produces native IR before the

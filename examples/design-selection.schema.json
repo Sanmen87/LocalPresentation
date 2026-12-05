@@ -1,6 +1,55 @@
 {
+  "$defs": {
+    "DirectorLock": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "enum": [
+            "text-only",
+            "media-left",
+            "media-right",
+            "media-bottom",
+            "full-bleed-left",
+            "full-bleed-right",
+            "asymmetric-split",
+            "hero-statement",
+            "comparison",
+            "bento",
+            "process",
+            "editorial",
+            "cover",
+            "closing"
+          ],
+          "title": "Family",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "title": "DirectorLock",
+      "type": "object"
+    }
+  },
   "additionalProperties": false,
   "properties": {
+    "deck_director": {
+      "default": "legacy",
+      "enum": [
+        "legacy",
+        "v1"
+      ],
+      "title": "Deck Director",
+      "type": "string"
+    },
+    "director_locks": {
+      "additionalProperties": {
+        "$ref": "#/$defs/DirectorLock"
+      },
+      "maxProperties": 100,
+      "title": "Director Locks",
+      "type": "object"
+    },
     "style": {
       "default": "editorial",
       "enum": [

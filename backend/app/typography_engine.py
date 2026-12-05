@@ -35,6 +35,7 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
             gate.update(spec=candidate.composition.model_dump(mode='json'),typography=quality,score=quality['score']);gate['critical']+=quality['critical'];gate['valid']=not gate['critical'];reports.append(gate)
             if extension:
                 gate['art_direction']=extension.score(candidate);gate['score']=round(.8*quality['score']+.2*gate['art_direction']['score'],3)
+                if hasattr(extension,'rank'):extension.rank(candidate,gate,measured)
             if gate['valid']:valid.append((gate['score'],len(valid),candidate,gate))
         if capture:capture(candidates,reports,measurements)
         summary.update(**instrumentation,browser_passes=instrumentation['measurement_rounds'])

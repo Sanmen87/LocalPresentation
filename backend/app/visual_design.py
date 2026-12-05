@@ -5,11 +5,15 @@ from app.visual import VisualScene,VisualSceneV3,check_scene,scene_messages,comp
 from app.design_system import DesignProfile,profile_guidance,policy_at,contextual_prompt
 
 
-async def plan(provider,outline,brief,previous,checkpoint,context,output,timeout,profile,art_context=None):
+async def plan(provider,outline,brief,previous,checkpoint,context,output,timeout,profile,art_context=None,deck_context=None,protected_media=None):
     scenes=[VisualSceneV3.model_validate(s) for s in previous]
     if len(scenes)>len(outline.slides):raise ValueError('Invalid visual checkpoint')
     for i,slide in enumerate(outline.slides):
         policy=policy_at(brief,i+1)
+        intent=deck_context['slides'][i] if deck_context else None
+        if intent and policy=='auto' and intent['resource']['kind'] not in ('hero_image','supporting_image'):policy='off'
+        existing_media=(protected_media or {}).get(str(i+1),[])
+        if existing_media:policy='required'
         def validate(scene):
             if scene.kind in ('cards','comparison'):
                 assigned=[v for n in scene.nodes for v in n.bullet_indices]+scene.shared_bullet_indices
@@ -23,11 +27,22 @@ async def plan(provider,outline,brief,previous,checkpoint,context,output,timeout
         messages[0]['content']=messages[0]['content'].replace('No image is the default: illustration=false, image_prompt="". ','').replace('An optional illustration is allowed only for a text scene when it adds information, allow_images=true, with a specific prompt. ','An image may accompany ANY kind: text, cards, comparison, process or callout. Select media independently of the semantic structure. ')
         messages[0]['content']+=' Read image_policy: required means include an image; off means no image; auto means actively consider an informative photo, screenshot, illustration or concrete example. A relevant workspace/equipment photo or person doing the described task can anchor abstract text in a concrete example; it need not introduce a new factual claim. Consider such an anchor when several previous slides have no media, without forcing unrelated pictures. Do not reject an informative image merely because cards/process/comparison is chosen. Use media_kind photo/illustration/screenshot for images, otherwise none. For cards/comparison, a common example or qualification can use shared_bullet_indices, rendered below the groups; every approved bullet must appear exactly once in nodes or this shared list. For process/text/callout leave shared_bullet_indices empty. Follow design_context; put its palette/lighting into the image prompt, while preserving natural object colors. Do not paint labels, borders or captions into generated pixels.'
         payload=json.loads(messages[1]['content']);payload.update(design_context=profile_guidance(profile),image_policy=policy,allow_images=policy!='off')
+        if existing_media:
+            payload['protected_media_count']=len(existing_media)
+            messages[0]['content']+=' Existing protected media is already available and must remain. Set illustration=true to reserve space; do not replace its pixels, frames or canonical prompt. Image policy off forbids NEW illustrations, not retaining existing media.'
+        if intent:
+            payload.update(deck_visual_intent=intent,deck_strategy={k:deck_context[k] for k in ('storytelling_strategy','rhythm','consistency_requirements','media_strategy')})
+            messages[0]['content']+=' Follow the deck narrative role and visual resource intent. Do not invent groups merely to decorate text. Native diagram needs actual steps/relationships; a title/metric/question may use text or callout. Preserve every approved bullet verbatim, not as rewritten labels. Respect effective image_policy, including off selected by the global plan for fresh optional images.'
         if art_context:
             payload['art_direction']=art_context[i]
             messages[0]['content']+=' Follow the supplied artistic image medium, lighting and treatment without changing its authoritative palette/fonts. Cite process node bullet_indices only for genuinely associated explanations. Never pair nodes and paragraphs merely because their counts match. An unassigned explanation remains shared.'
         messages[1]['content']=json.dumps(payload,ensure_ascii=False)
         wire=VisualSceneV3.model_json_schema();wire['properties'].pop('coverage_repaired');wire['required']=list(wire['properties'])
+        if deck_context and len(slide.bullets)==1:
+            # Existing check_scene requires every card/side to own a unique,
+            # nonempty approved bullet. Mirror that feasibility on the wire;
+            # process semantics still need evidence, never count-based pairing.
+            wire['properties']['kind']['enum']=['text','process','callout']
         node=wire['$defs']['VisualNode'];node['required']=list(node['properties']);node['properties']['bullet_indices']['items']['enum']=list(range(len(slide.bullets)))
         if policy=='off':wire['properties']['illustration']={'const':False,'type':'boolean'}
         if policy=='required':wire['properties']['illustration']={'const':True,'type':'boolean'}

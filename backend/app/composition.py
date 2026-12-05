@@ -19,7 +19,7 @@ def default_spec(slide,scene,position=0,total=1):
     return CompositionSpec(layout_family=family,media_placement='right' if media else 'none',content_density='compact' if length>650 else 'regular',visual_emphasis='title' if family in ('cover','closing') else 'balanced')
 
 
-async def plan(provider,outline,scenes,brief,profile,completed,checkpoint,context,output,timeout,*,spec_type=CompositionSpec,typography_context=None,art_context=None):
+async def plan(provider,outline,scenes,brief,profile,completed,checkpoint,context,output,timeout,*,spec_type=CompositionSpec,typography_context=None,art_context=None,deck_context=None):
     """One compact local call per slide. No text rewrite, lecture or executable code."""
     from app.materials import estimate_tokens,input_tokens
     values=[spec_type.model_validate(s) for s in completed]
@@ -44,6 +44,26 @@ async def plan(provider,outline,scenes,brief,profile,completed,checkpoint,contex
         if typography_context:
             messages[0]['content']+=' Adaptive typography is enabled. Choose ONE meaningful dominant emphasis using visual_emphasis: question, key_statement, metric, quote, warning, diagram or call_to_action when appropriate; otherwise title/content/media/balanced. Set emphasis_quote to an exact unique substring of approved title/bullets ONLY when it is the semantic focus, otherwise empty. Never highlight random words. The engine chooses all font sizes, weights and container dimensions programmatically; do not propose sizes or new text.'
             payload=json.loads(messages[1]['content']);payload['typography_profile']=typography_context['profile'];messages[1]['content']=json.dumps(payload,ensure_ascii=False)
+        if deck_context:
+            from app.deck_director import icon_shortlist
+            intent=deck_context['slides'][i]
+            shortlist=icon_shortlist(outline.slides[i])
+            grammar_wire=schema['$defs']['GrammarSpec']['properties']
+            grammar_wire['icon_purpose'].pop('default',None)
+            if shortlist:
+                # Gemma can choose explicit IDs but leave optional purpose at
+                # its first/default enum (none). Give this active icon-capable
+                # request meaningful typed purposes; empty IDs are still valid.
+                grammar_wire['icon_purpose']['enum']=['category','stage','warning','goal']
+                grammar_wire['icons']['items']['enum']=[v['id'] for v in shortlist]
+            else:
+                grammar_wire['icons']['maxItems']=0
+                grammar_wire['icon_purpose']['enum']=['none']
+            payload=json.loads(messages[1]['content']);payload.update(deck_visual_intent=intent,
+                deck_strategy={k:deck_context[k] for k in ('storytelling_strategy','rhythm','consistency_requirements')},
+                semantic_icon_shortlist=shortlist)
+            messages[1]['content']=json.dumps(payload,ensure_ascii=False)
+            messages[0]['content']+=' Follow the global visual intention where compatible with actual semantic groups and media. Avoid unjustified side headings and narrow text columns. For semantic icons, select relevant explicit IDs from semantic_icon_shortlist; icons=[] is valid if nothing matches. The icons list corresponds IN ORDER to scene.nodes: each icon must describe its particular node and linked bullet, not the whole deck. Do not copy the whole shortlist; if groups cannot all be matched safely, leave icons empty. Global preferences are soft; hard readability and group/media retention win. Do not turn explanations into quotes merely for decoration.'
         if input_tokens(messages)+estimate_tokens(json.dumps(schema))+min(output,context-1024)>context:raise ValueError('Composition request exceeds context; approved text and checkpoints are preserved')
         def validate(s):
             if art_context:
@@ -51,6 +71,9 @@ async def plan(provider,outline,scenes,brief,profile,completed,checkpoint,contex
                 if s.grammar.representation not in ['auto',*allowed(scene['kind'])]:raise ValueError('Choose a grammar supported by this semantic kind')
                 if s.grammar.representation=='emphasized_alternative' and not s.emphasis_quote:raise ValueError('Emphasized alternative requires an explicit approved quote')
                 if s.grammar.icons and s.grammar.icon_purpose=='none':raise ValueError('Choose the semantic purpose of each requested icon, or leave icons empty')
+            if deck_context:
+                from app.deck_director import icon_shortlist
+                if any(icon not in {v['id'] for v in icon_shortlist(outline.slides[i])} for icon in s.grammar.icons):raise ValueError('Use relevant shortlisted semantic icon IDs, or no icons')
             if s.layout_family not in schema['properties']['layout_family']['enum']:raise ValueError('Choose an allowed family for this slide position/media policy')
             if scene['illustration'] and s.media_placement=='none':raise ValueError('Place the planned media without removing semantic groups')
             if not scene['illustration'] and s.media_placement!='none':raise ValueError('No media is planned; choose placement none')

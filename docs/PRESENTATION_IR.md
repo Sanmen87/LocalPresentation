@@ -1,5 +1,13 @@
 # Presentation IR
 
+Phase 4.4 retains IR **1.15** and Composition **2.2**. Optional string generation
+metadata stores `deck_director_version=1.0`, validated `deck_visual_plan`,
+`deck_director_locks` and `deck_visual_input_sha256`. These are immutable evidence
+of this generation, not a second source of slide text/colors/fonts or a live
+manual-edit report. Native elements remain editable. Run artifacts own the
+checkpointed plan, telemetry and whole-deck quality report; no data migration or
+automatic rewrite of existing user projects/templates is required.
+
 ## IR 1.15: artistic composition and native icons
 
 Migration 0020 changes only existing project/run deck headers. Optional artistic

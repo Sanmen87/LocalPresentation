@@ -1,5 +1,58 @@
 # Implementation status
 
+## Deck Visual Director / Phase 4.4 — 2026-12-05
+
+- Branch `feature/deck-visual-director-v1` from accepted `3eda4ae`. Architecture,
+  alternatives, risks and affected files were recorded before implementation in
+  [DECK_VISUAL_DIRECTOR_V1.md](DECK_VISUAL_DIRECTOR_V1.md). Frozen 221 Phase 4.3
+  artifact files under `test-results/deck-director-v1/phase43` have SHA manifests.
+- Added typed global strategy/roles/resources and compact/hierarchical planning,
+  immutable run snapshots, opt-in design/report UI and family locks. Integration
+  reuses existing local semantic/composition/art/typography engines, six spatial
+  candidates / two rounds and GPU ownership. No image batch or model download.
+  IR stays 1.15 / migration 0020. Existing images/assets are frozen and retained;
+  new optional illustrations can be omitted without deleting semantic shapes.
+- Actual installed Gemma completed five Director decks (31 slides): three
+  seven-slide stories plus two fresh held-out five-slide stories. Reviewed all
+  52 pages (42 paired pages and ten unseen) individually and whole-deck contact
+  sheets. All approved text survives native IR and extracted PDF text. Actual
+  model choices include correctly ordered target/document/check card icons,
+  native connected processes, comparison groups and exact numeric emphasis.
+  Visual limits remain: sparse covers, repeated small symbols/panels, oversized
+  whitespace between some warning bullets and occasionally wrapped/ragged groups.
+  One held-out deck remains monotonous. This is not a claim of Gamma-level quality.
+- **Two legacy baselines failed composition** (technical slide 4, corporate slide
+  3). Their PDFs are explicitly stamped unpublished pre-layout diagnostic drafts,
+  retaining only three/two measured prefix slides respectively. Only education
+  has a completed legacy baseline. Three fully successful before/after pairs are
+  not established, and failed drafts are not used for full-deck speed/quality
+  claims. Baseline failures and all model rejections are retained in the report.
+- Eight actual runs: **119 completed responses**, five repair attempts,
+  **235,205 prompt + 37,906 completion tokens**, **2345.143s summed provider
+  latency**. Five accepted compact global plans, no per-candidate inference.
+  Context 16,384 / output 4096 / reasoning off. All response UTF-8 diagnostics
+  matched; no automatic recoding. Resource intervals show severe host RAM
+  pressure; GPU peak/cached tokens remain unknown. Full timings and caveats are
+  in [DECK_VISUAL_DIRECTOR_V1.md](DECK_VISUAL_DIRECTOR_V1.md).
+- Final deployed Linux backend: **335 passed, 1 skipped in 261.53s**; existing
+  frontend-source check is skipped outside that image. Final focused Windows:
+  **18 passed in 31.89s**; final full Windows suite: **336 passed in 331.23s**.
+  Frontend **54 passed in 10.78s**, TypeScript/Vite build
+  passed; all sixteen schemas checked. Standard browser smoke passed native
+  editing/reload/regeneration/three-page PDF. Dedicated browser check passed all
+  31 Director slides with actual embedded fonts, native icons, no text overflow,
+  scenario/options restoration and 390px mobile width; no console errors.
+  Portable archive replay passed seven slides without DB/models. Hierarchical
+  nineteen-slide planning/resume has mock coverage only, not a real 100-slide test.
+- Owned QA and smoke projects were deleted by recorded exact IDs/names/revisions.
+  Strict comparison against pre-phase backup
+  `before-workflow-cd55c17057c44189b95c5260140334a8.sqlite3` passed for **all ten
+  tables, four user projects and forty templates**; migration 0020 unchanged.
+  localhost:8080 is healthy; no active GPU provider or release warning. All 221
+  frozen Phase 4.3 artifact hashes still match. Evidence, PDFs, contact sheets,
+  physical font archives, decisions and resource reports are retained locally
+  under `test-results/deck-director-v1` and intentionally excluded from Git.
+
 ## Art Direction / Phase 4.3 — 2026-12-05
 
 - Branch `feature/art-direction-v1` starts at accepted `6164da6`; the architectural

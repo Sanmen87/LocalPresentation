@@ -1,5 +1,13 @@
 # Architecture and decisions
 
+Phase 4.4 optionally inserts `deck_visual` between profile creation and the
+existing `visual` stage. A typed DeckVisualPlan 1.0 guides the existing semantic,
+Composition 2.2, Typography 2.0 and Art 1.0 engines. It owns narrative intentions
+and resource planning, not text, palette/fonts or geometry. Successful global
+strategy/sections and local layouts checkpoint independently. Neighbour ranking
+extends the existing measured candidates in a bounded sequential pass. Legacy
+workflows do not enter it. See [DECK_VISUAL_DIRECTOR_V1.md](DECK_VISUAL_DIRECTOR_V1.md).
+
 Phase 4.3 adds an opt-in artistic grammar compiler to the existing measured
 candidate engine. ArtDirectionProfile 1.0 links DesignProfile without competing
 palette/fonts; CompositionSpec 2.2 adds one typed grammar choice. IR 1.15 stores

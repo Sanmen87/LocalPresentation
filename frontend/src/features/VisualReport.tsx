@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../api'
 import { useText } from '../i18n'
-import type { Run } from '../types'
+import type { Run,DeckVisualPlan,DeckQualityReport } from '../types'
+import { DeckScenario } from './DeckScenario'
 import { photoPresets } from './photoFrameLayout'
 import { useStudio } from '../store'
 
 interface Report {
+  deck_visual_plan?:DeckVisualPlan|null;deck_quality_report?:DeckQualityReport|null;
   typography_version?:string|null;typography_fonts?:{warnings:string[];faces:Record<string,{face:string}>}|null;
   composition_version?: string | null;
   composition_report?: { selected: { layout_family: string }; candidate_count: number; score: number; seconds: number }[];
@@ -21,6 +23,7 @@ export function VisualReport({ run }: { run: Run }) {
   const report = details.data, qa = report?.qa
   return <details className="generation-plan visual-report"><summary>{t.visualReport}{qa?.needs_review ? ` · ${t.reviewNeeded}` : ''}{report?.provider === 'mock' ? ' · MOCK' : ''}</summary>
     <p className="form-help">{t.visualReportHelp}</p>{details.error && <p role="alert">{details.error.message}</p>}
+    {report?.deck_visual_plan&&<DeckScenario plan={report.deck_visual_plan} quality={report.deck_quality_report}/>}
     {report?.typography_version&&<><p>Adaptive typography {report.typography_version}</p>{report.typography_fonts?.warnings.map(w=><p key={w} className="form-help">{w}</p>)}</>}
     {report?.composition_version && <><p>Composition Engine {report.composition_version}</p><ol>{report.composition_report?.map((row, i) => <li key={i}>{row.selected.layout_family} · {row.candidate_count} {language === 'ru' ? 'кандидатов' : 'candidates'} · {row.score.toFixed(1)} / 100 · {row.seconds.toFixed(2)} s</li>)}</ol></>}
     {report && <ol>{report.scenes.map((scene, i) => <li key={i}><strong>{scene.kind}{scene.illustration && scene.image_frame && ` · ${photoPresets.find(p => p.id === scene.image_frame)?.[language === 'ru' ? 'name_ru' : 'name_en'] || scene.image_frame}`}</strong><p>{scene.reason}</p>{scene.image_caption && <p>{scene.image_caption}</p>}</li>)}</ol>}

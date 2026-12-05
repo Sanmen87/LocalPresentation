@@ -165,6 +165,7 @@ def run_data(run: Run) -> dict:
             'workflow': run.artifacts.get('workflow', 'legacy'),
             'has_visual': bool(run.artifacts.get('visual_version')),
             'has_composition': run.artifacts.get('composition_version') in ('2.0','2.1','2.2'),
+            'has_deck_director':bool(run.artifacts.get('deck_director_version')),
             "completed_slides": len((run.artifacts.get("outline") or run.artifacts.get("outline_partial") or {}).get("slides", [])),
             'has_planning': bool(run.artifacts.get('planning_version')), 'plan_ready': 'plan' in run.artifacts,
             'planned_slide_count': run.artifacts.get('plan', {}).get('slide_count'),

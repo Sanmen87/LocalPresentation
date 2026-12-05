@@ -1,4 +1,5 @@
 export interface Brief {
+  deck_director?:'legacy'|'v1';director_locks?:Record<number,{family:CompositionSpec['layout_family']}>;
   name: string; topic: string; audience: string; slide_count: number; language: 'ru' | 'en'; style: 'editorial' | 'midnight' | 'botanical' | 'custom' | 'template'; template_id?: string | null; design_prompt?: string; include_images?: boolean;
   source_text?: string; context_tokens?: number | null;
   semantic_design?: boolean; vision_review?: boolean; image_policy?: 'auto' | 'required' | 'off'; slide_image_policies?: Record<number, 'auto' | 'required' | 'off'>;
@@ -9,12 +10,27 @@ export interface Brief {
   template_variant?: string | null; heading_font?: FontFamily | null; body_font?: FontFamily | null; typography_scale?: number; layout_choices?: Record<number, LayoutName>;
 }
 export type LayoutName = 'cover' | 'content' | 'closing' | 'split_media' | 'cards' | 'columns' | 'statement' | 'section'
-export type DesignSelection = Pick<Brief, 'style' | 'template_id' | 'template_tint' | 'template_variant' | 'heading_font' | 'body_font' | 'typography_scale' | 'layout_choices' | 'design_prompt' | 'include_images' | 'image_policy' | 'slide_image_policies' | 'semantic_design' | 'vision_review' | 'composition_engine' | 'typography_engine' | 'typography_profile' | 'art_direction_engine' | 'art_direction_style'>
+export type DesignSelection = Pick<Brief, 'style' | 'template_id' | 'template_tint' | 'template_variant' | 'heading_font' | 'body_font' | 'typography_scale' | 'layout_choices' | 'design_prompt' | 'include_images' | 'image_policy' | 'slide_image_policies' | 'semantic_design' | 'vision_review' | 'composition_engine' | 'typography_engine' | 'typography_profile' | 'art_direction_engine' | 'art_direction_style' | 'deck_director' | 'director_locks'>
 export type TypographyProfile = 'corporate' | 'editorial' | 'educational' | 'technological' | 'minimal' | 'marketing'
 export type TypographyRole = 'display' | 'hero_statement' | 'cover_title' | 'slide_title' | 'section_title' | 'card_title' | 'lead' | 'body_large' | 'body' | 'supporting_text' | 'caption' | 'eyebrow' | 'quote' | 'metric' | 'call_to_action' | 'footer'
 export interface TextStyle { version: '2.0'; role: TypographyRole; dominant: boolean; spans: {start:number;end:number;text:string;weight?:400|600|700|null;color?:string|null}[] }
 export interface OutlineSlide { title: string; purpose: string; bullets: string[]; notes: string; image_prompt: string }
 export interface Outline { slides: OutlineSlide[] }
+export interface SlideVisualIntent {
+  slide_position:number;narrative_role:string;attention_target:string;preferred_compositions:string[];preferred_grammar:string;
+  density:string;visual_continuity:string;design_reason:string;icons:string[];
+  resource:{kind:string;priority:string;placement:string;aspect_ratio:string;purpose:string;data_quotes:string[]};
+}
+export interface DeckVisualPlan {
+  version:'1.0';storytelling_strategy:string;rhythm:string;diversity_rule:string;consistency_requirements:string;media_strategy:string;
+  sections:{start:number;end:number;role:string;reason:string}[];slides:SlideVisualIntent[];
+}
+export interface DeckQualityReport {
+  version:'1.0';facts:{slide_count:number;semantic_icon_slides:number};
+  slides:{slide_position:number;family:string;grammar:string;icons:string[];actual_resource?:string;deviations:{reason:string}[]}[];
+  potential_monotonous_sections:{positions:number[];assessment:string}[];
+  placement_reviews:{slide_position:number}[];
+}
 export interface Storyboard { version: '1.0'; status: 'draft' | 'approved' | 'designed'; outline: Outline; source_run_id?: string | null; provider: string; model: string; rewritten: Record<number, string> }
 export interface ThemeColors { background: string; surface: string; foreground: string; heading: string; accent: string; muted: string; on_accent: string }
 export interface GradientStop { color: string; opacity: number; offset: number }
@@ -101,7 +117,8 @@ export interface ProjectFile {
 export interface Run {
   workflow?: 'legacy' | 'text' | 'design';
   id: string; project_id: string; status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
-  stage: 'plan' | 'outline' | 'design' | 'visual' | 'composition' | 'qa' | 'compose' | 'render'; progress: number; sequence: number; provider: string; model: string; completed_slides?: number;
+  stage: 'plan' | 'outline' | 'design' | 'deck_visual' | 'visual' | 'composition' | 'qa' | 'compose' | 'render'; progress: number; sequence: number; provider: string; model: string; completed_slides?: number;
+  has_deck_director?:boolean;
   has_visual?: boolean;
   has_composition?: boolean;
   has_planning?: boolean; plan_ready?: boolean; planned_slide_count?: number | null; analyzed_chunks?: number;

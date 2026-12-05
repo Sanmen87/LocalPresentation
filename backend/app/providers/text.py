@@ -29,6 +29,29 @@ class TextProvider(Protocol):
     async def review_slide(self, data, mime, payload): ...
 
 
+def mock_deck_plan(task,payload):
+    """Explicit demo data, never passed off as actual model reasoning."""
+    rows=payload.get('slides',payload.get('slide_overview',[]))
+    total=max(r['slide_position'] for r in rows)
+    strategy=dict(storytelling_strategy='MOCK: introduce, explain, resolve',rhythm='progressive',
+        diversity_rule='meaning_first',consistency_requirements='MOCK: preserve palette/fonts',
+        media_strategy='MOCK: native elements first',sections=[dict(start=1,end=total,role='develop',reason='MOCK: demonstration section')])
+    if task=='deck_strategy':return strategy
+    values=[]
+    for row in rows:
+        position=row['slide_position'];title=row['title'].lower()
+        role='process' if any(t in title for t in ('процесс','шаг','этап','process')) else 'comparison' if any(t in title for t in ('или','сравн',' vs ')) else 'explanation'
+        family='process' if role=='process' else 'comparison' if role=='comparison' else 'text-only'
+        role='cover' if position==1 else 'closing' if position==total and task=='deck_visual' else role
+        if role in ('cover','closing'):family=role
+        icons=[v['id'] for v in row.get('icon_shortlist',[])][:1]
+        values.append(dict(slide_position=position,narrative_role=role,attention_target='diagram' if role=='process' else 'title',
+            preferred_compositions=[family],preferred_grammar='auto',density='regular',visual_continuity='new_section' if position==1 else 'continue_previous_topic',
+            design_reason='MOCK: purpose-based demonstration',icons=icons,
+            resource=dict(kind='semantic_icons' if icons else 'typography_only',purpose='MOCK: semantic symbol' if icons else 'MOCK: approved text')))
+    return dict(**strategy,slides=values) if task=='deck_visual' else dict(slides=values)
+
+
 class MockProvider:
     name = "mock"
 
@@ -46,7 +69,9 @@ class MockProvider:
 
     async def planning(self, task, messages, schema, validate, *, json_schema=None):
         payload = json.loads(messages[-1]['content'])
-        if task == 'visual':
+        if task in ('deck_visual','deck_strategy','deck_section'):
+            data=mock_deck_plan(task,payload)
+        elif task == 'visual':
             slide = payload['approved_slide']; bullets = slide['bullets']; title = slide['title'].lower()
             kind = 'comparison' if len(bullets) > 1 and any(w in title for w in (' vs ', 'против', 'или', 'сравн')) else 'process' if any(w in title for w in ('работает', 'процесс', 'шаг', 'принцип')) else 'callout' if any(w in title for w in ('безопас', 'важно', 'критич')) else 'cards' if len(bullets) >= 2 else 'text'
             count = 2 if kind == 'comparison' else len(bullets)

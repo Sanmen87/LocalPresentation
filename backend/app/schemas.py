@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from app.typography_contracts import TextStyle,TypographyProfile
 from app.art_contracts import ArtStyle,ArtObservation,GrammarSpec,IconId
+from app.director_contracts import DirectorLock, Family
 
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
 TemplateCategory = Literal['education', 'business', 'technology', 'creative', 'focus', 'personal']
@@ -83,6 +84,8 @@ class Brief(Schema):
     typography_profile: TypographyProfile = 'educational'
     art_direction_engine: Literal['legacy','v1']='legacy'
     art_direction_style: ArtStyle='educational'
+    deck_director: Literal['legacy','v1']='legacy'
+    director_locks: dict[int,DirectorLock]=Field(default_factory=dict,max_length=100)
     vision_review: bool = False
 
     @model_validator(mode="after")
@@ -206,7 +209,7 @@ class BlockEffects(Schema):
     caption_color: Color='#333333'
 
 
-LayoutFamily = Literal['text-only','media-left','media-right','media-bottom','full-bleed-left','full-bleed-right','asymmetric-split','hero-statement','comparison','bento','process','editorial','cover','closing']
+LayoutFamily = Family
 
 
 class CompositionSpec(Schema):
@@ -658,6 +661,8 @@ class TemplateSpec(Schema):
 
 
 class DesignSelection(Schema):
+    deck_director: Literal['legacy','v1']='legacy'
+    director_locks: dict[int,DirectorLock]=Field(default_factory=dict,max_length=100)
     style: Literal['editorial', 'midnight', 'botanical', 'custom', 'template'] = 'editorial'
     template_id: UUID | None = None
     template_tint: Color | None = None

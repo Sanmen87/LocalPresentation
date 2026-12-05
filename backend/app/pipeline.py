@@ -67,6 +67,9 @@ class Pipeline:
                 if selected.typography_engine == 'v2' and (not selected.semantic_design or selected.composition_engine!='v2'):
                     raise Conflict('Adaptive typography requires Composition Engine v2 and semantic design')
                 if selected.art_direction_engine=='v1' and selected.typography_engine!='v2':raise Conflict('Art direction requires adaptive typography')
+                if selected.deck_director=='v1' and selected.art_direction_engine!='v1':raise Conflict('Deck visual planning requires art direction v1')
+                if any(i<1 or i>len(storyboard.outline.slides) for i in selected.director_locks):raise Conflict('Visual lock refers to an absent slide')
+                if selected.director_locks and selected.deck_director!='v1':raise Conflict('Enable deck visual planning to use family locks')
                 if any(i<1 or i>len(storyboard.outline.slides) for i in selected.slide_image_policies):raise Conflict('Номер слайда в настройках изображений отсутствует')
                 if selected.vision_review and (not selected.semantic_design or self.settings.provider == 'ollama'):
                     raise Conflict('Визуальная проверка требует смыслового дизайна и LM Studio с vision-моделью (или явного MOCK)')
@@ -95,11 +98,17 @@ class Pipeline:
                             from app.typography_policy import policy
                             run.artifacts.update(composition_version='2.1',typography_version='2.0',typography_policy=policy(project.brief.get('typography_profile','educational')).model_dump(mode='json'))
                     if project.brief.get('art_direction_engine')=='v1':run.artifacts.update(composition_version='2.2',art_direction_version='1.0')
+                    if project.brief.get('deck_director')=='v1':run.artifacts['deck_director_version']='1.0'
                     if project.brief['style'] != 'custom': run.stage = 'visual'
                 run.artifacts = {**run.artifacts, 'outline': storyboard.outline.model_dump(mode='json'), 'storyboard': storyboard.model_dump(mode='json'),
                                  'content_provider': 'mock' if 'mock' in storyboard.rewritten.values() else storyboard.provider,
                                  'content_model': storyboard.model}
                 source_run = session.get(Run, str(storyboard.source_run_id)) if storyboard.source_run_id else None
+                if project.brief.get('deck_director')=='v1':
+                    from app.director_media import freeze
+                    try:protected=freeze(project.presentation,len(storyboard.outline.slides))
+                    except ValueError as error:raise Conflict(str(error)) from error
+                    if protected:run.artifacts={**run.artifacts,'director_protected_media':protected}
                 if source_run and source_run.project_id == project_id:
                     for key in ('plan', 'source_material'):
                         if key in source_run.artifacts: run.artifacts[key] = source_run.artifacts[key]
@@ -149,6 +158,22 @@ class Pipeline:
             if workflow == 'text': brief = brief.model_copy(update={'include_images': True})
             def checkpoint():
                 self.update(run_id, artifacts=dict(artifacts))
+            def ensure_design_profiles():
+                from app.design_system import profile_from_deck,DesignProfile
+                if 'design_profile' not in artifacts:
+                    base_brief=brief.model_copy(update={'include_images':False})
+                    base=compose_template(project_id,base_brief,Outline.model_validate(artifacts['outline']),provider_name,model,AppliedTemplate.model_validate(artifacts['template'])) if brief.style=='template' else compose(project_id,base_brief,Outline.model_validate(artifacts['outline']),provider_name,model,DesignPlan.model_validate(artifacts['design']) if 'design' in artifacts else None)
+                    if profile:base=apply_profile(base,profile)
+                    if artifacts.get('deck_director_version'):
+                        from app.director_media import template_media
+                        protected=template_media(base,artifacts.get('director_protected_media'))
+                        if protected:artifacts['director_protected_media']=protected
+                    artifacts['design_profile']=profile_from_deck(base,brief).model_dump(mode='json');checkpoint()
+                if artifacts.get('art_direction_version') and 'art_direction_profile' not in artifacts:
+                    from app.art_direction import build,at_slide
+                    direction=build(brief.art_direction_style,DesignProfile.model_validate(artifacts['design_profile']),profile)
+                    artifacts['art_direction_profile']=direction.model_dump(mode='json')
+                    artifacts['art_slide_profiles']=[at_slide(direction,profile,i+1).model_dump(mode='json') for i in range(len(artifacts['outline']['slides']))];checkpoint()
             def on_metric(item):
                 artifacts.setdefault('metrics', []).append(item)
                 checkpoint()
@@ -173,6 +198,8 @@ class Pipeline:
                 stages = (('design',) if brief.style == 'custom' else ()) + ('visual', 'compose', 'qa', 'render')
                 if artifacts.get('composition_version') in ('2.0','2.1','2.2'):
                     stages = (('design',) if brief.style == 'custom' else ()) + ('visual', 'composition', 'compose', 'qa', 'render')
+                if artifacts.get('deck_director_version'):
+                    stages=tuple(s for stage_name in stages for s in (('deck_visual',stage_name) if stage_name=='visual' else (stage_name,)))
             if workflow != 'design' and artifacts.get('planning_version'): stages = ('plan', *stages)
             for stage_index, stage in enumerate(stages):
                 await asyncio.sleep(0)
@@ -280,6 +307,15 @@ class Pipeline:
                             result = DesignPlan.model_validate(await provider.design(brief, Outline.model_validate(artifacts["outline"]), style_context=guidance(profile)) if profile else await provider.design(brief, Outline.model_validate(artifacts["outline"])))
                             check_design(brief, result)
                     artifact = result.model_dump(mode="json")
+                elif stage == 'deck_visual':
+                    from app.deck_director import plan as deck_plan
+                    from app.design_system import DesignProfile
+                    ensure_design_profiles()
+                    async with self.resources.lease(provider):
+                        artifact=await deck_plan(provider,Outline.model_validate(artifacts['outline']),brief,
+                            DesignProfile.model_validate(artifacts['design_profile']),artifacts['art_direction_profile'],profile,
+                            artifacts,checkpoint,context_length,output_tokens,self.settings.inference_timeout,protected_media=artifacts.get('director_protected_media'))
+                    artifacts.pop('deck_visual_partial',None)
                 elif stage == 'visual':
                     from app.visual import plan_scenes
                     def save_visual(values):
@@ -287,19 +323,10 @@ class Pipeline:
                         self.update(run_id, artifacts=dict(artifacts), progress=int((stage_index + len(values) / len(artifacts['outline']['slides'])) * 100 / len(stages)))
                     if artifacts.get('visual_version')==3:
                         from app.design_system import profile_from_deck,DesignProfile
-                        if 'design_profile' not in artifacts:
-                            base_brief=brief.model_copy(update={'include_images':False})
-                            base=compose_template(project_id,base_brief,Outline.model_validate(artifacts['outline']),provider_name,model,AppliedTemplate.model_validate(artifacts['template'])) if brief.style=='template' else compose(project_id,base_brief,Outline.model_validate(artifacts['outline']),provider_name,model,DesignPlan.model_validate(artifacts['design']) if 'design' in artifacts else None)
-                            if profile:base=apply_profile(base,profile)
-                            artifacts['design_profile']=profile_from_deck(base,brief).model_dump(mode='json');checkpoint()
-                        if artifacts.get('art_direction_version') and 'art_direction_profile' not in artifacts:
-                            from app.art_direction import build,at_slide
-                            direction=build(brief.art_direction_style,DesignProfile.model_validate(artifacts['design_profile']),profile)
-                            artifacts['art_direction_profile']=direction.model_dump(mode='json')
-                            artifacts['art_slide_profiles']=[at_slide(direction,profile,i+1).model_dump(mode='json') for i in range(len(artifacts['outline']['slides']))];checkpoint()
+                        ensure_design_profiles()
                         from app.visual_design import plan
                         async with self.resources.lease(provider):
-                            artifact=await plan(provider,Outline.model_validate(artifacts['outline']),brief,artifacts.get('visual_partial',[]),save_visual,context_length,output_tokens,self.settings.inference_timeout,DesignProfile.model_validate(artifacts['design_profile']),art_context=artifacts.get('art_slide_profiles'))
+                            artifact=await plan(provider,Outline.model_validate(artifacts['outline']),brief,artifacts.get('visual_partial',[]),save_visual,context_length,output_tokens,self.settings.inference_timeout,DesignProfile.model_validate(artifacts['design_profile']),art_context=artifacts.get('art_slide_profiles'),deck_context=artifacts.get('deck_visual'),protected_media=artifacts.get('director_protected_media'))
                     else:
                       async with self.resources.lease(provider):
                         artifact = await plan_scenes(provider, Outline.model_validate(artifacts['outline']), brief,
@@ -317,7 +344,7 @@ class Pipeline:
                         artifact = await plan_composition(provider, Outline.model_validate(artifacts['outline']), artifacts['visual'], brief,
                             DesignProfile.model_validate(artifacts['design_profile']), artifacts.get('composition_partial', []), save_composition,
                             context_length, output_tokens, self.settings.inference_timeout,
-                            spec_type=ArtisticCompositionSpec if artifacts.get('art_direction_version') else AdaptiveCompositionSpec if artifacts.get('typography_version') else CompositionSpec,typography_context=artifacts.get('typography_policy'),art_context=artifacts.get('art_slide_profiles'))
+                            spec_type=ArtisticCompositionSpec if artifacts.get('art_direction_version') else AdaptiveCompositionSpec if artifacts.get('typography_version') else CompositionSpec,typography_context=artifacts.get('typography_policy'),art_context=artifacts.get('art_slide_profiles'),deck_context=artifacts.get('deck_visual'))
                     artifacts.pop('composition_partial', None)
                 elif stage == "compose":
                     outline = Outline.model_validate(artifacts["outline"])
@@ -343,6 +370,13 @@ class Pipeline:
                             from app.design_system import DesignProfile
                             design_profile=DesignProfile.model_validate(artifacts['design_profile'])
                             deck=compose_base(deck,outline,artifacts['visual'],brief,provider_name,model,design_profile)
+                            if artifacts.get('director_protected_media'):
+                                from app.director_media import retain
+                                deck=retain(deck,artifacts['director_protected_media'])
+                            if artifacts.get('deck_director_version'):
+                                from app.deck_director import snapshot as snapshot_deck
+                                snapshot_deck(deck,artifacts['deck_visual'],brief.director_locks)
+                                deck.generation['deck_visual_input_sha256']=artifacts['deck_visual_telemetry']['input_sha256']
                             if artifacts.get('composition_version') in ('2.0','2.1','2.2'):
                                 if profile:deck=apply_profile(deck,profile)
                                 from app.composition import choose,input_hash
@@ -365,13 +399,16 @@ class Pipeline:
                                     else:spec_type=AdaptiveCompositionSpec
                                     for i,s in enumerate(deck.slides):
                                         source=annotate(s,artifacts['visual'][i]);sp=spec_type.model_validate(artifacts['composition'][i])
+                                        if artifacts.get('deck_director_version'):
+                                            from app.director_layout import prepare_spec
+                                            sp,_=prepare_spec(deck,source,sp)
                                         if artifacts.get('art_direction_version'):source=attach_sources(source,artifacts['visual'][i],outline.slides[i])
                                         deck.slides[i]=assign_roles(source,sp,typography_policy)
                                         if artifacts.get('art_direction_version'):deck.slides[i]=normalize_roles(deck.slides[i],sp)
                                     artifacts['typography_fonts']=await asyncio.to_thread(Registry(self.store,project_id).bind,deck,typography_policy,brief,artifacts.get('typography_fonts'))
                                     checkpoint()
                                     if artifacts.get('art_direction_version'):
-                                        input_hash=lambda s,sp,dp:checkpoint_hash(s,sp,dp,typography_policy,ArtDirectionProfile.model_validate(artifacts['art_slide_profiles'][index]))
+                                        input_hash=lambda s,sp,dp:checkpoint_hash(s,sp,dp,typography_policy,ArtDirectionProfile.model_validate(artifacts['art_slide_profiles'][index]),dict(plan=artifacts['deck_visual'],locks={str(k):v.model_dump(mode='json') for k,v in brief.director_locks.items()}) if artifacts.get('deck_director_version') else None)
                                     else:input_hash=lambda s,sp,dp:checkpoint_hash(s,sp,dp,typography_policy)
                                 else:spec_type=CompositionSpec
                                 saved=artifacts.setdefault('composition_layout_partial',[])
@@ -401,6 +438,9 @@ class Pipeline:
                                     import json
                                     snapshot(deck,ArtDirectionProfile.model_validate(artifacts['art_direction_profile']))
                                     deck.generation['art_slide_profiles']=json.dumps({str(s.id):p for s,p in zip(deck.slides,artifacts['art_slide_profiles'])})
+                                if artifacts.get('deck_director_version'):
+                                    from app.deck_quality import report as deck_report
+                                    artifacts['deck_quality_report']=deck_report(deck,artifacts['composition_report'])
                             else:
                                 saved=artifacts.setdefault('hybrid_partial',[])
                                 for index,slide in enumerate(deck.slides):

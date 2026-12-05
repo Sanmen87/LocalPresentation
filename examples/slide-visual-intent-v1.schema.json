@@ -1,0 +1,243 @@
+{
+  "$defs": {
+    "VisualResource": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "kind": {
+          "default": "typography_only",
+          "enum": [
+            "hero_image",
+            "supporting_image",
+            "semantic_icons",
+            "native_diagram",
+            "data_visualization",
+            "typography_only",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "priority": {
+          "default": "low",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "placement": {
+          "default": "none",
+          "enum": [
+            "none",
+            "left",
+            "right",
+            "bottom",
+            "background"
+          ],
+          "title": "Placement",
+          "type": "string"
+        },
+        "aspect_ratio": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4"
+          ],
+          "title": "Aspect Ratio",
+          "type": "string"
+        },
+        "purpose": {
+          "default": "",
+          "maxLength": 240,
+          "title": "Purpose",
+          "type": "string"
+        },
+        "data_quotes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Data Quotes",
+          "type": "array"
+        }
+      },
+      "title": "VisualResource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "slide_position": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Slide Position",
+      "type": "integer"
+    },
+    "narrative_role": {
+      "default": "explanation",
+      "enum": [
+        "cover",
+        "section_opener",
+        "narrative_introduction",
+        "problem",
+        "key_question",
+        "explanation",
+        "comparison",
+        "process",
+        "example",
+        "evidence",
+        "metric",
+        "warning",
+        "key_takeaway",
+        "summary",
+        "exercise",
+        "call_to_action",
+        "closing"
+      ],
+      "title": "Narrative Role",
+      "type": "string"
+    },
+    "attention_target": {
+      "default": "balanced",
+      "enum": [
+        "title",
+        "content",
+        "media",
+        "balanced",
+        "key_statement",
+        "question",
+        "metric",
+        "quote",
+        "warning",
+        "diagram",
+        "call_to_action"
+      ],
+      "title": "Attention Target",
+      "type": "string"
+    },
+    "preferred_compositions": {
+      "items": {
+        "enum": [
+          "text-only",
+          "media-left",
+          "media-right",
+          "media-bottom",
+          "full-bleed-left",
+          "full-bleed-right",
+          "asymmetric-split",
+          "hero-statement",
+          "comparison",
+          "bento",
+          "process",
+          "editorial",
+          "cover",
+          "closing"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Preferred Compositions",
+      "type": "array"
+    },
+    "preferred_grammar": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "connected_cards",
+        "numbered_steps",
+        "horizontal_timeline",
+        "vertical_timeline",
+        "paired_cards",
+        "open_columns",
+        "emphasized_alternative",
+        "open_statement",
+        "icon_statement",
+        "accent_panel",
+        "editorial_quote",
+        "highlighted_phrase",
+        "plain_groups",
+        "numbered_groups",
+        "icon_groups",
+        "subtle_panels",
+        "bento_groups"
+      ],
+      "title": "Preferred Grammar",
+      "type": "string"
+    },
+    "density": {
+      "default": "regular",
+      "enum": [
+        "airy",
+        "regular",
+        "compact"
+      ],
+      "title": "Density",
+      "type": "string"
+    },
+    "visual_continuity": {
+      "default": "continue_previous_topic",
+      "enum": [
+        "new_section",
+        "continue_previous_topic",
+        "comparable_series",
+        "resolve"
+      ],
+      "title": "Visual Continuity",
+      "type": "string"
+    },
+    "design_reason": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Design Reason",
+      "type": "string"
+    },
+    "resource": {
+      "$ref": "#/$defs/VisualResource"
+    },
+    "icons": {
+      "items": {
+        "enum": [
+          "check",
+          "warning",
+          "target",
+          "document",
+          "search",
+          "shield",
+          "lightbulb",
+          "network",
+          "clock",
+          "chart",
+          "quote",
+          "step-1",
+          "step-2",
+          "step-3",
+          "step-4",
+          "step-5"
+        ],
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Icons",
+      "type": "array"
+    }
+  },
+  "required": [
+    "slide_position",
+    "preferred_compositions",
+    "design_reason"
+  ],
+  "title": "SlideVisualIntent",
+  "type": "object"
+}

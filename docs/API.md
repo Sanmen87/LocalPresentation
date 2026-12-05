@@ -1,5 +1,16 @@
 # API 0.1
 
+Phase 4.4: `POST /api/projects/{id}/design` accepts `deck_director: "v1"`
+(default `legacy`), requiring semantic design, Composition v2, Typography v2 and
+Art v1. Optional `director_locks: {"3": {"family": "process"}}` fixes a family
+without bypassing hard readability/media retention checks. Absent slide keys or
+disabled prerequisite workflows are rejected; an impossible locked layout fails
+without publishing a new presentation. Ordinary revision and active-run guards
+apply. `GET /api/runs/{id}/visual` adds `deck_visual_plan`,
+`deck_quality_report` and `deck_visual_telemetry`; run lists add
+`has_deck_director` and the `deck_visual` stage. No additional generation endpoint,
+MCP server or image-batch API is introduced.
+
 Phase 4.3: opt-in `design.art_direction_engine="v1"` requires semantic design,
 composition v2 and typography v2. `art_direction_style` accepts corporate,
 editorial, technical, educational, minimal or marketing. Runs freeze composition

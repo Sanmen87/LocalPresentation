@@ -505,7 +505,11 @@ def create_app(settings: Settings | None = None):
                     'composition_report': run.artifacts.get('composition_report', []),
                     'typography_version': run.artifacts.get('typography_version'), 'typography_fonts': run.artifacts.get('typography_fonts'),
                     'art_direction_version':run.artifacts.get('art_direction_version'),'art_direction_profile':run.artifacts.get('art_direction_profile'),'art_slide_profiles':run.artifacts.get('art_slide_profiles'),
-                    'composition_failure': run.artifacts.get('composition_failure')}
+                    'composition_failure': run.artifacts.get('composition_failure'),
+                    'deck_director_version':run.artifacts.get('deck_director_version'),
+                    'deck_visual_plan':run.artifacts.get('deck_visual'),
+                    'deck_quality_report':run.artifacts.get('deck_quality_report'),
+                    'deck_visual_telemetry':run.artifacts.get('deck_visual_telemetry')}
 
     @app.get('/api/runs/{run_id}/source/{chunk_id}')
     async def generation_source(run_id: UUID, chunk_id: str):
