@@ -1,0 +1,284 @@
+{
+  "additionalProperties": false,
+  "description": "Existing planning fields plus frozen execution/requirements/provenance.",
+  "properties": {
+    "version": {
+      "const": "1.1",
+      "default": "1.1",
+      "title": "Version",
+      "type": "string"
+    },
+    "kind": {
+      "default": "typography_only",
+      "enum": [
+        "hero_image",
+        "supporting_image",
+        "semantic_icons",
+        "native_diagram",
+        "data_visualization",
+        "typography_only",
+        "none"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "priority": {
+      "default": "low",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Priority",
+      "type": "string"
+    },
+    "placement": {
+      "default": "none",
+      "enum": [
+        "none",
+        "left",
+        "right",
+        "bottom",
+        "background"
+      ],
+      "title": "Placement",
+      "type": "string"
+    },
+    "aspect_ratio": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4"
+      ],
+      "title": "Aspect Ratio",
+      "type": "string"
+    },
+    "purpose": {
+      "default": "",
+      "maxLength": 240,
+      "title": "Purpose",
+      "type": "string"
+    },
+    "data_quotes": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Data Quotes",
+      "type": "array"
+    },
+    "resource_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Resource Id",
+      "type": "string"
+    },
+    "slide_position": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Slide Position",
+      "type": "integer"
+    },
+    "slide_id": {
+      "format": "uuid",
+      "title": "Slide Id",
+      "type": "string"
+    },
+    "element_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Element Id"
+    },
+    "category": {
+      "enum": [
+        "hero_illustration",
+        "supporting_illustration",
+        "realistic_photograph",
+        "conceptual_illustration",
+        "semantic_icon",
+        "native_diagram",
+        "numeric_metric",
+        "chart",
+        "decorative_vector",
+        "typography_only",
+        "none"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "media_role": {
+      "default": "supporting",
+      "enum": [
+        "hero",
+        "full_bleed",
+        "supporting",
+        "background",
+        "cutout",
+        "conceptual_visual",
+        "decorative"
+      ],
+      "title": "Media Role",
+      "type": "string"
+    },
+    "required": {
+      "default": false,
+      "title": "Required",
+      "type": "boolean"
+    },
+    "provider": {
+      "default": "native",
+      "enum": [
+        "native",
+        "existing",
+        "comfyui",
+        "mock"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "subject": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Subject",
+      "type": "string"
+    },
+    "composition_guidance": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Composition Guidance",
+      "type": "string"
+    },
+    "art_direction_reference": {
+      "default": "",
+      "maxLength": 64,
+      "title": "Art Direction Reference",
+      "type": "string"
+    },
+    "positive_prompt": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Positive Prompt",
+      "type": "string"
+    },
+    "negative_prompt": {
+      "default": "text, letters, labels, watermark, logo, low quality, distorted anatomy",
+      "maxLength": 1500,
+      "title": "Negative Prompt",
+      "type": "string"
+    },
+    "source_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Hash",
+      "type": "string"
+    },
+    "status": {
+      "default": "planned",
+      "enum": [
+        "planned",
+        "generating",
+        "awaiting_selection",
+        "ready",
+        "omitted",
+        "failed",
+        "interrupted",
+        "cancelled",
+        "manual"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "job_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Job Id"
+    },
+    "generation_attempt": {
+      "default": 0,
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Generation Attempt",
+      "type": "integer"
+    },
+    "selected_variant": {
+      "anyOf": [
+        {
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Selected Variant"
+    },
+    "width": {
+      "default": 768,
+      "maximum": 1536,
+      "minimum": 256,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "default": 448,
+      "maximum": 1536,
+      "minimum": 256,
+      "title": "Height",
+      "type": "integer"
+    },
+    "slot_width": {
+      "default": 0,
+      "maximum": 1280,
+      "minimum": 0,
+      "title": "Slot Width",
+      "type": "number"
+    },
+    "slot_height": {
+      "default": 0,
+      "maximum": 720,
+      "minimum": 0,
+      "title": "Slot Height",
+      "type": "number"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "title": "Provenance",
+      "type": "object"
+    },
+    "reason": {
+      "default": "",
+      "maxLength": 1500,
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "resource_id",
+    "slide_position",
+    "slide_id",
+    "category",
+    "source_hash"
+  ],
+  "title": "AssetResource",
+  "type": "object"
+}

@@ -40,6 +40,7 @@ class LMStudioProvider:
         self._instance_id: str | None = None
         self._owned_instances: set[str] = set()
         self._capabilities: dict = {}
+        self.management={'load_requests':0,'unload_requests':0,'switch_seconds':0.0}
 
     def client(self, timeout: float | None = None) -> httpx.AsyncClient:
         key = self.settings.lmstudio_api_key.get_secret_value()
@@ -109,11 +110,14 @@ class LMStudioProvider:
         # A timed-out/cancelled load can finish in the external server even when
         # no instance ID reaches us. Do not report its cleanup as verified.
         self.unload_verified = False
-        response = await client.post("/api/v1/models/load", json={
-            "model": self.settings.lmstudio_model,
-            "context_length": self.settings.lmstudio_context_length,
-            "eval_batch_size": 128, "echo_load_config": True,
-        })
+        started=perf_counter();self.management['load_requests']+=1
+        try:
+            response = await client.post("/api/v1/models/load", json={
+                "model": self.settings.lmstudio_model,
+                "context_length": self.settings.lmstudio_context_length,
+                "eval_batch_size": 128, "echo_load_config": True,
+            })
+        finally:self.management['switch_seconds']+=perf_counter()-started
         response.raise_for_status()
         instance_id = response.json().get("instance_id")
         if not isinstance(instance_id, str) or not instance_id:
@@ -264,7 +268,9 @@ class LMStudioProvider:
             return
         async with self.client(timeout=5) as client:
             for instance_id in tuple(self._owned_instances):
-                response = await client.post("/api/v1/models/unload", json={"instance_id": instance_id})
+                started=perf_counter();self.management['unload_requests']+=1
+                try:response = await client.post("/api/v1/models/unload", json={"instance_id": instance_id})
+                finally:self.management['switch_seconds']+=perf_counter()-started
                 if response.status_code != 404:
                     response.raise_for_status()
             for _ in range(5):

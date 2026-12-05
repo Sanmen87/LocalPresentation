@@ -83,6 +83,11 @@ class ComfyUI:
         queue = await self.json('GET', '/queue')
         for key in ('queue_running', 'queue_pending'):
             if any(isinstance(item, list) and len(item) > 1 and item[1] == prompt_id for item in queue.get(key, [])): return 'running', None
+        # Completion can occur BETWEEN history and queue reads. A queue miss is
+        # not proof of loss until history is checked again. Keep the same owned
+        # prompt ID so resume can adopt finished pixels without resubmission.
+        history = await self.json('GET', f'/history/{prompt_id}')
+        if prompt_id in history:return 'finished',history[prompt_id]
         return 'absent', None
 
     async def upload(self, job_id, content, media_type):

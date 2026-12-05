@@ -14,7 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.core import Settings, atomic_write
 from app.assets import AssetError, AssetStore, MAX_UPLOAD, normalize_image
-from app.db import DesignTemplate, FontAsset, ImageAsset, ImageTask, PendingPurge, PendingTemplatePurge, Project, Run, Store, font_data, now, project_data, run_data
+from app.db import DesignTemplate, FontAsset, ImageAsset, ImageTask, PendingPurge, PendingTemplatePurge, Project, Run, Store, font_data, image_task_data, now, project_data, run_data
 from app.fonts import FontStore, MAX_FONT_UPLOAD, normalize_font
 from app.pipeline import ACTIVE, Conflict, Pipeline
 from app.renderers.engine import browser_available, export_pdf, export_png, inspect_layout, render_html
@@ -509,6 +509,11 @@ def create_app(settings: Settings | None = None):
                     'deck_director_version':run.artifacts.get('deck_director_version'),
                     'deck_visual_plan':run.artifacts.get('deck_visual'),
                     'deck_quality_report':run.artifacts.get('deck_quality_report'),
+                    'asset_plan':run.artifacts.get('asset_plan'),
+                    'project_revision':session.get(Project,run.project_id).revision,
+                    'asset_quality_report':run.artifacts.get('asset_quality_report'),
+                    'asset_performance':run.artifacts.get('asset_performance'),
+                    'asset_jobs':[image_task_data(row) for row in session.scalars(select(ImageTask).where(ImageTask.project_id==run.project_id,ImageTask.input['parent_run_id'].as_string()==run.id))] if run.artifacts.get('visual_assets_version') else [],
                     'deck_visual_telemetry':run.artifacts.get('deck_visual_telemetry')}
 
     @app.get('/api/runs/{run_id}/source/{chunk_id}')

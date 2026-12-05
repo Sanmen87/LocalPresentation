@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
+import time
 
 import httpx
 
@@ -26,7 +27,7 @@ from app.planning import Planner, needs_plan, planned_outline_messages, source_c
 from app.providers import metrics
 
 log = logging.getLogger(__name__)
-ACTIVE = ("queued", "running")
+ACTIVE = ("queued", "running", "awaiting_selection")
 STAGES = ("outline", "compose", "render")
 BATCH_SIZE = 6
 
@@ -68,6 +69,7 @@ class Pipeline:
                     raise Conflict('Adaptive typography requires Composition Engine v2 and semantic design')
                 if selected.art_direction_engine=='v1' and selected.typography_engine!='v2':raise Conflict('Art direction requires adaptive typography')
                 if selected.deck_director=='v1' and selected.art_direction_engine!='v1':raise Conflict('Deck visual planning requires art direction v1')
+                if selected.asset_settings.engine=='v1' and selected.deck_director!='v1':raise Conflict('Visual asset orchestration requires Deck Visual Director v1')
                 if any(i<1 or i>len(storyboard.outline.slides) for i in selected.director_locks):raise Conflict('Visual lock refers to an absent slide')
                 if selected.director_locks and selected.deck_director!='v1':raise Conflict('Enable deck visual planning to use family locks')
                 if any(i<1 or i>len(storyboard.outline.slides) for i in selected.slide_image_policies):raise Conflict('Номер слайда в настройках изображений отсутствует')
@@ -99,6 +101,7 @@ class Pipeline:
                             run.artifacts.update(composition_version='2.1',typography_version='2.0',typography_policy=policy(project.brief.get('typography_profile','educational')).model_dump(mode='json'))
                     if project.brief.get('art_direction_engine')=='v1':run.artifacts.update(composition_version='2.2',art_direction_version='1.0')
                     if project.brief.get('deck_director')=='v1':run.artifacts['deck_director_version']='1.0'
+                    if project.brief.get('asset_settings',{}).get('engine')=='v1':run.artifacts['visual_assets_version']='1.0'
                     if project.brief['style'] != 'custom': run.stage = 'visual'
                 run.artifacts = {**run.artifacts, 'outline': storyboard.outline.model_dump(mode='json'), 'storyboard': storyboard.model_dump(mode='json'),
                                  'content_provider': 'mock' if 'mock' in storyboard.rewritten.values() else storyboard.provider,
@@ -146,6 +149,7 @@ class Pipeline:
         self.store.mirror(project_id)
 
     async def execute(self, run_id):
+        interval_start=time.perf_counter()
         metric_token = stage_token = None
         stage = 'plan'
         try:
@@ -158,6 +162,15 @@ class Pipeline:
             if workflow == 'text': brief = brief.model_copy(update={'include_images': True})
             def checkpoint():
                 self.update(run_id, artifacts=dict(artifacts))
+            if artifacts.get('visual_assets_version') and brief.asset_settings.mode!='manual':
+                frozen=artifacts.get('asset_preflight')
+                if frozen and frozen['provider']!=self.images.provider.name:raise ValueError('Restore the original image provider before resuming visual asset orchestration')
+                if not frozen:
+                    caps=await self.images.status()
+                    if not caps['connected'] or not caps['workflows']:raise ValueError(caps.get('error') or 'Local image workflow unavailable; no LLM planning started')
+                    if brief.asset_settings.checkpoint not in caps['checkpoints']:raise ValueError('Selected installed image checkpoint unavailable; no LLM planning started')
+                    artifacts['asset_preflight']=dict(provider=caps['provider'],checkpoint=brief.asset_settings.checkpoint,workflows=caps['workflows'],gpu=caps.get('gpu'),mock=caps['mock'])
+                    checkpoint()
             def ensure_design_profiles():
                 from app.design_system import profile_from_deck,DesignProfile
                 if 'design_profile' not in artifacts:
@@ -200,6 +213,8 @@ class Pipeline:
                     stages = (('design',) if brief.style == 'custom' else ()) + ('visual', 'composition', 'compose', 'qa', 'render')
                 if artifacts.get('deck_director_version'):
                     stages=tuple(s for stage_name in stages for s in (('deck_visual',stage_name) if stage_name=='visual' else (stage_name,)))
+                if artifacts.get('visual_assets_version'):
+                    stages=tuple(s for name in stages for s in ((name,'asset_plan','assets','media_compose') if name=='compose' else (name,)))
             if workflow != 'design' and artifacts.get('planning_version'): stages = ('plan', *stages)
             for stage_index, stage in enumerate(stages):
                 await asyncio.sleep(0)
@@ -218,7 +233,7 @@ class Pipeline:
                         fraction = .6 * partial.get('analyzed', 0) / max(1, len(partial.get('source', [])))
                         fraction += .4 * len(partial.get('slides', [])) / max(1, partial.get('count', brief.slide_count))
                         self.update(run_id, artifacts=dict(artifacts), progress=min(int(100 / len(stages)) - 1, int(fraction * 100 / len(stages))))
-                    async with self.resources.lease(provider):
+                    async with self.resources.lease(provider,run_id if artifacts.get('visual_assets_version') else None):
                         planner = Planner(provider, brief, artifacts, plan_checkpoint, context_length, output_tokens, self.settings.inference_timeout)
                         artifact = await planner.run()
                     artifacts.pop('planning_partial', None)
@@ -230,7 +245,7 @@ class Pipeline:
                     completed = Outline.model_validate({"slides": saved}).slides if saved else []
                     if len(completed) > total:
                         raise ValueError("Invalid outline checkpoint length")
-                    async with self.resources.lease(provider):
+                    async with self.resources.lease(provider,run_id if artifacts.get('visual_assets_version') else None):
                         while len(completed) < total:
                             offset = len(completed)
                             batch = brief.model_copy(update={"slide_count": min(artifacts.get("outline_batch_limit", BATCH_SIZE), total - offset)})
@@ -302,7 +317,7 @@ class Pipeline:
                     artifacts.pop("outline_partial", None)
                     artifact = result.model_dump(mode="json")
                 elif stage == "design":
-                    async with self.resources.lease(provider):
+                    async with self.resources.lease(provider,run_id if artifacts.get('visual_assets_version') else None):
                         async with asyncio.timeout(self.settings.inference_timeout):
                             result = DesignPlan.model_validate(await provider.design(brief, Outline.model_validate(artifacts["outline"]), style_context=guidance(profile)) if profile else await provider.design(brief, Outline.model_validate(artifacts["outline"])))
                             check_design(brief, result)
@@ -311,7 +326,8 @@ class Pipeline:
                     from app.deck_director import plan as deck_plan
                     from app.design_system import DesignProfile
                     ensure_design_profiles()
-                    async with self.resources.lease(provider):
+                    if artifacts.get('visual_assets_version') and provider_name!='mock':artifacts['ram_preflight']=self.resources.preflight()
+                    async with self.resources.lease(provider,run_id if artifacts.get('visual_assets_version') else None):
                         artifact=await deck_plan(provider,Outline.model_validate(artifacts['outline']),brief,
                             DesignProfile.model_validate(artifacts['design_profile']),artifacts['art_direction_profile'],profile,
                             artifacts,checkpoint,context_length,output_tokens,self.settings.inference_timeout,protected_media=artifacts.get('director_protected_media'))
@@ -325,10 +341,10 @@ class Pipeline:
                         from app.design_system import profile_from_deck,DesignProfile
                         ensure_design_profiles()
                         from app.visual_design import plan
-                        async with self.resources.lease(provider):
+                        async with self.resources.lease(provider,run_id if artifacts.get('visual_assets_version') else None):
                             artifact=await plan(provider,Outline.model_validate(artifacts['outline']),brief,artifacts.get('visual_partial',[]),save_visual,context_length,output_tokens,self.settings.inference_timeout,DesignProfile.model_validate(artifacts['design_profile']),art_context=artifacts.get('art_slide_profiles'),deck_context=artifacts.get('deck_visual'),protected_media=artifacts.get('director_protected_media'))
                     else:
-                      async with self.resources.lease(provider):
+                      async with self.resources.lease(provider,run_id if artifacts.get('visual_assets_version') else None):
                         artifact = await plan_scenes(provider, Outline.model_validate(artifacts['outline']), brief,
                             artifacts.get('visual_partial', []), save_visual, context_length, output_tokens,
                             self.settings.inference_timeout, profile, photo_frames=artifacts.get('visual_version')==2)
@@ -339,7 +355,7 @@ class Pipeline:
                     def save_composition(values):
                         artifacts['composition_partial'] = values
                         self.update(run_id, artifacts=dict(artifacts), progress=int((stage_index+len(values)/len(artifacts['outline']['slides']))*100/len(stages)))
-                    async with self.resources.lease(provider):
+                    async with self.resources.lease(provider,run_id if artifacts.get('visual_assets_version') else None):
                         from app.schemas import CompositionSpec,AdaptiveCompositionSpec,ArtisticCompositionSpec
                         artifact = await plan_composition(provider, Outline.model_validate(artifacts['outline']), artifacts['visual'], brief,
                             DesignProfile.model_validate(artifacts['design_profile']), artifacts.get('composition_partial', []), save_composition,
@@ -377,6 +393,7 @@ class Pipeline:
                                 from app.deck_director import snapshot as snapshot_deck
                                 snapshot_deck(deck,artifacts['deck_visual'],brief.director_locks)
                                 deck.generation['deck_visual_input_sha256']=artifacts['deck_visual_telemetry']['input_sha256']
+                            if artifacts.get('visual_assets_version'):deck.generation['visual_assets_version']='1.0'
                             if artifacts.get('composition_version') in ('2.0','2.1','2.2'):
                                 if profile:deck=apply_profile(deck,profile)
                                 from app.composition import choose,input_hash
@@ -408,7 +425,8 @@ class Pipeline:
                                     artifacts['typography_fonts']=await asyncio.to_thread(Registry(self.store,project_id).bind,deck,typography_policy,brief,artifacts.get('typography_fonts'))
                                     checkpoint()
                                     if artifacts.get('art_direction_version'):
-                                        input_hash=lambda s,sp,dp:checkpoint_hash(s,sp,dp,typography_policy,ArtDirectionProfile.model_validate(artifacts['art_slide_profiles'][index]),dict(plan=artifacts['deck_visual'],locks={str(k):v.model_dump(mode='json') for k,v in brief.director_locks.items()}) if artifacts.get('deck_director_version') else None)
+                                        from app.director_layout import context as director_context
+                                        input_hash=lambda s,sp,dp:checkpoint_hash(s,sp,dp,typography_policy,ArtDirectionProfile.model_validate(artifacts['art_slide_profiles'][index]),director_context(deck) if artifacts.get('deck_director_version') else None)
                                     else:input_hash=lambda s,sp,dp:checkpoint_hash(s,sp,dp,typography_policy)
                                 else:spec_type=CompositionSpec
                                 saved=artifacts.setdefault('composition_layout_partial',[])
@@ -471,6 +489,23 @@ class Pipeline:
                     if material.text:
                         deck.generation.update(source_sha256=artifacts["source_material"]["sha256"], context_tokens=str(context_length))
                     artifact = deck.model_dump(mode="json")
+                elif stage=='asset_plan':
+                    from app.asset_orchestration import build
+                    artifacts['preliminary_compose']=artifacts['compose']
+                    artifacts['preliminary_composition_report']=artifacts['composition_report']
+                    artifact=build(Presentation.model_validate(artifacts['compose']),Outline.model_validate(artifacts['outline']),brief,artifacts,self.images.provider.name).model_dump(mode='json')
+                elif stage=='assets':
+                    from app.asset_orchestration import execute as execute_assets
+                    ready=await execute_assets(self,run_id,Presentation.model_validate(artifacts['preliminary_compose']),brief,artifacts,checkpoint)
+                    if not ready:
+                        self.update(run_id,status='awaiting_selection',artifacts=dict(artifacts),error=None)
+                        return
+                    artifact={'ready':True}
+                elif stage=='media_compose':
+                    from app.asset_orchestration import compose as compose_media
+                    deck=await compose_media(self,Presentation.model_validate(artifacts['preliminary_compose']),brief,artifacts,checkpoint)
+                    artifacts['compose']=deck.model_dump(mode='json')
+                    artifact={'ready':True}
                 elif stage == 'qa':
                     from app.renderers.engine import export_png, fit_scene_text
                     from app.visual import VisualReview
@@ -494,7 +529,7 @@ class Pipeline:
                         artifacts['compose'] = deck.model_dump(mode='json')
                         artifacts['qa_partial'] = partial; checkpoint()
                     if brief.vision_review:
-                        async with self.resources.lease(provider):
+                        async with self.resources.lease(provider,run_id if artifacts.get('visual_assets_version') else None):
                             for index in range(len(partial['slides']), len(deck.slides)):
                                 png = await asyncio.to_thread(export_png, deck, index, images, fonts)
                                 with Image.open(BytesIO(png)) as image:
@@ -515,6 +550,7 @@ class Pipeline:
                     artifact = {**partial, 'vision_enabled': brief.vision_review, 'mock': provider_name == 'mock',
                                 'needs_review': bool(partial['overflows'] or partial.get('design_checks',{}).get('solid_color_issues') or partial.get('design_checks',{}).get('overlaps') or partial.get('design_checks',{}).get('shared_coverage_repairs') or any(s['issues'] for s in partial['slides']))}
                     artifacts.pop('qa_partial', None)
+                    if artifacts.get('visual_assets_version') and deck.generation.get('asset_completion')=='manual_pending':artifact['needs_review']=True
                     deck.generation['visual_needs_review'] = str(artifact['needs_review']).lower()
                     artifacts['compose'] = deck.model_dump(mode='json')
                 else:
@@ -552,6 +588,14 @@ class Pipeline:
         finally:
             if stage_token is not None: metrics.stage.reset(stage_token)
             if metric_token is not None: metrics.sink.reset(metric_token)
+            with self.store.session() as session:
+                final=session.get(Run,run_id)
+            if final and final.artifacts.get('visual_assets_version'):
+                from app.asset_orchestration import performance
+                result=performance(self,run_id)
+                intervals=final.artifacts.get('asset_performance',{}).get('intervals',[])
+                result['intervals']=[*intervals,dict(seconds=round(time.perf_counter()-interval_start,3),status=final.status,stage=final.stage)]
+                self.update(run_id,artifacts={**final.artifacts,'asset_performance':result})
 
     async def cancel(self, run_id):
         with self.store.session() as session:
@@ -572,10 +616,13 @@ class Pipeline:
             run = session.get(Run, run_id)
             if run is None:
                 raise KeyError("Run not found")
-            if run.status not in ("cancelled", "failed", "interrupted"):
+            if run.status not in ("cancelled", "failed", "interrupted", "awaiting_selection"):
                 raise Conflict("This run cannot be resumed")
-            if self.active_run(session, run.project_id):
+            active=self.active_run(session, run.project_id)
+            if active and active.id!=run.id and not (isinstance(active,ImageTask) and active.input.get('parent_run_id')==run.id):
                 raise Conflict("Another generation is active")
+            if run.status=='awaiting_selection' and any(r['status']=='awaiting_selection' for r in run.artifacts.get('asset_plan',{}).get('resources',[])):
+                raise Conflict('Choose one variant or explicitly omit every optional pending resource before continuing')
             project = session.get(Project, run.project_id)
             if project is None or project.deleted_at:
                 raise KeyError("Project not found")

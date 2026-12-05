@@ -1,5 +1,7 @@
 import asyncio
 import logging
+import time
+from uuid import uuid4
 from contextlib import asynccontextmanager
 
 import psutil
@@ -17,6 +19,7 @@ class ResourceManager:
         self.release_warning: str | None = None
         self.gpu: dict | None = None
         self.before_lease = None
+        self.observations=[]
 
     @asynccontextmanager
     async def lease(self, provider: TextProvider, owner_job: str | None = None):
@@ -25,6 +28,8 @@ class ResourceManager:
                 await self.before_lease(owner_job)
             self.active_provider = provider.name
             self.release_warning = None
+            started=time.perf_counter()
+            management=dict(getattr(provider,'management',{}))
             try:
                 yield
             finally:
@@ -41,6 +46,16 @@ class ResourceManager:
                     log.warning(self.release_warning)
                 finally:
                     self.active_provider = None
+                    self.observations.append(dict(lease_id=str(uuid4()),provider=provider.name,owner_job=owner_job,seconds=round(time.perf_counter()-started,3),
+                        unload_verified=getattr(provider,'unload_verified',None),release_report=getattr(provider,'release_report',None),
+                        model_management={k:v-management.get(k,0) for k,v in getattr(provider,'management',{}).items()} or None,
+                        ram_available_bytes=psutil.virtual_memory().available))
+                    self.observations=self.observations[-512:]
+
+    def preflight(self,minimum_available=512*1024**2):
+        value=psutil.virtual_memory()
+        if value.available<minimum_available:raise ValueError('Insufficient available system RAM for the next local inference stage; checkpoints retained. Free memory before resume.')
+        return dict(available_bytes=value.available,minimum_bytes=minimum_available,source='psutil',estimate=True)
 
     def snapshot(self):
         memory = psutil.virtual_memory()

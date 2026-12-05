@@ -146,12 +146,12 @@ def typography_candidates(deck,candidates,plans,policy,adapt,image_loader=None,f
                 const css=getComputedStyle(e);ctx.font=`${css.fontWeight} ${itemRequests[id].target}px ${css.fontFamily}`;
                 natural=Math.max(natural,...e.textContent.split('\\n').map(s=>ctx.measureText(s).width));
               }
-              widths[g.id]=plans[index].process?g.width:Math.min(g.width,Math.max(Math.min(220,g.width),Math.ceil(natural)+2*g.padding+8));
+              widths[g.id]=plans[index].process?g.width:Math.min(g.width,Math.max(Math.min(220,g.width),Math.ceil(natural)+2*g.padding+(g.leading||0)+8));
             }
             const jobs=[];
             for(const [id,e] of nodes) for(const size of itemRequests[id].sizes) {
               const copy=e.cloneNode(true),group=groups.find(g=>g.id===e.dataset.groupId);let width=e.clientWidth;
-              if(group)width=widths[group.id]-2*group.padding;
+              if(group)width=widths[group.id]-2*group.padding-(group.leading||0);
               Object.assign(copy.style,{position:'absolute',left:'-20000px',top:'0px',height:'auto',maxHeight:'none',width:width+'px',fontSize:size+'px',overflow:'visible',transform:'none'});
               probeRoot.append(copy);jobs.push({id,size,copy});
             }

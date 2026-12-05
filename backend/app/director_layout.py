@@ -7,7 +7,9 @@ MEDIA={'media-left':'left','media-right':'right','media-bottom':'bottom','full-b
 
 def context(deck):
     if not deck.generation.get('deck_director_version'):return None
-    return dict(plan=json.loads(deck.generation['deck_visual_plan']),locks=json.loads(deck.generation.get('deck_director_locks','{}')))
+    value=dict(plan=json.loads(deck.generation['deck_visual_plan']),locks=json.loads(deck.generation.get('deck_director_locks','{}')))
+    if deck.generation.get('visual_assets_version'):value.update(visual_assets_version='1.0',asset_plan_sha256=deck.generation.get('asset_plan_sha256'))
+    return value
 
 def prepare_spec(deck,slide,spec):
     from app.deck_director import local
@@ -57,10 +59,17 @@ class DirectorCompiler(Compiler):
                 if e.kind=='text' and e.role=='title':
                     e.text_style=e.text_style.model_copy(update={'role':role,'dominant':True})
                     rule=policy.roles[role];e.font_size=preferred_size(e,policy);e.line_height=rule.line_height;e.weight=rule.preferred_weight
+        if self.deck.generation.get('visual_assets_version'):
+            from app.media_composition import prepare
+            s,plan=prepare(s,plan,self.intent,self.deck)
         return s,plan
 
     def adapt(self,slide,plan,probes,policy):
-        return Compiler(self.art,plan['director_representation']).adapt(slide,plan,probes,policy)
+        result=Compiler(self.art,plan['director_representation']).adapt(slide,plan,probes,policy)
+        if self.deck.generation.get('visual_assets_version'):
+            from app.media_composition import adapt
+            result=adapt(result,plan)
+        return result
 
     def score(self,slide):
         return Compiler(self.art,resolve(slide,slide.composition,self.art)).score(slide)
@@ -82,6 +91,10 @@ class DirectorCompiler(Compiler):
         # At most three planned choices leave room for wide fallback and the
         # local/art proposals. Locks are hard preferences and filter all choices.
         pool=values[:3]+[wide]+defaults
+        if media and self.deck.generation.get('visual_assets_version') and (self.intent.resource.kind=='hero_image' or self.intent.narrative_role in ('cover','section_opener')):
+            # One authored hero joins the SAME six slots, no extra search round.
+            hero=spec.model_copy(update=dict(layout_family='full-bleed-right',media_placement='right',alignment='left'))
+            pool=[hero,*pool]
         result=[];seen=set()
         for choice in pool:
             if self.lock and choice.layout_family!=self.lock['family']:continue
@@ -132,6 +145,9 @@ class DirectorCompiler(Compiler):
             preferred_grammar_fit=grammar_fit,
             comparable_series=comparable,score=directive_score,measured_penalties=penalties,
             assessment='heuristic weighting of measured facts; whitespace alone is not penalized')
+        if self.deck.generation.get('visual_assets_version'):
+            from app.media_composition import rank
+            rank(slide,gate,self.intent)
 
 def decisions(intent,selected,report,preflight):
     deviations=[dict(reason=r) for r in preflight]

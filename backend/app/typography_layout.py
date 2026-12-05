@@ -114,10 +114,10 @@ def adapt(slide,plan,probes,policy):
         # Reserve a natural label at its preferred size, then fit remaining text.
         remaining=cap-2*pad-10*max(0,len(texts)-1);heights=[]
         for i,e in enumerate(texts):
-            e.width=width-2*pad
+            e.width=width-2*pad-g.get('leading',0)
             reserve=sum(min(v['height'] for v in probes[str(other.id)]['variants'])+2 for other in texts[i+1:])
             v=pick(e,max(1,remaining-reserve));remaining-=e.height;heights.append(e.height)
-        height=sum(heights)+2*pad+10*max(0,len(texts)-1)
+        height=max(g.get('minimum_height',0),sum(heights)+2*pad+10*max(0,len(texts)-1))
         measured_groups.append((g,members,texts,gx,width,height,pad))
     equal_height=max((r[5] for r in measured_groups),default=0) if plan['process'] or s.semantic_kind=='comparison' or policy.container_mode=='balanced' else None
     row_keys=sorted({g['y'] for g in groups})
@@ -128,7 +128,7 @@ def adapt(slide,plan,probes,policy):
             if e.kind=='shape':box(e,(gx,gy,width,height) if e.shape_purpose in ('semantic_container','diagram_node','background_panel') else (gx,gy,4,height))
         total_text=sum(e.height for e in texts)+10*max(0,len(texts)-1)
         ty=gy+max(pad,(height-total_text)/2) if plan['process'] or policy.container_mode=='balanced' else gy+pad
-        for e in texts:box(e,(gx+pad,ty,width-2*pad,e.height));ty+=e.height+10
+        for e in texts:box(e,(gx+pad+g.get('leading',0),ty,width-2*pad-g.get('leading',0),e.height));ty+=e.height+10
     if plan['process']:
         band_bottom=max((e.y+e.height for e in s.elements if e.shape_purpose=='diagram_node'),default=top+122)
         loose_top=band_bottom+32;loose_end=end

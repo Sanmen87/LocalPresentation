@@ -1,5 +1,13 @@
 # Architecture and decisions
 
+Phase 4.5 adds opt-in AssetPlan 1.0 / execution VisualResource 1.1. Existing
+Director planning remains immutable. Preliminary measured geometry fixes media
+requirements before sequential parent-owned ImageJobs; final measured composition
+uses actual pixels. Assisted choice persists without a live worker or GPU lease.
+Required failures block publishing; optional omissions are reported. Protected
+pixels/text/groups remain authoritative. The existing worker and ResourceManager
+remain the sole inference scheduler. No new IR or SQLite migration is required.
+
 Phase 4.4 optionally inserts `deck_visual` between profile creation and the
 existing `visual` stage. A typed DeckVisualPlan 1.0 guides the existing semantic,
 Composition 2.2, Typography 2.0 and Art 1.0 engines. It owns narrative intentions

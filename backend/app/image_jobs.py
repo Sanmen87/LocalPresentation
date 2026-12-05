@@ -28,6 +28,7 @@ class ImageJobs:
         self.provider = ComfyUI(settings, pipeline.resources) if settings.image_provider == 'comfyui' else MockImages()
         self.tasks = {}
         self.closing = False
+        pipeline.images = self
         pipeline.resources.before_lease = self.guard
 
     async def guard(self, owner_job):
@@ -101,6 +102,43 @@ class ImageJobs:
             session.add(task); session.flush(); task_id = task.id
         self.mirror(task_id); self.launch(task_id)
         return task_id
+
+    def for_run(self,run_id,resource,parameters,deck,design,art,imagery):
+        """Private draft authorization, never exposed by the public start API."""
+        from app.db import Run
+        from app.schemas import Presentation
+        with self.store.session.begin() as session:
+            run=session.get(Run,run_id);project=session.get(Project,run.project_id) if run else None
+            if not project or project.deleted_at or run.status!='running' or not run.artifacts.get('visual_assets_version'):raise Conflict('Active visual-asset parent required')
+            if project.brief!=run.input or project.updated_at>run.updated_at:raise Conflict('Parent project changed')
+            if str(deck.project_id)!=project.id:raise Conflict('Draft belongs to another project')
+            expected=next((v for v in run.artifacts.get('asset_plan',{}).get('resources',[]) if v['resource_id']==resource.resource_id),None)
+            if not expected or expected['source_hash']!=resource.source_hash or expected['element_id']!=str(resource.element_id) or expected['slide_id']!=str(resource.slide_id):raise Conflict('Resource is absent from the frozen parent plan')
+            previous=session.scalar(select(ImageTask).where(ImageTask.project_id==project.id,ImageTask.input['parent_run_id'].as_string()==run_id,ImageTask.input['resource_id'].as_string()==resource.resource_id,ImageTask.input['generation_attempt'].as_integer()==resource.generation_attempt))
+            if previous:
+                if previous.input['source_hash']!=resource.source_hash:raise Conflict('Resource checkpoint source changed')
+                return previous.id
+            count=session.scalar(select(func.count()).select_from(ImageAsset).where(ImageAsset.project_id==project.id))
+            if count+parameters.variant_count>128:raise AssetError('Project image limit exceeded')
+            element=next(e for s in deck.slides if s.id==resource.slide_id for e in s.elements if e.id==resource.element_id)
+            AssetStore(self.store).validate_references(session,deck)
+            payload=dict(parent_run_id=run_id,resource_id=resource.resource_id,generation_attempt=resource.generation_attempt,source_hash=resource.source_hash,
+                slide_id=str(resource.slide_id),element=element.model_dump(mode='json'),baseline_element=element.model_dump(mode='json'),
+                parameters=parameters.model_dump(mode='json'),palette_version=1,design_profile=design,
+                art_direction_profile=art,art_image_composition=dict(placement=resource.placement,ratio=resource.aspect_ratio),
+                imagery_style=imagery,composition_guidance=resource.composition_guidance)
+            row=ImageTask(project_id=project.id,project_revision=project.revision,provider=self.provider.name,input=payload,artifacts={'image_variants_version':1})
+            session.add(row);session.flush();task_id=row.id
+        self.mirror(task_id);return task_id
+
+    def prepare_owned_resume(self,task_id,run_id):
+        with self.store.session.begin() as session:
+            row=session.get(ImageTask,task_id)
+            if row.input.get('parent_run_id')!=run_id or row.provider!=self.provider.name:raise Conflict('Restore original image provider/parent before resume')
+            if row.status in ('failed','cancelled') and not row.artifacts.get('remote_unconfirmed'):
+                row.artifacts={**row.artifacts,'prompt_id':None,'workflow':None}
+            row.status='queued';row.error=None;row.updated_at=now()
+        self.mirror(task_id)
 
     def launch(self, task_id):
         worker = asyncio.create_task(self.execute(task_id), name='image-' + task_id)

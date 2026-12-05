@@ -1,5 +1,13 @@
 # API 0.1
 
+Phase 4.5: opt-in `design.asset_settings.engine="v1"` extends Director runs with
+`mode: manual|automatic|assisted`, an explicitly installed `checkpoint`, bounded
+`steps`, `variants` and hardware `profile`. Legacy/manual remain defaults.
+`GET /api/runs/{id}/visual` returns the frozen asset plan and execution report.
+Assisted runs persist `awaiting_selection` without holding a worker or GPU.
+Select/regenerate routes require the project revision and expected image job;
+the existing image job endpoints and editor gallery retain their contract.
+
 Phase 4.4: `POST /api/projects/{id}/design` accepts `deck_director: "v1"`
 (default `legacy`), requiring semantic design, Composition v2, Typography v2 and
 Art v1. Optional `director_locks: {"3": {"family": "process"}}` fixes a family

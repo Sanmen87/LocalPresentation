@@ -1,5 +1,13 @@
 # Pipeline
 
+Opt-in Phase 4.5 extends Director composition with preliminary measured layout
+-> frozen asset_plan -> sequential existing image jobs -> assisted selection if
+enabled -> final media composition -> QA -> publish. Resource/variant checkpoints
+resume completed work without resubmission; required failures block publication.
+Legacy/manual defaults preserve existing runs and image controls. No model is
+downloaded or switched automatically. See VISUAL_ASSET_ORCHESTRATION_V1.md for
+actual SDXL limitations and incomplete held-out acceptance.
+
 Opt-in Phase 4.4: approved storyboard -> optional custom design -> shared frozen
 DesignProfile/ArtDirectionProfile -> `deck_visual` (DeckVisualPlan 1.0) -> existing
 VisualSceneV3 -> Composition 2.2 -> native IR -> measured ranking -> QA -> render.

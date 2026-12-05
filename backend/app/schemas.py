@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 from app.typography_contracts import TextStyle,TypographyProfile
 from app.art_contracts import ArtStyle,ArtObservation,GrammarSpec,IconId
 from app.director_contracts import DirectorLock, Family
+from app.asset_contracts import AssetSettings
 
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
 TemplateCategory = Literal['education', 'business', 'technology', 'creative', 'focus', 'personal']
@@ -55,6 +56,7 @@ class BackgroundStyle(Schema):
 
 
 class Brief(Schema):
+    asset_settings:AssetSettings=Field(default_factory=AssetSettings)
     name: ShortText
     topic: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200000)]
     source_text: str = Field(default="", max_length=200000)
@@ -661,6 +663,7 @@ class TemplateSpec(Schema):
 
 
 class DesignSelection(Schema):
+    asset_settings:AssetSettings=Field(default_factory=AssetSettings)
     deck_director: Literal['legacy','v1']='legacy'
     director_locks: dict[int,DirectorLock]=Field(default_factory=dict,max_length=100)
     style: Literal['editorial', 'midnight', 'botanical', 'custom', 'template'] = 'editorial'

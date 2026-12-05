@@ -1,5 +1,61 @@
 {
   "$defs": {
+    "AssetSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "default": "legacy",
+          "enum": [
+            "legacy",
+            "v1"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "mode": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "automatic",
+            "assisted"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "checkpoint": {
+          "default": "",
+          "maxLength": 255,
+          "title": "Checkpoint",
+          "type": "string"
+        },
+        "variants": {
+          "default": 2,
+          "maximum": 4,
+          "minimum": 2,
+          "title": "Variants",
+          "type": "integer"
+        },
+        "steps": {
+          "default": 16,
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "profile": {
+          "default": "conservative",
+          "enum": [
+            "conservative",
+            "balanced",
+            "quality"
+          ],
+          "title": "Profile",
+          "type": "string"
+        }
+      },
+      "title": "AssetSettings",
+      "type": "object"
+    },
     "DirectorLock": {
       "additionalProperties": false,
       "properties": {
@@ -33,6 +89,9 @@
   },
   "additionalProperties": false,
   "properties": {
+    "asset_settings": {
+      "$ref": "#/$defs/AssetSettings"
+    },
     "deck_director": {
       "default": "legacy",
       "enum": [

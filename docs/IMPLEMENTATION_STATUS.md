@@ -1,5 +1,44 @@
 # Implementation status
 
+## Visual Asset Orchestration / Phase 4.5 — 2026-12-06 (technical checkpoint)
+
+- Branch `feature/visual-asset-orchestration-v1` from accepted `4cd813d`.
+  Architecture plan/alternatives/risks/files recorded before implementation in
+  VISUAL_ASSET_ORCHESTRATION_V1.md. Frozen 68 files from the three completed
+  Phase 4.4 Director candidate decks; failed Phase 4.3 drafts are excluded.
+- Added opt-in settings, execution extension of VisualResource, frozen imagery
+  style, preliminary/resource/final composition stages, existing ImageJobs parent
+  ownership, automatic/assisted modes, persisted selection checkpoints, resource
+  retry and report controls. No model/font download or second GPU scheduler.
+- Final Windows backend: **345 passed in 457.61s**; Linux backend:
+  **344 passed, 1 skipped in 350.19s** (existing frontend-source parity skip).
+  Frontend **56 passed in 8.99s**; TypeScript/Vite and Docker builds passed;
+  nineteen schemas checked. Standard browser smoke passed editing/regeneration,
+  reload and three-page PDF. Dedicated read-only browser check passed all 21
+  completed slides with embedded fonts, images, icons, no text overflow and
+  390px mobile width. Portable seven-slide IR/font/raster replay passed.
+- Actual Gemma/SDXL completed three paired seven-slide decks plus an initial
+  seven-slide pilot: **62 model responses, 2 repairs, 134,203 prompt / 21,510
+  completion tokens, 1318.785s provider time and 10 completed image jobs**.
+  Totals exclude the cancelled held-out run. Wall intervals per final deck:
+  education 424.028s, technical 470.038s (failed attempt plus resume), corporate
+  593.229s. Technical resume reused both completed remote jobs without new model
+  or image submissions after a queue/history race; the race is fixed.
+- Reviewed all 28 pages individually; paired storyboards, PNG/contact sheets,
+  IR, fonts, media, PDF and measured reports retained under ignored
+  `test-results/visual-assets-v1`. Approved text and semantic groups survive.
+  SDXL semantic quality is **not accepted**: unrelated interiors, weak metaphors,
+  unwanted lettering and awkward wraps remain. GPU peak/cached tokens unknown;
+  host RAM pressure observed. No Gamma-level quality claim.
+- User requested stopping further SDXL acceptance and prioritizing an isolated
+  Qwen XPU pilot. Held-out five-slide assisted/partial-variant/selection/Vision
+  acceptance remains incomplete. Owned job cancelled, empty remote queue verified,
+  cache release verified at **0 bytes PyTorch VRAM**, no production model switch.
+- All five owned QA projects and the exact smoke project were removed after
+  archiving. Strict comparison against pre-phase backup
+  `before-workflow-d8f7924fa0a94e718c7b68af3b3177d6.sqlite3` passed for all ten
+  tables, four user projects and forty templates; migration remains 0020.
+
 ## Deck Visual Director / Phase 4.4 — 2026-12-05
 
 - Branch `feature/deck-visual-director-v1` from accepted `3eda4ae`. Architecture,

@@ -1,4 +1,8 @@
+export interface AssetSettings { engine:'legacy'|'v1';mode:'manual'|'automatic'|'assisted';checkpoint:string;variants:number;steps:number;profile:'conservative'|'balanced'|'quality' }
+export interface AssetResource { resource_id:string;slide_position:number;slide_id:string;element_id:string|null;category:string;media_role:string;provider:string;required:boolean;purpose:string;reason:string;status:string;job_id:string|null;selected_variant:number|null;width:number;height:number;positive_prompt:string }
+export interface AssetPlan { version:'1.0';source_hash:string;imagery_style:Record<string,unknown>;resources:AssetResource[] }
 export interface Brief {
+  asset_settings?:AssetSettings;
   deck_director?:'legacy'|'v1';director_locks?:Record<number,{family:CompositionSpec['layout_family']}>;
   name: string; topic: string; audience: string; slide_count: number; language: 'ru' | 'en'; style: 'editorial' | 'midnight' | 'botanical' | 'custom' | 'template'; template_id?: string | null; design_prompt?: string; include_images?: boolean;
   source_text?: string; context_tokens?: number | null;
@@ -10,7 +14,7 @@ export interface Brief {
   template_variant?: string | null; heading_font?: FontFamily | null; body_font?: FontFamily | null; typography_scale?: number; layout_choices?: Record<number, LayoutName>;
 }
 export type LayoutName = 'cover' | 'content' | 'closing' | 'split_media' | 'cards' | 'columns' | 'statement' | 'section'
-export type DesignSelection = Pick<Brief, 'style' | 'template_id' | 'template_tint' | 'template_variant' | 'heading_font' | 'body_font' | 'typography_scale' | 'layout_choices' | 'design_prompt' | 'include_images' | 'image_policy' | 'slide_image_policies' | 'semantic_design' | 'vision_review' | 'composition_engine' | 'typography_engine' | 'typography_profile' | 'art_direction_engine' | 'art_direction_style' | 'deck_director' | 'director_locks'>
+export type DesignSelection = Pick<Brief, 'asset_settings' | 'style' | 'template_id' | 'template_tint' | 'template_variant' | 'heading_font' | 'body_font' | 'typography_scale' | 'layout_choices' | 'design_prompt' | 'include_images' | 'image_policy' | 'slide_image_policies' | 'semantic_design' | 'vision_review' | 'composition_engine' | 'typography_engine' | 'typography_profile' | 'art_direction_engine' | 'art_direction_style' | 'deck_director' | 'director_locks'>
 export type TypographyProfile = 'corporate' | 'editorial' | 'educational' | 'technological' | 'minimal' | 'marketing'
 export type TypographyRole = 'display' | 'hero_statement' | 'cover_title' | 'slide_title' | 'section_title' | 'card_title' | 'lead' | 'body_large' | 'body' | 'supporting_text' | 'caption' | 'eyebrow' | 'quote' | 'metric' | 'call_to_action' | 'footer'
 export interface TextStyle { version: '2.0'; role: TypographyRole; dominant: boolean; spans: {start:number;end:number;text:string;weight?:400|600|700|null;color?:string|null}[] }
@@ -116,9 +120,9 @@ export interface ProjectFile {
 }
 export interface Run {
   workflow?: 'legacy' | 'text' | 'design';
-  id: string; project_id: string; status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
-  stage: 'plan' | 'outline' | 'design' | 'deck_visual' | 'visual' | 'composition' | 'qa' | 'compose' | 'render'; progress: number; sequence: number; provider: string; model: string; completed_slides?: number;
-  has_deck_director?:boolean;
+  id: string; project_id: string; status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted' | 'awaiting_selection';
+  stage: 'asset_plan' | 'assets' | 'media_compose' | 'plan' | 'outline' | 'design' | 'deck_visual' | 'visual' | 'composition' | 'qa' | 'compose' | 'render'; progress: number; sequence: number; provider: string; model: string; completed_slides?: number;
+  has_deck_director?:boolean;has_visual_assets?:boolean;
   has_visual?: boolean;
   has_composition?: boolean;
   has_planning?: boolean; plan_ready?: boolean; planned_slide_count?: number | null; analyzed_chunks?: number;

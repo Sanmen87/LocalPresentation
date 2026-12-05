@@ -11,6 +11,7 @@ from app.typography_contracts import TypographyPolicy,TextStyle
 from app.schemas import ArtisticCompositionSpec
 from app.art_contracts import ArtDirectionProfile,GrammarSpec
 from app.director_contracts import DeckVisualPlan,SlideVisualIntent,VisualResource
+from app.asset_contracts import AssetPlan,AssetResource,AssetSettings
 
 
 def main():
@@ -19,7 +20,8 @@ def main():
             'storyboard':Storyboard,'style-profile':StyleProfile,'template-spec-v2':TemplateSpec,'composition-spec-v2':CompositionSpec,
             'composition-spec-v2-1':AdaptiveCompositionSpec,'typography-policy-v2':TypographyPolicy,'text-style-v2':TextStyle,
             'composition-spec-v2-2':ArtisticCompositionSpec,'art-direction-profile-v1':ArtDirectionProfile,'visual-grammar-v1':GrammarSpec,
-            'deck-visual-plan-v1':DeckVisualPlan,'slide-visual-intent-v1':SlideVisualIntent,'visual-resource-plan-v1':VisualResource}
+            'deck-visual-plan-v1':DeckVisualPlan,'slide-visual-intent-v1':SlideVisualIntent,'visual-resource-plan-v1':VisualResource,
+            'visual-asset-plan-v1':AssetPlan,'visual-resource-execution-v1-1':AssetResource,'visual-asset-settings-v1':AssetSettings}
     stale=[]
     for name,model in models.items():
         path=ROOT/'examples'/(name+'.schema.json');expected=model.model_json_schema()

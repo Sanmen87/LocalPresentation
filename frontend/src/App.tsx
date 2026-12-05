@@ -21,7 +21,7 @@ import type { Brief, DesignSelection, DesignTemplate, Presentation, Project, Run
 
 const requestedCount = (brief: Brief) => brief.slide_count_mode === 'auto' ? `${brief.min_slides ?? 1}–${brief.max_slides ?? 100}` : `${brief.slide_count_mode === 'target' ? '≈' : ''}${brief.slide_count}`
 
-const active = (run?: Run) => !!run && ['queued', 'running'].includes(run.status)
+const active = (run?: Run) => !!run && ['queued', 'running', 'awaiting_selection'].includes(run.status)
 
 export function App() {
   const t = useText(); const studio = useStudio(); const client = useQueryClient()
@@ -114,6 +114,7 @@ function Workspace({ projectId, system, onError }: { projectId: string; system?:
   const generationStages: Run['stage'][] = currentRun?.workflow === 'text' ? ['outline'] : currentRun?.workflow === 'design' ? project.data?.brief.style === 'custom' ? currentRun.has_visual ? ['design', 'visual', 'compose', 'qa', 'render'] : ['design', 'compose', 'render'] : currentRun.has_visual ? ['visual', 'compose', 'qa', 'render'] : ['compose', 'render'] : project.data?.brief.style === 'custom' ? ['outline', 'design', 'compose', 'render'] : ['outline', 'compose', 'render']
   if (currentRun?.has_planning && currentRun.workflow !== 'design') generationStages.unshift('plan')
   if (currentRun?.has_composition) generationStages.splice(generationStages.indexOf('compose'), 0, 'composition')
+  if (currentRun?.has_visual_assets) generationStages.splice(generationStages.indexOf('qa'),0,'asset_plan','assets','media_compose')
   if (currentRun?.has_deck_director) generationStages.splice(generationStages.indexOf('visual'),0,'deck_visual')
   const phase = step || (project.data?.storyboard ? project.data.storyboard.status === 'designed' ? 'slides' : project.data.storyboard.status === 'approved' ? 'design' : 'text' : project.data?.presentation ? 'slides' : 'text')
   useEffect(() => {

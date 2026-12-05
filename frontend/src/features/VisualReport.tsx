@@ -3,10 +3,13 @@ import { api } from '../api'
 import { useText } from '../i18n'
 import type { Run,DeckVisualPlan,DeckQualityReport } from '../types'
 import { DeckScenario } from './DeckScenario'
+import { AssetReport } from './AssetReport'
+import type { AssetPlan,ImageTask } from '../types'
 import { photoPresets } from './photoFrameLayout'
 import { useStudio } from '../store'
 
 interface Report {
+  asset_plan?:AssetPlan|null;asset_jobs?:ImageTask[];project_revision?:number;
   deck_visual_plan?:DeckVisualPlan|null;deck_quality_report?:DeckQualityReport|null;
   typography_version?:string|null;typography_fonts?:{warnings:string[];faces:Record<string,{face:string}>}|null;
   composition_version?: string | null;
@@ -24,6 +27,7 @@ export function VisualReport({ run }: { run: Run }) {
   return <details className="generation-plan visual-report"><summary>{t.visualReport}{qa?.needs_review ? ` · ${t.reviewNeeded}` : ''}{report?.provider === 'mock' ? ' · MOCK' : ''}</summary>
     <p className="form-help">{t.visualReportHelp}</p>{details.error && <p role="alert">{details.error.message}</p>}
     {report?.deck_visual_plan&&<DeckScenario plan={report.deck_visual_plan} quality={report.deck_quality_report}/>}
+    {report?.asset_plan&&<AssetReport run={run} plan={report.asset_plan} jobs={report.asset_jobs||[]} revision={report.project_revision!}/>}
     {report?.typography_version&&<><p>Adaptive typography {report.typography_version}</p>{report.typography_fonts?.warnings.map(w=><p key={w} className="form-help">{w}</p>)}</>}
     {report?.composition_version && <><p>Composition Engine {report.composition_version}</p><ol>{report.composition_report?.map((row, i) => <li key={i}>{row.selected.layout_family} · {row.candidate_count} {language === 'ru' ? 'кандидатов' : 'candidates'} · {row.score.toFixed(1)} / 100 · {row.seconds.toFixed(2)} s</li>)}</ol></>}
     {report && <ol>{report.scenes.map((scene, i) => <li key={i}><strong>{scene.kind}{scene.illustration && scene.image_frame && ` · ${photoPresets.find(p => p.id === scene.image_frame)?.[language === 'ru' ? 'name_ru' : 'name_en'] || scene.image_frame}`}</strong><p>{scene.reason}</p>{scene.image_caption && <p>{scene.image_caption}</p>}</li>)}</ol>}

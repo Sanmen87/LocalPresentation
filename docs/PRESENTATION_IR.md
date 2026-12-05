@@ -1,5 +1,11 @@
 # Presentation IR
 
+Phase 4.5 retains IR **1.15**, Composition **2.2** and SQLite migration **0020**.
+Versioned AssetPlan/imagery snapshots and execution evidence live in existing
+generation/run metadata. Final images use native editable image elements with
+ordinary asset IDs/effects and provenance. Approved text and semantic groups
+are checked before publication; legacy metadata and gallery contracts survive.
+
 Phase 4.4 retains IR **1.15** and Composition **2.2**. Optional string generation
 metadata stores `deck_director_version=1.0`, validated `deck_visual_plan`,
 `deck_director_locks` and `deck_visual_input_sha256`. These are immutable evidence

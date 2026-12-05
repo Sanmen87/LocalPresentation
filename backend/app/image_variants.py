@@ -5,6 +5,7 @@ import asyncio
 import hashlib
 import logging
 import secrets
+import time
 from io import BytesIO
 from uuid import UUID, uuid4
 
@@ -32,6 +33,7 @@ def progress(index,count,fraction):
 
 async def execute(jobs,task_id):
     row=jobs.get(task_id);artifacts=dict(row.artifacts)
+    execution_started=time.perf_counter()
     try:
         p=ImageParameters.model_validate(artifacts.get('parameters') or row.input['parameters'])
         effective_prompt=p.prompt;palette_hash=None
@@ -49,6 +51,8 @@ async def execute(jobs,task_id):
             artifacts['negative_prompt_guidance']='No unrelated technology motifs, inconsistent lighting, lettering, logos or decorative frames.'
             effective_negative=(p.negative_prompt+', ' if p.negative_prompt else '')+artifacts['negative_prompt_guidance']
             if len(effective_negative)>1500:raise ValueError('Effective negative prompt exceeds 1500 characters; canonical prompt is preserved')
+        if row.input.get('imagery_style'):
+            effective_prompt+='\n\n'+row.input['imagery_style']['generation_guidance']+' '+row.input.get('composition_guidance','')
         if len(effective_prompt)>3000:raise ValueError('Effective art-directed prompt exceeds 3000 characters; canonical prompt is preserved')
         count=p.variant_count
         jobs.update(task_id,status='running',stage='waiting_for_gpu',error=None)
@@ -63,6 +67,7 @@ async def execute(jobs,task_id):
                         content,source=AssetStore(jobs.store).get(row.project_id,str(p.source_asset_id))
                         artifacts['source_sha256']=hashlib.sha256(content).hexdigest()
                     if jobs.provider.name!='mock':
+                        if row.input.get('parent_run_id'):artifacts['ram_preflight']=jobs.pipeline.resources.preflight()
                         caps=await jobs.provider.discover()
                         if not caps['connected']:raise ComfyError(caps['error'])
                         if not caps['workflows']:raise ComfyError(caps['error'] or 'Совместимые графы ComfyUI недоступны')
@@ -97,6 +102,7 @@ async def execute(jobs,task_id):
                                 artifacts['workflow']=workflow
                                 jobs.update(task_id,artifacts=dict(artifacts),attempts=jobs.get(task_id).attempts+1)
                                 await jobs.provider.submit(prompt_id,task_id,workflow)
+                                artifacts.setdefault('submissions',[]).append(dict(prompt_id=prompt_id,seed=seed,width=p.width,height=p.height,steps=p.steps))
                             jobs.update(task_id,stage='sampling',progress=progress(index,count,.15))
                             try:
                                 def report(value):
@@ -104,6 +110,7 @@ async def execute(jobs,task_id):
                                     if value>jobs.get(task_id).progress:jobs.update(task_id,progress=value)
                                 async with asyncio.timeout(jobs.settings.image_timeout):
                                     history=await jobs.provider.wait(task_id,prompt_id,report)
+                                artifacts.setdefault('histories',[]).append(dict(prompt_id=prompt_id,status=history.get('status'),observed_at=now()))
                                 break
                             except ComfyError as error:
                                 if str(error)!='GPU_OUT_OF_MEMORY' or not p.allow_oom_retry or attempt or artifacts.get('oom_retry'):raise
@@ -129,15 +136,24 @@ async def execute(jobs,task_id):
                         task.artifacts=dict(artifacts);task.progress=progress(index+1,count,0);task.sequence+=1;task.updated_at=now()
                     jobs.mirror(task_id)
                 jobs.update(task_id,stage='memory_release',progress=95)
-            artifacts.update(release=getattr(jobs.provider,'release_report',None),remote_unconfirmed=False)
+            artifacts.update(release=getattr(jobs.provider,'release_report',None),remote_unconfirmed=False,execution_seconds=round(time.perf_counter()-execution_started,3))
             jobs.update(task_id,status='completed',stage='completed',progress=100,artifacts=dict(artifacts))
     except asyncio.CancelledError:
+        artifacts['execution_seconds']=round(time.perf_counter()-execution_started,3)
         if not jobs.closing and jobs.provider.name=='comfyui' and artifacts.get('prompt_id'):
             try:await asyncio.wait_for(jobs.provider.cancel(artifacts['prompt_id']),10)
             except Exception:log.warning('Could not confirm targeted image cancellation task=%s',task_id)
-        artifacts['remote_unconfirmed']=bool(jobs.provider.name=='comfyui' and artifacts.get('prompt_id') and artifacts.get('remote_unconfirmed',True))
+        confirmed=await jobs.remote_stopped(artifacts.get('prompt_id')) if jobs.provider.name=='comfyui' and not jobs.closing else False
+        artifacts['remote_unconfirmed']=bool(jobs.provider.name=='comfyui' and artifacts.get('prompt_id') and not confirmed)
         jobs.update(task_id,status='interrupted' if jobs.closing else 'cancelled',artifacts=dict(artifacts),error='Application stopped. Resume the image checkpoint.' if jobs.closing else None)
+        if confirmed and jobs.provider.name=='comfyui':
+            try:
+                # The original lease exits before this cancellation handler.
+                # Release owned caches only after targeted remote stop is known.
+                async with jobs.pipeline.resources.lease(jobs.provider,task_id):pass
+            except Exception:log.warning('Post-parent-cancellation memory release unverified task=%s',task_id)
     except Exception as error:
+        artifacts['execution_seconds']=round(time.perf_counter()-execution_started,3)
         log.exception('image_task_failed task=%s',task_id)
         message=str(error)[:500] if isinstance(error,(AssetError,ComfyError,ValueError)) else 'Не удалось завершить генерацию. Проверьте локальный ComfyUI и возобновите задачу'
         if isinstance(error,TimeoutError):message='Истёк лимит времени. Возобновление проверит сохранённую задачу на сервере'

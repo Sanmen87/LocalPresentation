@@ -1,6 +1,7 @@
 import { useStudio } from './store'
 
 const ru = {
+  asset_plan:'План ресурсов',assets:'Создание изображений',media_compose:'Финальная композиция',awaiting_selection:'Ожидает выбора изображений',
   deck_visual:'Общий визуальный план',
   importTemplate:'Импорт шаблона JSON',exportTemplate:'Скачать шаблон JSON',templatePackageLimit:'Шаблон со шрифтами должен быть не больше 8 МиБ',templatePackageInvalid:'Не удалось прочитать JSON шаблона',
   curatedTemplate: 'Новая подборка', classicTemplate: 'Базовая коллекция',
@@ -248,6 +249,7 @@ const ru = {
   imageHelp: 'PNG, JPEG или WebP до 10 МиБ. Изображение сохраняется в проекте.', elementLimit: 'На слайде может быть не больше 30 элементов.',
 }
 const en: typeof ru = {
+  asset_plan:'Asset plan',assets:'Generating images',media_compose:'Final composition',awaiting_selection:'Awaiting image selection',
   deck_visual:'Deck visual planning',
   importTemplate:'Import template JSON',exportTemplate:'Download template JSON',templatePackageLimit:'Template and fonts must not exceed 8 MiB',templatePackageInvalid:'Could not parse template JSON',
   curatedTemplate: 'New collection', classicTemplate: 'Classic collection',
