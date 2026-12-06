@@ -78,6 +78,19 @@ def test_tools_endpoint_is_proposal_only_and_revision_checked(client,generated):
     assert response.status_code==409
 
 
+def test_scoped_proposal_trace_cannot_replace_content_protected_object_provenance(client,generated):
+    import copy
+    deck=copy.deepcopy(generated['presentation']);slide=deck['slides'][0];pid=generated['id']
+    title=next(e for e in slide['elements'] if e['kind']=='text' and e['role']=='title')
+    old_trace=copy.deepcopy(title.get('ai'))
+    title['protection']={'version':'1.0','provenance':'user','layout':False,'style':False,'content':True}
+    response=client.post(f'/api/projects/{pid}/regenerate',json={'revision':generated['revision'],'presentation':deck,'slide_id':slide['id'],'method':'tools','instruction':'Добавь фото и перекомпонуй'})
+    assert response.status_code==200,response.text
+    result=response.json()['slide'];protected=next(e for e in result['elements'] if e['id']==title['id'])
+    assert protected['ai']==old_trace and protected['text']==title['text']
+    assert result['ai'] is not None, 'The proposal still records its slide-level edit trace'
+
+
 async def test_unassigned_comparison_example_is_retained_and_reported_as_shared_content():
     from app.visual_design import plan,compose_base
     from app.presentation import compose

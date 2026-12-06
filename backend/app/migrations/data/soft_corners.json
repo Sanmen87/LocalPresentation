@@ -1,0 +1,224 @@
+{
+  "theme": {
+    "name": "custom",
+    "background": "#FFFFFF",
+    "background_style": {
+      "layers": [
+        {
+          "kind": "radial",
+          "center_x": 0,
+          "center_y": 0,
+          "angle": 135,
+          "spread": 100,
+          "stops": [
+            {
+              "color": "#A5D7F5",
+              "opacity": 0.95,
+              "offset": 0
+            },
+            {
+              "color": "#C5E6F9",
+              "opacity": 0.65,
+              "offset": 18
+            },
+            {
+              "color": "#E1F2FC",
+              "opacity": 0.32,
+              "offset": 35
+            },
+            {
+              "color": "#FFFFFF",
+              "opacity": 0,
+              "offset": 58
+            }
+          ]
+        },
+        {
+          "kind": "radial",
+          "center_x": 100,
+          "center_y": 100,
+          "angle": 135,
+          "spread": 100,
+          "stops": [
+            {
+              "color": "#A5D7F5",
+              "opacity": 0.95,
+              "offset": 0
+            },
+            {
+              "color": "#C5E6F9",
+              "opacity": 0.65,
+              "offset": 18
+            },
+            {
+              "color": "#E1F2FC",
+              "opacity": 0.32,
+              "offset": 35
+            },
+            {
+              "color": "#FFFFFF",
+              "opacity": 0,
+              "offset": 58
+            }
+          ]
+        }
+      ]
+    },
+    "foreground": "#17334A",
+    "accent": "#347DA7",
+    "surface": "#E9F2F9",
+    "font": "Arial"
+  },
+  "cover": {
+    "elements": [
+      {
+        "slot": "title",
+        "element": {
+          "id": "aebffab0-700e-435e-b748-05854d96c288",
+          "kind": "text",
+          "role": "title",
+          "text": "Title",
+          "x": 72,
+          "y": 70,
+          "width": 1100,
+          "height": 150,
+          "font_size": 48,
+          "weight": 600,
+          "color": "#17334A"
+        }
+      },
+      {
+        "slot": "body",
+        "element": {
+          "id": "31c90f89-c4d8-48c8-b38b-cf28106323a7",
+          "kind": "text",
+          "role": "body",
+          "text": "Text",
+          "x": 72,
+          "y": 290,
+          "width": 650,
+          "height": 320,
+          "font_size": 28,
+          "color": "#17334A"
+        }
+      },
+      {
+        "slot": "image",
+        "element": {
+          "id": "8a0a6fcc-00ff-4d93-8eae-198a77beb18a",
+          "kind": "image",
+          "role": "body",
+          "image_prompt": "Pending illustration",
+          "x": 800,
+          "y": 290,
+          "width": 400,
+          "height": 320
+        }
+      }
+    ],
+    "background": null,
+    "background_style": null
+  },
+  "content": {
+    "elements": [
+      {
+        "slot": "title",
+        "element": {
+          "id": "aebffab0-700e-435e-b748-05854d96c288",
+          "kind": "text",
+          "role": "title",
+          "text": "Title",
+          "x": 72,
+          "y": 70,
+          "width": 1100,
+          "height": 150,
+          "font_size": 48,
+          "weight": 600,
+          "color": "#17334A"
+        }
+      },
+      {
+        "slot": "body",
+        "element": {
+          "id": "31c90f89-c4d8-48c8-b38b-cf28106323a7",
+          "kind": "text",
+          "role": "body",
+          "text": "Text",
+          "x": 72,
+          "y": 290,
+          "width": 650,
+          "height": 320,
+          "font_size": 28,
+          "color": "#17334A"
+        }
+      },
+      {
+        "slot": "image",
+        "element": {
+          "id": "8a0a6fcc-00ff-4d93-8eae-198a77beb18a",
+          "kind": "image",
+          "role": "body",
+          "image_prompt": "Pending illustration",
+          "x": 800,
+          "y": 290,
+          "width": 400,
+          "height": 320
+        }
+      }
+    ],
+    "background": null,
+    "background_style": null
+  },
+  "closing": {
+    "elements": [
+      {
+        "slot": "title",
+        "element": {
+          "id": "aebffab0-700e-435e-b748-05854d96c288",
+          "kind": "text",
+          "role": "title",
+          "text": "Title",
+          "x": 72,
+          "y": 70,
+          "width": 1100,
+          "height": 150,
+          "font_size": 48,
+          "weight": 600,
+          "color": "#17334A"
+        }
+      },
+      {
+        "slot": "body",
+        "element": {
+          "id": "31c90f89-c4d8-48c8-b38b-cf28106323a7",
+          "kind": "text",
+          "role": "body",
+          "text": "Text",
+          "x": 72,
+          "y": 290,
+          "width": 650,
+          "height": 320,
+          "font_size": 28,
+          "color": "#17334A"
+        }
+      },
+      {
+        "slot": "image",
+        "element": {
+          "id": "8a0a6fcc-00ff-4d93-8eae-198a77beb18a",
+          "kind": "image",
+          "role": "body",
+          "image_prompt": "Pending illustration",
+          "x": 800,
+          "y": 290,
+          "width": 400,
+          "height": 320
+        }
+      }
+    ],
+    "background": null,
+    "background_style": null
+  },
+  "design_prompt": "Белый фон с мягкими голубыми радиальными градиентами в левом верхнем и правом нижнем углах, плавно исчезающими к центру. Без декоративных прямоугольников.",
+  "source_provider": "manual"
+}

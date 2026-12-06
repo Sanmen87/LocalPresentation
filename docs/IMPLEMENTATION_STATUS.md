@@ -1,5 +1,121 @@
 # Implementation status
 
+## Stable source release v0.1.0 — user acceptance — 2026-12-06
+
+- User accepted Phase 4.6.3 and explicitly authorized merging the integration
+  into main and publishing a stable source release. Accepted review bundle:
+  `95d4e0f`; application code tested at `9732c19`. Release preparation changes
+  documentation only; existing package/API/UI version stays 0.1.0.
+- Legacy default, Editorial opt-in, Qwen experimental/license controls and GPU
+  ownership remain unchanged. Models, user databases, local QA archives and
+  configuration secrets are not part of the source release.
+- [Release notes](releases/v0.1.0.md) record checks and remaining limitations.
+
+## Phase 4.6.3 — stabilized experimental integration — 2026-12-06
+
+- The actual Gemma Classic blocker is fixed: vertical timeline rows now reserve
+  measured label/explanation/common-text heights, use variable row budgets and
+  compact authored spacing. No weaker hard gates or topic-specific rules.
+  Failing-before regression and all six frozen provider slides now pass.
+- Optional **IR 1.18** explicit provenance/layout/style/content protection,
+  independent editor controls/manual markers/undo, shared per-ID text/group/
+  endpoint/font/media/alpha/crop/effects gates. No SQL or bulk data migration.
+  Engine revision `kimi-editorial-v1.1-stable.1`; legacy default unchanged.
+- New clean clone: migrations 0020 / 40 authored templates; full backend
+  final **400 passed / 508.36 s**, frontend **65 passed**, build, **27 schemas** current.
+  Six benchmark decks: 45 slides / 147 candidates / 133 options / zero overflow/
+  fallback; **45/45 final PNGs byte-identical** to accepted review renders.
+- Real Gemma telemetry six slides and new technical held-out four slides complete,
+  both with actual partial cancel/resume and clean QA. Native user-panel/Qwen
+  RGBA/editor protection undo/reload/connectors/PNG/HTML/PDF and legacy full
+  browser generation/edit/regeneration/PDF pass. No image regeneration.
+- All seven existing projects (four user projects) / 40 templates preserved.
+  Providers/GPU leases unchanged, backend healthy, no main merge. A low host-RAM
+  observation during concurrent QA is disclosed; no resource/leak/Gamma claim.
+- Commits: Classic `5584f52`, protection `38aba4b`, regression `73715f0`.
+  Final provenance follow-up `9732c19` prevents post-validation trace overwrites
+  on content-protected objects; failing-before/passing-after endpoint evidence
+  and repeated clean-clone full regression retained.
+  [Final report](research/INTEGRATION_STABILIZATION_REPORT.md) records actual
+  timings, limitations and local artifacts. [Future ADR](DESIGN_EVOLUTION_PLAN.md)
+  defines shared core/canvas/components/alternatives/flow without implementing them.
+
+## Phase 4.6.2 — independent Editorial review/integration — 2026-12-06
+
+- Recommendation: **accept with remarks, experimental opt-in only**. Branch
+  `integration/kimi-editorial-v1.1`; main remains `150294c`, no merge. Independent
+  migration-input repair `03fb1d3` is separate from Kimi; application fixes
+  `26ba672` record `kimi-editorial-v1.1-review.1`. Source worktree unchanged.
+- Confirmed/fixed original alpha/contract mutation, decorated user-shape collapse,
+  titleless crash, self-referential resume validation, IR 1.17 downgrade, scoring
+  bias and omitted selected alternatives. Cancellation drains bounded CPU work.
+- Real clean-clone failure reproduced on main; fixed clone seeds exact 40 IDs.
+  Fix-only suite **365 passed / 462.21 s**; integrated clean-clone **384 passed /
+  503.40 s**. Frontend **62 passed**, production build and **27 schemas** pass.
+- Independent before/after replay: **45 slides, 147 candidates, 7 original
+  selections, 0 overflow/fallback**; after fixes **133 native options**. Paired
+  PDFs/contact sheets plus dense technical and protected user-object/Qwen cases.
+  Visual gains and remaining sparse/repetitive cases assessed separately.
+- Actual installed Gemma new-topic 3-slide E2E, real partial cancel/resume,
+  editor undo/redo/reload, React/Chromium anchor parity, alpha reuse, PDF/HTML/PNG,
+  mobile and legacy browser smoke pass. A separate actual 6-slide technical
+  attempt fails **upstream Classic compose before Editorial**; recorded as a
+  rollout blocker, approved source preserved. No mock or image regeneration.
+- Providers/GPU leases/default Qwen/manual SDXL unchanged; backend stays running.
+  User projects/templates preserved. No full alternatives UI, CanvasSpec/Rich/Flow
+  implementation or main merge. Source reports below are historical evidence.
+- Full findings, measurements, limitations and artifact index:
+  [Independent review](research/KIMI_INDEPENDENT_REVIEW.md). Architecture proposal:
+  [Design evolution](DESIGN_EVOLUTION_PLAN.md). Artifacts under local ignored
+  `test-results/kimi-independent-review/`.
+
+## Kimi Editorial v1.1 — visual acceptance/integration candidate — 2026-12-06
+
+- Same isolated branch/worktree. Original is now measured under the same probes/gates,
+  wins or remains within a 1.5-point margin; up to three native alternatives are stored.
+  Title/statement/media/metric/diagram intent is explicit. No universal layout winner.
+- Left-aligned process connectors use additive IR 1.17 with React/Chromium parity;
+  no SQLite migration. Closing/media/grouped stacking and repeated-icon dominance were
+  corrected without topic/slide-specific conditions. Qwen pixels were not regenerated.
+- Six final side-by-side benchmarks under `test-results/kimi-design-review-v1.1/`:
+  **45 pages, 147 candidates, 7 original selections, 102 saved alternatives, 0 overflow,
+  0 fallback**. Every final page and side-by-side sheet inspected. See
+  `docs/research/KIMI_DESIGN_V1_1_INTEGRATION.md` for evidence and worse/remaining cases.
+- Checks: focused **12 passed**, full backend **376 passed in 360.90s**, frontend
+  **62 passed**, production build, **27 schemas**. No GPU/model calls. Production-browser
+  smoke/fresh Gemma/A4 renders were not performed and are listed as open acceptance work.
+- Canvas normalization and remaining fixed-coordinate/A4 work are documented. Separate
+  `KIMI_REPRODUCIBILITY.md` records the four authored migration JSON missing from Git,
+  exact hashes and fresh-clone recommendations. Local ignored copies remain necessary
+  until the main team fixes tracking.
+
+## Independent design review / experimental editorial composition — 2026-12-06
+
+- Branch `experiment/kimi-design-review-v1` from `150294c`, isolated worktree. Added
+  opt-in `experimental_design='kimi-editorial-v1'` on Composition v2/Typography v2/
+  Art v1. Separate checkpointed stage before QA; production defaults and providers
+  are unchanged. No IR/SQLite migration, model calls, GPU scheduler or new UI control.
+- Content-aware native cover/statement/group/process/comparison/media candidates use
+  existing Chromium probes and hard gates, measured peer parity, larger semantic icons,
+  explicit metric roles, explainable quality components and safe per-slide fallback.
+  Approved text, stable IDs, connectors, assets/alpha, fonts and effects survive.
+- Audit/alternatives: `docs/research/KIMI_DESIGN_AUDIT.md`. Implementation/reproduction:
+  `docs/KIMI_EXPERIMENTAL_COMPOSITION.md`. Full comparison and worse cases:
+  `docs/research/KIMI_DESIGN_REPORT.md`.
+- Six offline owned archives: educational/technical/corporate, 12-slide existing-media/
+  alpha, free art and held-out backup verification. **45 final slides/98 candidates,
+  0 overflow, 0 fallback**; every final page and every contact sheet visually reviewed.
+  Two visual iterations fixed singleton grouping/open borders and metric shrinkage.
+  No Gamma-level claim, no fresh Gemma or image generation.
+- Checks: **372 backend passed in 373.45s**, **61 frontend passed**, production build,
+  **27 schemas**, compileall. Experimental focused **8 passed**. Existing warnings only.
+  The general production-browser smoke was not run against another team's backend/DB;
+  isolated API resume/reload and real PDF/PNG exports passed. Base commit lacks tracked
+  migration JSON fixtures; unchanged local copies were used as ignored test inputs.
+- Evidence under ignored `test-results/kimi-design-review-v1/`; generated files are not
+  committed. Vertical connector alignment, repeated icons, title-first alternatives and
+  the smaller media closing remain open and are explicitly listed in the report.
+
 ## Phase 4.5.2 — technical checkpoint; stability/visual acceptance remains open
 
 - Latest user steering is deployed: **Qwen is the local web default**, SDXL is

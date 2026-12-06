@@ -2,3 +2,8 @@
 *.ps1 text eol=crlf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+# Preserve the independently pinned authored migration bytes, including CRLF.
+backend/app/migrations/data/soft_corners.json -text
+backend/app/migrations/data/template_catalog.json -text
+backend/app/migrations/data/template_catalog_curated.json -text
+backend/app/migrations/data/template_catalog_expansion.json -text

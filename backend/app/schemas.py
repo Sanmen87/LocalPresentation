@@ -89,6 +89,7 @@ class Brief(Schema):
     art_direction_style: ArtStyle='educational'
     deck_director: Literal['legacy','v1']='legacy'
     director_locks: dict[int,DirectorLock]=Field(default_factory=dict,max_length=100)
+    experimental_design: Literal['legacy','kimi-editorial-v1']='legacy'
     vision_review: bool = False
 
     @model_validator(mode="after")
@@ -247,6 +248,15 @@ class ArtisticCompositionSpec(AdaptiveCompositionSpec):
     grammar:GrammarSpec=Field(default_factory=GrammarSpec)
 
 
+class ObjectProtection(Schema):
+    """Explicit passive composition constraints, not an editor permission."""
+    version: Literal['1.0'] = '1.0'
+    provenance: Literal['user','imported','generated','unknown'] = 'unknown'
+    layout: bool = False
+    style: bool = False
+    content: bool = False
+
+
 class Element(Schema):
     id: UUID = Field(default_factory=uuid4)
     kind: Literal["text", "shape", "image", "connector", "icon"]
@@ -257,6 +267,7 @@ class Element(Schema):
     shape_purpose: Literal['decoration','background_panel','semantic_container','diagram_node'] | None = None
     container_style: Literal['panel','plain'] | None = None
     text_style: TextStyle | None = None
+    protection: ObjectProtection | None = None
     x: float = Field(ge=0, le=1280)
     y: float = Field(ge=0, le=720)
     width: float = Field(gt=0, le=1280)
@@ -281,6 +292,7 @@ class Element(Schema):
     ai: AITrace | None = None
     connector_from: UUID | None = None
     connector_to: UUID | None = None
+    connector_anchor: Literal['auto','left','center'] = 'auto'
     stroke_width: int = Field(default=3, ge=1, le=12)
     image_generation: ImageGeneration|QwenImageGeneration|ProviderImageGeneration|None=None
     image_media:ImageMedia|None=None
@@ -311,8 +323,8 @@ class Element(Schema):
                 raise ValueError('A connector needs two distinct endpoint elements')
             if self.text:
                 raise ValueError('Use a separate editable text element for connector labels')
-        elif self.connector_from or self.connector_to:
-            raise ValueError('Only connectors may reference endpoints')
+        elif self.connector_from or self.connector_to or self.connector_anchor != 'auto':
+            raise ValueError('Only connectors may reference endpoints or a routing anchor')
         if self.x + self.width > 1280 or self.y + self.height > 720:
             raise ValueError("Element is outside the canvas")
         if self.kind == "text" and not self.text.strip():
@@ -356,7 +368,7 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.15","1.16"] = "1.15"
+    schema_version: Literal["1.15","1.16","1.17","1.18"] = "1.15"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
@@ -378,7 +390,9 @@ class Presentation(Schema):
         ids = [str(s.id) for s in self.slides] + [str(e.id) for s in self.slides for e in s.elements]
         if len(ids) != len(set(ids)):
             raise ValueError("Slide and element IDs must be unique")
-        if any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
+        if self.schema_version=='1.15' and any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
+        if self.schema_version in ('1.15','1.16') and any(e.connector_anchor!='auto' for s in self.slides for e in s.elements):self.schema_version='1.17'
+        if any(e.protection is not None for s in self.slides for e in s.elements):self.schema_version='1.18'
         return self
 
 
@@ -688,6 +702,7 @@ class DesignSelection(Schema):
     typography_profile: TypographyProfile = 'educational'
     art_direction_engine: Literal['legacy','v1']='legacy'
     art_direction_style: ArtStyle='educational'
+    experimental_design: Literal['legacy','kimi-editorial-v1']='legacy'
     vision_review: bool = False
     layout_choices: dict[int, Literal['cover', 'content', 'closing', 'split_media', 'cards', 'columns', 'statement', 'section']] = Field(default_factory=dict, max_length=100)
 

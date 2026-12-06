@@ -1,0 +1,10 @@
+{
+  "version": "authored-migration-inputs.v1",
+  "provenance": "Existing authored base-template inputs consumed by migrations 0006, 0007, 0012 and 0013; recovered byte-for-byte from the original workspace. Hashes independently match the Kimi reproducibility audit.",
+  "files": {
+    "soft_corners.json": {"bytes": 5548, "sha256": "fcfbc07690a62be580090f341100e37e30d72e4bd5580c3222af149cad0bd05d", "migration": "0006"},
+    "template_catalog.json": {"bytes": 157368, "sha256": "ee393b004bfa4c9616f5cbace17b8a1e84edca8f63d59fa60a5b824069489fe4", "migration": "0007"},
+    "template_catalog_curated.json": {"bytes": 1051069, "sha256": "86ca2a89c9d2326b14ceb9941679f658dd8e3e8d52555c5ed320652e7d965f56", "migration": "0013"},
+    "template_catalog_expansion.json": {"bytes": 241140, "sha256": "ef403d0fb2d01588e4e86177b7e17ca6615a87b51d405b9a7236ced39583f406", "migration": "0012"}
+  }
+}

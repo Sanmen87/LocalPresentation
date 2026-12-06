@@ -21,6 +21,14 @@ __pycache__/
 *.pem
 *.key
 data/
+!backend/app/migrations/data/
+backend/app/migrations/data/*
+!backend/app/migrations/data/soft_corners.json
+!backend/app/migrations/data/template_catalog.json
+!backend/app/migrations/data/template_catalog_curated.json
+!backend/app/migrations/data/template_catalog_expansion.json
+!backend/app/migrations/data/manifest.json
+!backend/app/migrations/data/README.md
 .cache/
 test-results/
 playwright-report/

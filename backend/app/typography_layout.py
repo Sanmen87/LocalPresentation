@@ -104,12 +104,30 @@ def adapt(slide,plan,probes,policy):
     loose=[e for e in s.elements if e.kind=='text' and e.role=='body' and not e.group_id]
     shared=min(112,available*.3) if loose and plan['groups'] and not plan['process'] else 0
     groups=plan['groups'];row_count=len({g['y'] for g in groups}) or 1
+    row_keys=sorted({g['y'] for g in groups})
+    row_budgets={}
+    if plan.get('measured_rows'):
+        # A timeline row with a label AND an explanation cannot share the same
+        # budget as a label-only row. Reserve actual minimum measured heights,
+        # including the common explanation, before distributing spare space.
+        minimum=lambda e:min(v['height'] for v in probes[str(e.id)]['variants'])+2
+        floors={key:0 for key in row_keys}
+        for g in groups:
+            texts=[e for e in s.elements if e.kind=='text' and e.group_id==g['id']]
+            need=sum(minimum(e) for e in texts)+2*g['padding']+10*max(0,len(texts)-1)
+            floors[g['y']]=max(floors[g['y']],g.get('minimum_height',0),need)
+        if loose:
+            loose_min=sum(minimum(e) for e in loose)+gap*(len(loose)-1)
+            shared=min(max(shared,loose_min),max(loose_min,available-sum(floors.values())-gap*len(row_keys)))
+        remaining=available-shared-(gap if shared else 0)-gap*max(0,len(row_keys)-1)
+        spare=max(0,remaining-sum(floors.values()))/max(1,len(row_keys))
+        row_budgets={key:height+spare for key,height in floors.items()}
     group_area=available-shared-(gap if shared else 0);row_h=(group_area-gap*(row_count-1))/row_count
     measured_groups=[]
     for g in groups:
         members=[e for e in s.elements if e.group_id==g['id']];texts=[e for e in members if e.kind=='text'];pad=g['padding']
         width=probes.get('group_widths',{}).get(g['id'],g['width']);gx=g['x']+(g['width']-width)/2
-        cap=plan.get('process_cap',122) if plan['process'] else row_h
+        cap=plan.get('process_cap',122) if plan['process'] else row_budgets.get(g['y'],row_h)
         if plan['process'] and plan.get('director_bound_process'):cap=min(cap,available)
         # Reserve a natural label at its preferred size, then fit remaining text.
         remaining=cap-2*pad-10*max(0,len(texts)-1);heights=[]
@@ -120,9 +138,10 @@ def adapt(slide,plan,probes,policy):
         height=max(g.get('minimum_height',0),sum(heights)+2*pad+10*max(0,len(texts)-1))
         measured_groups.append((g,members,texts,gx,width,height,pad))
     equal_height=max((r[5] for r in measured_groups),default=0) if plan['process'] or s.semantic_kind=='comparison' or policy.container_mode=='balanced' else None
-    row_keys=sorted({g['y'] for g in groups})
     for g,members,texts,gx,width,height,pad in measured_groups:
-        height=equal_height or height;row=row_keys.index(g['y']);gy=top if plan['process'] else top+row*(row_h+gap)+max(0,row_h-height)/2
+        height=equal_height or height;row=row_keys.index(g['y'])
+        offset=sum(row_budgets[key]+gap for key in row_keys[:row]) if row_budgets else row*(row_h+gap)
+        gy=top if plan['process'] else top+offset+max(0,row_budgets.get(g['y'],row_h)-height)/2
         if plan['process']:height=max(88,height)
         for e in members:
             if e.kind=='shape':box(e,(gx,gy,width,height) if e.shape_purpose in ('semantic_container','diagram_node','background_panel') else (gx,gy,4,height))

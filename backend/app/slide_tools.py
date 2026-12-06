@@ -53,6 +53,16 @@ class Draft:
                        'has_pixels':bool(e.asset_id),'prompt':e.image_prompt if e.kind=='image' else ''} for e in self.slide.elements]}
 
     def invariant(self,candidate):
+        from app.preservation import violations
+        # Legacy reflow may replace unclassified, unprotected decorative panels.
+        # Semantic containers/nodes and every explicitly marked object stay.
+        existing={e.id for e in self.original.elements if e.kind!='shape' or e.protection is not None or e.shape_purpose in ('semantic_container','diagram_node')}
+        original=self.original.model_copy(update={'elements':[e for e in self.original.elements if e.id in existing]})
+        retained=candidate.model_copy(update={'elements':[e for e in candidate.elements if e.id in existing]})
+        # A frame tool deliberately changes unprotected media appearance. All
+        # explicit locks, text associations and semantic identities still apply.
+        errors=[v for v in violations(original,retained) if v!='media_changed']
+        if errors:raise ValueError('Native preservation constraints: '+', '.join(errors))
         if candidate.id!=self.original.id or text_inventory(candidate)!=text_inventory(self.original):raise ValueError('Preserve every current text string verbatim; these tools edit design only')
         old={e.id:e for e in self.original.elements if e.kind=='image'};new={e.id:e for e in candidate.elements if e.kind=='image'}
         if not old.keys()<=new.keys():raise ValueError('Existing photographs cannot be removed')

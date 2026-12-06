@@ -130,7 +130,7 @@ def choose(deck,slide,preferred,profile,image_loader=None,font_loader=None):
             if ratio<=1.01:continue
             floor=16 if e.role in ('footer','eyebrow') else 32 if e.role=='title' else 22
             size=max(floor,min(e.font_size-1,int(e.font_size/ratio**.55)))
-            if size<e.font_size:e.font_size=size;changed=True
+            if size<e.font_size and not (e.protection and e.protection.style):e.font_size=size;changed=True
     if changed:measured=measure_candidates(deck,candidates,image_loader,font_loader)
     valid=[]
     for candidate,rows in zip(candidates,measured):

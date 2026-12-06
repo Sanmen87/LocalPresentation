@@ -1,5 +1,38 @@
 # Roadmap
 
+## Future Architecture Compatibility
+
+Архитектурное примечание к техническому заданию, добавлено 2026-12-06.
+LocalPresentation в перспективе расширяется до универсальной локальной
+AI-студии для презентаций, коммерческих предложений, аналитических отчётов
+и маркетинговых документов.
+
+При последующих изменениях учитывать будущую поддержку:
+
+- Rich Design Engine;
+- многослойных визуальных композиций;
+- A4 Portrait и Landscape;
+- произвольных размеров холста;
+- потоковой многостраничной вёрстки;
+- корпоративных брендбуков;
+- редактируемых визуальных компонентов;
+- универсальных дизайн-токенов.
+
+Новые алгоритмы не должны быть привязаны исключительно к разрешению 1280×720
+или пропорциям 16:9. Размеры и пропорции холста следует рассматривать как
+параметры геометрии, отдельно от семантического содержания, художественного
+оформления и алгоритма размещения элементов. По возможности сохранять это
+разделение в новых контрактах и модулях; дизайн-токены не ограничивать
+единственным форматом документа.
+
+Это требование совместимости будущей архитектуры, а не разрешение реализовать
+перечисленные возможности в текущем задании. Существующие ограничения,
+legacy-контракты и поведение сохраняются; немедленный рефакторинг не требуется.
+Назначение примечания — избегать новых архитектурных решений, затрудняющих
+последующее расширение.
+
+## Phases
+
 - Phase 0: architecture, project skeleton, settings, migrations, containers, health, test harness.
 - Phase 1: projects and brief editing, mock/LM Studio/Ollama generation, persistent three-stage pipeline, IR v1, HTML preview, content editor, HTML/JSON/PDF export, demo and restart recovery. LM Studio includes capability discovery and an internal vision adapter for Phase 2.
 - Phase 2 (accepted): validated uploads, isolated extraction, passive raster/PDF/SVG/HTML/CSS/PPTX reference previews, reference gallery, portable typed templates/fonts, cached local vision, editable profiles and provenance. See PHASE2_ACCEPTANCE.md for checks and Office limitations.

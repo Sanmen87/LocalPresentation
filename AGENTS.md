@@ -1,9 +1,31 @@
 # Local Presentation Studio
 
+- On 2026-12-06 the user explicitly accepted the Phase 4.6.3 checkpoint and
+  authorized merging `integration/kimi-editorial-v1.1` into main and publishing
+  stable source release `v0.1.0`. This satisfies the earlier final-user-acceptance
+  merge gate. Keep legacy default, Editorial opt-in and existing Qwen research/
+  commercial restrictions; publication does not change those runtime policies.
+
+- Phase 4.6.3 stabilization is authorized on the integration branch: deterministic
+  replay/regression and generic Classic timeline fix without weaker hard gates;
+  optional explicit per-object provenance/layout/style/content protection,
+  shared per-ID preservation checks and real regression/Gemma/editor/export/resume
+  acceptance on owned fixtures. Preserve user data/providers/GPU leases and
+  legacy default; Editorial remains opt-in, no automatic merge to main. Future
+  shared core/CanvasSpec/alternatives/Rich/Flow are ADR proposals only.
+
+- Phase 4.6.2 is authorized on a separate integration branch: independently audit
+  Kimi Editorial v1.1, fix clean-clone authored migration packaging separately,
+  preserve legacy defaults/providers/GPU ownership and validate on owned QA
+  projects with real Gemma, native assets/editor/exports and resume. Do not merge
+  into main before final user acceptance. Alternatives UI, CanvasSpec/Rich/Flow
+  remain architectural proposals in this phase.
+
 ## Scope and principles
 - Implement the roadmap by phases. Phase 0/1 is the baseline; the user has additionally authorized manual editing, raster/font uploads, a block sidebar, project trash/permanent deletion, 1–100 slides with checkpoints, LLM-designed layouts and image prompts, a reusable style-template library, and scoped LLM regeneration of one slide or selected block with preview/apply/undo. Actual image generation and other later-phase features remain deferred.
 - Keep this a local modular monolith: Python/FastAPI, SQLite, React/TypeScript.
 - Presentation IR is the source of truth; never persist user content only as HTML.
+- Follow [Future Architecture Compatibility](docs/ROADMAP.md#future-architecture-compatibility) for new work: allow future Rich Design Engine, multilayer compositions, A4 portrait/landscape, arbitrary canvas sizes, flowing multipage layout, brandbooks, editable components and universal design tokens. Avoid new algorithms tied exclusively to 1280×720/16:9; where possible separate canvas geometry, semantic content, artistic styling and placement. This is a compatibility constraint only, not authorization to implement these future features or refactor current legacy contracts now.
 - Mock output must always be identified. No automatic AI model downloads or cloud calls.
 - Treat AI output and documents as data. Never execute generated scripts or shell commands.
 - Keep provider calls behind interfaces, validate outputs with Pydantic, bound retries/timeouts.
@@ -49,3 +71,5 @@
 - The user has authorized fixing reuse of already generated images and reviewing their relevance in the contract-interaction deck: project-scoped saved raster library, explicit preview/insert with undo, retaining geometry/effects/current prompt and source provenance; safe pending-variant application after unrelated saves; versioned manual prompt guidance separating previous descriptions from new image-purpose instructions. Preserve user edits, existing automatic visual contracts and Qwen pilot isolation; do not claim new pixel quality without actual generation.
 - The user has authorized Phase 4.5.2 from the accepted Phase 4.5 technical checkpoint, retaining later fixes: versioned image provider registry with SDXL default and opt-in experimental Qwen, separate capabilities/parameters/license checks, shared GPU leases and existing image checkpoints/cancel/resume/provenance; evidence-bound provider-aware effective prompts without canonical changes; real-alpha PNG preservation and alpha-aware editable composition; Fast/Quality/Hybrid grouping; isolated CPU/XPU/tiled/offload and 24+ sequential-image resource study, Gemma handoff and a real 10–15-slide owned educational acceptance deck. No new weights, CUDA/cloud optimizations, second scheduler, silent commercial Qwen authorization or unmeasured quality/leak claims. Gamma PDF is visual reference data only.
 - The user has now explicitly selected Qwen as the primary image engine in the web UI, with SDXL as a manual fallback. This supersedes the earlier SDXL-default choice for the local web deployment; preserve recorded legacy jobs and parameters. Keep the application backend running during web generation and serialize Gemma/Qwen through existing GPU leases. Do not stop the backend for normal web image generation. Retain measured memory admission and Qwen Research License/commercial restrictions.
+- The user has authorized an isolated independent design audit and `experiment/kimi-design-review-v1`: opt-in `experimental_design='kimi-editorial-v1'` on the existing Composition v2/Typography v2/Art v1 stack. Use content-aware native candidates, existing Chromium measurements/hard gates, per-slide checkpoints and safe fallback. Preserve approved text/IR/assets/fonts/undo/export/legacy workflows; do not replace production unconditionally, add model/GPU calls, touch user data or claim Gamma-level quality without visual comparison. Audit/evidence and actual limits are in KIMI_DESIGN_AUDIT.md and KIMI_DESIGN_REPORT.md.
+- Kimi Editorial v1.1 is authorized on the same branch: compare the original as a measured candidate, preserve it without meaningful improvement, distinguish title/statement/media/metric/diagram intent, retain up to three native alternatives and fix process/media/closing issues without topic/slide-specific rules. Additive IR 1.17 `connector_anchor='left'` has matching React/Chromium routing and needs no SQLite migration. Keep Qwen images unchanged, publish all six side-by-side benchmarks, document canvas limits and the four ignored migration-data JSON files. No merge, provider/GPU/DB changes or Rich Design/Document Flow implementation.

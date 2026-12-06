@@ -1,8 +1,8 @@
 """Deterministic measured ranking, with hard content/structure/readability gates."""
 from __future__ import annotations
-from collections import Counter
 import math
 from app.design_system import check_design
+from app.preservation import violations, raster_violations
 
 
 def overlap(a,b):
@@ -10,15 +10,7 @@ def overlap(a,b):
 
 
 def assess(deck,original,candidate,profile,measurements,preferred,typography_policy=None,image_loader=None):
-    critical=[];warnings=[];old={e.id:e for e in original.elements};new={e.id:e for e in candidate.elements}
-    if old.keys()!=new.keys():critical.append('element_identity_changed')
-    if Counter(e.text for e in original.elements if e.kind=='text')!=Counter(e.text for e in candidate.elements if e.kind=='text'):critical.append('text_changed')
-    for key,e in old.items():
-        c=new.get(key)
-        if c is None:continue
-        if (e.kind,e.group_id,e.shape_purpose,e.connector_from,e.connector_to)!=(c.kind,c.group_id,c.shape_purpose,c.connector_from,c.connector_to):critical.append('semantic_structure_changed')
-        if e.kind=='image' and (e.asset_id,e.image_prompt,e.image_generation,e.effects,e.image_media)!=(c.asset_id,c.image_prompt,c.image_generation,c.effects,c.image_media):critical.append('media_changed')
-        if e.kind=='text' and (e.font_asset_id,e.font_family)!=(c.font_asset_id,c.font_family):critical.append('font_changed')
+    critical=violations(original,candidate)+raster_violations(candidate,image_loader);warnings=[]
     for row in measurements:
         if row['kind']=='connector':continue
         if row['x']<-.5 or row['y']<-.5 or row['x']+row['width']>1280.5 or row['y']+row['height']>720.5:critical.append('out_of_bounds:'+row['id'])

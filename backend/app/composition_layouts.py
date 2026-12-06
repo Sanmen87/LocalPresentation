@@ -150,4 +150,5 @@ def arrange(slide,spec,profile):
                 else:box(e,(gx,gy,4,gh))
         flow([e for e in members if e.kind=='text'],(gx+pad,gy+pad,gw-2*pad,gh-2*pad),10,spec.alignment)
     if images:image_boxes(images,media,gap,spec.media_aspect_ratio)
-    return Slide.model_validate(s.model_dump(mode='json'))
+    from app.preservation import restore
+    return Slide.model_validate(restore(slide,s).model_dump(mode='json'))

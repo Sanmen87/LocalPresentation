@@ -1,0 +1,973 @@
+{
+  "provenance": "Owned Phase 4.6.2 actual Gemma telemetry run, no user project data. Frozen failure before Editorial.",
+  "brief": {
+    "asset_settings": {
+      "engine": "legacy",
+      "quality_mode": "fast",
+      "quality_provider": "qwen-image21-turbo",
+      "research_acknowledged": false,
+      "usage_mode": "research",
+      "mode": "manual",
+      "checkpoint": "",
+      "variants": 2,
+      "steps": 16,
+      "profile": "conservative"
+    },
+    "name": "QA Phase 4.6.2 Telemetry",
+    "topic": "От датчика до журнала событий: локальная метеостанция. Измерение, валидация, локальная очередь, повторная доставка, идемпотентность и наблюдаемость. Шесть учебных слайдов для инженеров. Не добавляй вымышленные численные результаты.",
+    "source_text": "",
+    "context_tokens": 16384,
+    "audience": "Инженеры локальной телеметрии",
+    "slide_count": 6,
+    "slide_count_mode": "exact",
+    "tolerance": 3,
+    "min_slides": 1,
+    "max_slides": 100,
+    "language": "ru",
+    "style": "editorial",
+    "template_id": null,
+    "template_tint": null,
+    "template_variant": null,
+    "heading_font": null,
+    "body_font": null,
+    "typography_scale": 1.0,
+    "layout_choices": {},
+    "design_prompt": "",
+    "include_images": false,
+    "image_policy": "auto",
+    "slide_image_policies": {},
+    "semantic_design": true,
+    "composition_engine": "v2",
+    "typography_engine": "v2",
+    "typography_profile": "technological",
+    "art_direction_engine": "v1",
+    "art_direction_style": "technical",
+    "deck_director": "legacy",
+    "director_locks": {},
+    "experimental_design": "kimi-editorial-v1",
+    "vision_review": false
+  },
+  "outline": {
+    "slides": [
+      {
+        "title": "Архитектура телеметрии: от датчика до журнала событий",
+        "purpose": "Introduction to the end-to-end data flow in a local weather station.",
+        "bullets": [
+          "Путь данных: физический сигнал -> обработка на устройстве -> локальная очередь -> передача в облако/базу.",
+          "Ключевые вызовы: нестабильное соединение, потеря пакетов и необходимость гарантированной доставки."
+        ],
+        "notes": "Начнем с обзора полного цикла движения данных. Мы разберем каждый этап, от физического измерения до фиксации в журнале событий.",
+        "image_prompt": "A technical diagram showing a weather station with sensors (anemometer, thermometer) connected to a local gateway device, transitioning into a digital data stream."
+      },
+      {
+        "title": "Измерение и первичная валидация данных",
+        "purpose": "Explain the importance of cleaning and validating raw sensor data locally.",
+        "bullets": [
+          "Фильтрация шумов: отсечение аномальных значений на уровне микроконтроллера.",
+          "Валидация границ: проверка соответствия физическим возможностям (например, температура в пределах нормы)."
+        ],
+        "notes": "Валидация должна происходить как можно ближе к источнику. Это экономит трафик и предотвращает попадание некорректных данных в систему.",
+        "image_prompt": "Close-up of a digital display showing raw sensor data being filtered by a software layer, clean lines, high-tech aesthetic."
+      },
+      {
+        "title": "Локальная очередь (Store and Forward)",
+        "purpose": "Explain the role of local storage during network instability.",
+        "bullets": [
+          "Буферизация: хранение данных в локальной базе или очереди при отсутствии связи.",
+          "Приоритезация: обработка критических алертов в первую очередь при восстановлении канала."
+        ],
+        "notes": "Локальная очередь — это страховка от разрыва связи. Система должна уметь накапливать данные и отправлять их порционно после восстановления сети.",
+        "image_prompt": "A visual representation of a queue buffer, showing data packets waiting in a local storage box before moving to a cloud icon."
+      },
+      {
+        "title": "Механизмы повторной доставки (Retry Logic)",
+        "purpose": "Describe strategies for handling failed transmissions.",
+        "bullets": [
+          "Экспоненциальная задержка: увеличение интервала между попытками для предотвращения перегрузки сети.",
+          "Откаты и тайм-ауты: четкие правила определения неудачной попытки."
+        ],
+        "notes": "Используйте экспоненциальную задержку (Exponential Backoff), чтобы не «заспамить» сеть при попытках восстановления соединения.",
+        "image_prompt": "A graph showing an exponential backoff curve, glowing lines on a dark background, technical schematic style."
+      },
+      {
+        "title": "Идемпотентность и дедупликация",
+        "purpose": "Ensure that duplicate transmissions do not result in duplicate records.",
+        "bullets": [
+          "Уникальные ID: присвоение каждому событию идентификатора на стороне источника.",
+          "Дедупликация: проверка сервера, принимает ли он уже обработанный ID при повторной доставке."
+        ],
+        "notes": "Идемпотентность критически важна при повторных попытках. Система должна гарантировать, что одно и то же событие не запишется в базу дважды.",
+        "image_prompt": "Two identical data packets arriving at a gateway; one is accepted, the other is flagged as a duplicate with a red 'X' or warning sign."
+      },
+      {
+        "title": "Наблюдаемость системы (Observability)",
+        "purpose": "Explain how to monitor the health of the telemetry pipeline.",
+        "bullets": [
+          "Метрики очереди: мониторинг глубины буфера и времени задержки данных.",
+          "Логирование состояний: фиксация переключений между режимами 'online' и 'offline'."
+        ],
+        "notes": "Наблюдаемость позволяет нам понять, где именно в цепочке происходит сбой — на датчике, в очереди или при передаче по сети.",
+        "image_prompt": "A dashboard showing real-time metrics: queue size, signal strength, and success rates of data transmissions."
+      }
+    ]
+  },
+  "visual": [
+    {
+      "kind": "process",
+      "reason": "The slide describes a sequential flow of data from the physical sensor to the final log, which is best represented as a process.",
+      "nodes": [
+        {
+          "label": "Физический сигнал",
+          "bullet_indices": [
+            0
+          ]
+        },
+        {
+          "label": "Обработка на устройстве",
+          "bullet_indices": []
+        },
+        {
+          "label": "Локальная очередь",
+          "bullet_indices": []
+        },
+        {
+          "label": "Облако / База данных",
+          "bullet_indices": []
+        }
+      ],
+      "edges": [
+        {
+          "source": 0,
+          "target": 1
+        },
+        {
+          "source": 1,
+          "target": 2
+        },
+        {
+          "source": 2,
+          "target": 3
+        }
+      ],
+      "emphasis_index": 0,
+      "illustration": false,
+      "image_prompt": "",
+      "image_frame": "none",
+      "image_caption": "",
+      "media_kind": "none",
+      "shared_bullet_indices": [],
+      "coverage_repaired": false
+    },
+    {
+      "kind": "process",
+      "reason": "The slide describes a two-step sequence of data processing (filtering and validation) that occurs at the source, which is best represented as a logical flow or process.",
+      "nodes": [
+        {
+          "label": "Фильтрация шумов",
+          "bullet_indices": [
+            0
+          ]
+        },
+        {
+          "label": "Валидация границ",
+          "bullet_indices": [
+            1
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": 0,
+          "target": 1
+        }
+      ],
+      "emphasis_index": 0,
+      "illustration": false,
+      "image_prompt": "none",
+      "image_frame": "none",
+      "image_caption": "",
+      "media_kind": "none",
+      "shared_bullet_indices": [],
+      "coverage_repaired": false
+    },
+    {
+      "kind": "cards",
+      "reason": "The content describes two distinct functional aspects of the 'Store and Forward' mechanism: storage during downtime and prioritization upon recovery. Cards effectively separate these two logical components.",
+      "nodes": [
+        {
+          "label": "Буферизация",
+          "bullet_indices": [
+            0
+          ]
+        },
+        {
+          "label": "Приоритезация",
+          "bullet_indices": [
+            1
+          ]
+        }
+      ],
+      "edges": [],
+      "emphasis_index": 0,
+      "illustration": false,
+      "image_prompt": "",
+      "image_frame": "none",
+      "image_caption": "",
+      "media_kind": "none",
+      "shared_bullet_indices": [],
+      "coverage_repaired": false
+    },
+    {
+      "kind": "comparison",
+      "reason": "The slide presents two distinct but related strategies for handling retries: a timing strategy (exponential backoff) and a rule-based definition of failure (timeouts). A comparison structure clearly separates these two mechanisms.",
+      "nodes": [
+        {
+          "label": "Экспоненциальная задержка",
+          "bullet_indices": [
+            0
+          ]
+        },
+        {
+          "label": "Откаты и тайм-ауты",
+          "bullet_indices": [
+            1
+          ]
+        }
+      ],
+      "edges": [],
+      "emphasis_index": 0,
+      "illustration": false,
+      "image_prompt": "",
+      "image_frame": "none",
+      "image_caption": "",
+      "media_kind": "none",
+      "shared_bullet_indices": [],
+      "coverage_repaired": false
+    },
+    {
+      "kind": "comparison",
+      "reason": "The slide describes two distinct but related mechanisms (Unique IDs and Server-side De-duplication) that work together to ensure idempotency. A comparison structure clearly separates the 'source' responsibility from the 'server' responsibility.",
+      "nodes": [
+        {
+          "label": "Уникальные ID",
+          "bullet_indices": [
+            0
+          ]
+        },
+        {
+          "label": "Дедупликация",
+          "bullet_indices": [
+            1
+          ]
+        }
+      ],
+      "edges": [],
+      "emphasis_index": 0,
+      "illustration": false,
+      "image_prompt": "",
+      "image_frame": "none",
+      "image_caption": "",
+      "media_kind": "none",
+      "shared_bullet_indices": [],
+      "coverage_repaired": false
+    },
+    {
+      "kind": "cards",
+      "reason": "The slide presents two distinct types of monitoring (metrics and logs) that serve different purposes in observability, making cards an appropriate way to group these independent categories.",
+      "nodes": [
+        {
+          "label": "Метрики очереди",
+          "bullet_indices": [
+            0
+          ]
+        },
+        {
+          "label": "Логирование состояний",
+          "bullet_indices": [
+            1
+          ]
+        }
+      ],
+      "edges": [],
+      "emphasis_index": 0,
+      "illustration": false,
+      "image_prompt": "",
+      "image_frame": "none",
+      "image_caption": "",
+      "media_kind": "none",
+      "shared_bullet_indices": [],
+      "coverage_repaired": false
+    }
+  ],
+  "composition": [
+    {
+      "version": "2.2",
+      "layout_family": "process",
+      "visual_emphasis": "key_statement",
+      "media_placement": "none",
+      "media_aspect_ratio": "16:9",
+      "content_density": "compact",
+      "alignment": "left",
+      "spacing": "tight",
+      "grouping": "rows",
+      "typography_variant": "compact",
+      "emphasis_quote": "",
+      "grammar": {
+        "version": "1.0",
+        "representation": "vertical_timeline",
+        "icons": [],
+        "icon_purpose": "none"
+      }
+    },
+    {
+      "version": "2.2",
+      "layout_family": "process",
+      "visual_emphasis": "key_statement",
+      "media_placement": "none",
+      "media_aspect_ratio": "16:9",
+      "content_density": "compact",
+      "alignment": "left",
+      "spacing": "tight",
+      "grouping": "rows",
+      "typography_variant": "compact",
+      "emphasis_quote": "Фильтрация шумов",
+      "grammar": {
+        "version": "1.0",
+        "representation": "vertical_timeline",
+        "icons": [],
+        "icon_purpose": "none"
+      }
+    },
+    {
+      "version": "2.2",
+      "layout_family": "bento",
+      "visual_emphasis": "key_statement",
+      "media_placement": "none",
+      "media_aspect_ratio": "16:9",
+      "content_density": "compact",
+      "alignment": "left",
+      "spacing": "tight",
+      "grouping": "grid",
+      "typography_variant": "compact",
+      "emphasis_quote": "",
+      "grammar": {
+        "version": "1.0",
+        "representation": "bento_groups",
+        "icons": [],
+        "icon_purpose": "none"
+      }
+    },
+    {
+      "version": "2.2",
+      "layout_family": "comparison",
+      "visual_emphasis": "metric",
+      "media_placement": "none",
+      "media_aspect_ratio": "16:9",
+      "content_density": "compact",
+      "alignment": "left",
+      "spacing": "tight",
+      "grouping": "grid",
+      "typography_variant": "compact",
+      "emphasis_quote": "",
+      "grammar": {
+        "version": "1.0",
+        "representation": "open_columns",
+        "icons": [],
+        "icon_purpose": "none"
+      }
+    },
+    {
+      "version": "2.2",
+      "layout_family": "comparison",
+      "visual_emphasis": "key_statement",
+      "media_placement": "none",
+      "media_aspect_ratio": "16:9",
+      "content_density": "compact",
+      "alignment": "left",
+      "spacing": "tight",
+      "grouping": "grid",
+      "typography_variant": "compact",
+      "emphasis_quote": "",
+      "grammar": {
+        "version": "1.0",
+        "representation": "open_columns",
+        "icons": [],
+        "icon_purpose": "none"
+      }
+    },
+    {
+      "version": "2.2",
+      "layout_family": "bento",
+      "visual_emphasis": "metric",
+      "media_placement": "none",
+      "media_aspect_ratio": "16:9",
+      "content_density": "compact",
+      "alignment": "left",
+      "spacing": "tight",
+      "grouping": "grid",
+      "typography_variant": "compact",
+      "emphasis_quote": "",
+      "grammar": {
+        "version": "1.0",
+        "representation": "bento_groups",
+        "icons": [],
+        "icon_purpose": "none"
+      }
+    }
+  ],
+  "design_profile": {
+    "version": "1.0",
+    "colors": {
+      "background": "#F5F5F0",
+      "surface": "#E4E8DE",
+      "foreground": "#202924",
+      "heading": "#202924",
+      "accent": "#466C52",
+      "muted": "#202924",
+      "on_accent": "#FFFFFF"
+    },
+    "typography": {
+      "heading_font": "Arial",
+      "body_font": "Arial",
+      "display": 60,
+      "title": 42,
+      "body": 28,
+      "caption": 16,
+      "heading_weight": 700,
+      "body_weight": 400,
+      "heading_line_height": 1.1,
+      "body_line_height": 1.3
+    },
+    "radius": 20,
+    "spacing": 32,
+    "scale": 1.0,
+    "safe_margin": 64,
+    "image_style": "cohesive"
+  },
+  "typography_policy": {
+    "version": "2.0",
+    "profile": "technological",
+    "roles": {
+      "display": {
+        "minimum": 64,
+        "preferred": 84,
+        "maximum": 100,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.05,
+        "minimum_line_height": 1.0,
+        "maximum_line_height": 1.15,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "hero_statement": {
+        "minimum": 44,
+        "preferred": 72,
+        "maximum": 96,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.1,
+        "minimum_line_height": 1.02,
+        "maximum_line_height": 1.2,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "cover_title": {
+        "minimum": 56,
+        "preferred": 76,
+        "maximum": 96,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.05,
+        "minimum_line_height": 1.0,
+        "maximum_line_height": 1.15,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "slide_title": {
+        "minimum": 40,
+        "preferred": 48,
+        "maximum": 64,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.12,
+        "minimum_line_height": 1.04,
+        "maximum_line_height": 1.22,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "section_title": {
+        "minimum": 30,
+        "preferred": 36,
+        "maximum": 42,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.15,
+        "minimum_line_height": 1.07,
+        "maximum_line_height": 1.25,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "card_title": {
+        "minimum": 26,
+        "preferred": 32,
+        "maximum": 38,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.14,
+        "minimum_line_height": 1.06,
+        "maximum_line_height": 1.24,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "lead": {
+        "minimum": 28,
+        "preferred": 36,
+        "maximum": 44,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 400,
+        "line_height": 1.22,
+        "minimum_line_height": 1.14,
+        "maximum_line_height": 1.32,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "body_large": {
+        "minimum": 28,
+        "preferred": 32,
+        "maximum": 36,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 400,
+        "line_height": 1.26,
+        "minimum_line_height": 1.18,
+        "maximum_line_height": 1.36,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "body": {
+        "minimum": 22,
+        "preferred": 28,
+        "maximum": 30,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 400,
+        "line_height": 1.28,
+        "minimum_line_height": 1.2,
+        "maximum_line_height": 1.38,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "supporting_text": {
+        "minimum": 20,
+        "preferred": 24,
+        "maximum": 26,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 400,
+        "line_height": 1.28,
+        "minimum_line_height": 1.2,
+        "maximum_line_height": 1.38,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "caption": {
+        "minimum": 16,
+        "preferred": 18,
+        "maximum": 20,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 400,
+        "line_height": 1.25,
+        "minimum_line_height": 1.17,
+        "maximum_line_height": 1.35,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "eyebrow": {
+        "minimum": 16,
+        "preferred": 18,
+        "maximum": 20,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.15,
+        "minimum_line_height": 1.07,
+        "maximum_line_height": 1.25,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "quote": {
+        "minimum": 36,
+        "preferred": 52,
+        "maximum": 64,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 400,
+        "line_height": 1.18,
+        "minimum_line_height": 1.1,
+        "maximum_line_height": 1.28,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "metric": {
+        "minimum": 64,
+        "preferred": 96,
+        "maximum": 100,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.0,
+        "minimum_line_height": 1.0,
+        "maximum_line_height": 1.1,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "call_to_action": {
+        "minimum": 40,
+        "preferred": 60,
+        "maximum": 76,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 700,
+        "line_height": 1.12,
+        "minimum_line_height": 1.04,
+        "maximum_line_height": 1.22,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "footer": {
+        "minimum": 16,
+        "preferred": 16,
+        "maximum": 18,
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "preferred_weight": 400,
+        "line_height": 1.2,
+        "minimum_line_height": 1.12,
+        "maximum_line_height": 1.3,
+        "alignments": [
+          "left",
+          "center",
+          "right"
+        ]
+      }
+    },
+    "container_mode": "content",
+    "max_candidates": 6,
+    "max_font_probes": 6,
+    "max_measurement_rounds": 2
+  },
+  "art_direction_profile": {
+    "version": "1.0",
+    "design_profile_sha256": "bdf825fb4c83117465906fb8a47cd1e5d6d10484e9607e931df49b9a4a476f60",
+    "artistic_style": "technical",
+    "mood": "precise",
+    "composition_preferences": [
+      "process",
+      "text-only",
+      "comparison"
+    ],
+    "visual_density": "compact",
+    "whitespace": "balanced",
+    "geometry": "square",
+    "card_usage": "none",
+    "border_usage": "hairline",
+    "decoration_policy": "restrained",
+    "iconography_style": "outline",
+    "process": "vertical_timeline",
+    "comparison": "open_columns",
+    "statement": "icon_statement",
+    "groups": "icon_groups",
+    "typography_direction": "restrained",
+    "imagery_medium": "diagram",
+    "imagery_lighting": "soft",
+    "imagery_saturation": "muted",
+    "image_composition": "balanced",
+    "image_consistency": "cohesive",
+    "source_hashes": [],
+    "avoid_grammars": []
+  },
+  "art_slide_profiles": [
+    {
+      "version": "1.0",
+      "design_profile_sha256": "bdf825fb4c83117465906fb8a47cd1e5d6d10484e9607e931df49b9a4a476f60",
+      "artistic_style": "technical",
+      "mood": "precise",
+      "composition_preferences": [
+        "process",
+        "text-only",
+        "comparison"
+      ],
+      "visual_density": "compact",
+      "whitespace": "balanced",
+      "geometry": "square",
+      "card_usage": "none",
+      "border_usage": "hairline",
+      "decoration_policy": "restrained",
+      "iconography_style": "outline",
+      "process": "vertical_timeline",
+      "comparison": "open_columns",
+      "statement": "icon_statement",
+      "groups": "icon_groups",
+      "typography_direction": "restrained",
+      "imagery_medium": "diagram",
+      "imagery_lighting": "soft",
+      "imagery_saturation": "muted",
+      "image_composition": "balanced",
+      "image_consistency": "cohesive",
+      "source_hashes": [],
+      "avoid_grammars": []
+    },
+    {
+      "version": "1.0",
+      "design_profile_sha256": "bdf825fb4c83117465906fb8a47cd1e5d6d10484e9607e931df49b9a4a476f60",
+      "artistic_style": "technical",
+      "mood": "precise",
+      "composition_preferences": [
+        "process",
+        "text-only",
+        "comparison"
+      ],
+      "visual_density": "compact",
+      "whitespace": "balanced",
+      "geometry": "square",
+      "card_usage": "none",
+      "border_usage": "hairline",
+      "decoration_policy": "restrained",
+      "iconography_style": "outline",
+      "process": "vertical_timeline",
+      "comparison": "open_columns",
+      "statement": "icon_statement",
+      "groups": "icon_groups",
+      "typography_direction": "restrained",
+      "imagery_medium": "diagram",
+      "imagery_lighting": "soft",
+      "imagery_saturation": "muted",
+      "image_composition": "balanced",
+      "image_consistency": "cohesive",
+      "source_hashes": [],
+      "avoid_grammars": []
+    },
+    {
+      "version": "1.0",
+      "design_profile_sha256": "bdf825fb4c83117465906fb8a47cd1e5d6d10484e9607e931df49b9a4a476f60",
+      "artistic_style": "technical",
+      "mood": "precise",
+      "composition_preferences": [
+        "process",
+        "text-only",
+        "comparison"
+      ],
+      "visual_density": "compact",
+      "whitespace": "balanced",
+      "geometry": "square",
+      "card_usage": "none",
+      "border_usage": "hairline",
+      "decoration_policy": "restrained",
+      "iconography_style": "outline",
+      "process": "vertical_timeline",
+      "comparison": "open_columns",
+      "statement": "icon_statement",
+      "groups": "icon_groups",
+      "typography_direction": "restrained",
+      "imagery_medium": "diagram",
+      "imagery_lighting": "soft",
+      "imagery_saturation": "muted",
+      "image_composition": "balanced",
+      "image_consistency": "cohesive",
+      "source_hashes": [],
+      "avoid_grammars": []
+    },
+    {
+      "version": "1.0",
+      "design_profile_sha256": "bdf825fb4c83117465906fb8a47cd1e5d6d10484e9607e931df49b9a4a476f60",
+      "artistic_style": "technical",
+      "mood": "precise",
+      "composition_preferences": [
+        "process",
+        "text-only",
+        "comparison"
+      ],
+      "visual_density": "compact",
+      "whitespace": "balanced",
+      "geometry": "square",
+      "card_usage": "none",
+      "border_usage": "hairline",
+      "decoration_policy": "restrained",
+      "iconography_style": "outline",
+      "process": "vertical_timeline",
+      "comparison": "open_columns",
+      "statement": "icon_statement",
+      "groups": "icon_groups",
+      "typography_direction": "restrained",
+      "imagery_medium": "diagram",
+      "imagery_lighting": "soft",
+      "imagery_saturation": "muted",
+      "image_composition": "balanced",
+      "image_consistency": "cohesive",
+      "source_hashes": [],
+      "avoid_grammars": []
+    },
+    {
+      "version": "1.0",
+      "design_profile_sha256": "bdf825fb4c83117465906fb8a47cd1e5d6d10484e9607e931df49b9a4a476f60",
+      "artistic_style": "technical",
+      "mood": "precise",
+      "composition_preferences": [
+        "process",
+        "text-only",
+        "comparison"
+      ],
+      "visual_density": "compact",
+      "whitespace": "balanced",
+      "geometry": "square",
+      "card_usage": "none",
+      "border_usage": "hairline",
+      "decoration_policy": "restrained",
+      "iconography_style": "outline",
+      "process": "vertical_timeline",
+      "comparison": "open_columns",
+      "statement": "icon_statement",
+      "groups": "icon_groups",
+      "typography_direction": "restrained",
+      "imagery_medium": "diagram",
+      "imagery_lighting": "soft",
+      "imagery_saturation": "muted",
+      "image_composition": "balanced",
+      "image_consistency": "cohesive",
+      "source_hashes": [],
+      "avoid_grammars": []
+    },
+    {
+      "version": "1.0",
+      "design_profile_sha256": "bdf825fb4c83117465906fb8a47cd1e5d6d10484e9607e931df49b9a4a476f60",
+      "artistic_style": "technical",
+      "mood": "precise",
+      "composition_preferences": [
+        "process",
+        "text-only",
+        "comparison"
+      ],
+      "visual_density": "compact",
+      "whitespace": "balanced",
+      "geometry": "square",
+      "card_usage": "none",
+      "border_usage": "hairline",
+      "decoration_policy": "restrained",
+      "iconography_style": "outline",
+      "process": "vertical_timeline",
+      "comparison": "open_columns",
+      "statement": "icon_statement",
+      "groups": "icon_groups",
+      "typography_direction": "restrained",
+      "imagery_medium": "diagram",
+      "imagery_lighting": "soft",
+      "imagery_saturation": "muted",
+      "image_composition": "balanced",
+      "image_consistency": "cohesive",
+      "source_hashes": [],
+      "avoid_grammars": []
+    }
+  ]
+}
