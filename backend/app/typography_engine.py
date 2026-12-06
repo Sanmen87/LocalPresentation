@@ -22,7 +22,7 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
         try:
             candidate,plan=(extension.prepare if extension else prepare)(slide,proposed,profile,policy);candidates.append(candidate);plans.append(plan)
         except ValueError as error:reports.append(dict(valid=False,score=0,critical=['geometry_validation'],error=str(error)[:500],spec=proposed.model_dump(mode='json')))
-    summary=dict(version='2.1',typography_version='2.0',input_sha256=checkpoint_hash(slide,spec,profile,policy),candidates=reports)
+    summary=dict(version='2.1',typography_version='2.0',layout_revision='measured-timeline-rows.v1',input_sha256=checkpoint_hash(slide,spec,profile,policy),candidates=reports)
     if candidates:
         candidates,measurements,probes,instrumentation=typography_candidates(deck,candidates,plans,policy,extension.adapt if extension else adapt,image_loader,font_loader)
         valid=[]

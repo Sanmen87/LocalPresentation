@@ -97,7 +97,11 @@ class Compiler:
         if s.semantic_kind=='process' and any(sum(e.kind=='text' and e.group_id==g['id'] for e in s.elements)>1 for g in plan['groups']):plan['process_cap']=320
         if self.rep=='vertical_timeline':
             plan['process']=False
-            for i,g in enumerate(plan['groups']):g.update(x=plan['x'],y=204+i*100,width=plan['width'],padding=16)
+            plan['measured_rows']=True
+            plan['fixed_group_widths']=True
+            compact=spec.content_density=='compact' or self.art.visual_density=='compact'
+            if compact:plan['gap']=min(plan['gap'],16)
+            for i,g in enumerate(plan['groups']):g.update(x=plan['x'],y=204+i*100,width=plan['width'],padding=12 if compact else 16)
         if self.rep in ('numbered_steps','horizontal_timeline'):
             for g in plan['groups']:g['padding']=40
         for g in plan['groups']:
