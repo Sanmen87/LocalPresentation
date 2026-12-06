@@ -14,3 +14,5 @@
 .image-generation-config{margin:14px 0;border:1px solid var(--line);border-radius:10px;padding:12px}.image-generation-config summary{font-weight:600;font-size:.875rem}.image-generation-config[open] .image-generation-form{margin-top:14px}
 .image-selected-preview{width:100%;height:min(45vh,420px);background:var(--soft);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
 .image-slide-preview{margin:16px 0}.image-slide-preview summary{font-size:.875rem}
+
+.image-generation-actions>.button{width:auto;margin:0}.image-prompt-notice{margin:0 0 8px}

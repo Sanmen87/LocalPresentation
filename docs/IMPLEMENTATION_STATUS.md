@@ -2,6 +2,10 @@
 
 ## Existing image reuse and manual prompt context — 2026-12-06
 
+- Image-library and generation buttons now share a wrapping toolbar row, with the
+  changed-prompt notice below. Five existing panel/picker tests and frontend builds
+  passed; read-only browser check confirms desktop alignment and no mobile overflow.
+
 - Branch `fix/image-reuse-and-semantic-prompts`. Inspected all sixteen existing
   SDXL images in the contract-interaction project read-only. Generic screens,
   gates, machinery and buildings follow weak prompts rather than explaining the
