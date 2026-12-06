@@ -2,6 +2,11 @@
 
 ## IR 1.17: experimental left-anchored vertical connectors
 
+Independent review revision `kimi-editorial-v1.1-review.1` makes schema promotion
+monotonic: an existing 1.17 document with alpha cannot be downgraded to 1.16.
+Legacy documents remain readable; no existing rows/templates are rewritten at
+startup. Older readers need an upgrade to read 1.17, not a reverse migration.
+
 Kimi Editorial v1.1 may set `connector_anchor='left'` on a connector. Vertical routing
 then uses the left edge of both endpoint nodes, aligning the connection with their
 icon spine. `auto` remains the default and preserves legacy edge-center routing;

@@ -1,5 +1,34 @@
 # Implementation status
 
+## Phase 4.6.2 — independent Editorial review/integration — 2026-12-06
+
+- Recommendation: **accept with remarks, experimental opt-in only**. Branch
+  `integration/kimi-editorial-v1.1`; main remains `150294c`, no merge. Independent
+  migration-input repair `03fb1d3` is separate from Kimi; application fixes
+  `26ba672` record `kimi-editorial-v1.1-review.1`. Source worktree unchanged.
+- Confirmed/fixed original alpha/contract mutation, decorated user-shape collapse,
+  titleless crash, self-referential resume validation, IR 1.17 downgrade, scoring
+  bias and omitted selected alternatives. Cancellation drains bounded CPU work.
+- Real clean-clone failure reproduced on main; fixed clone seeds exact 40 IDs.
+  Fix-only suite **365 passed / 462.21 s**; integrated clean-clone **384 passed /
+  503.40 s**. Frontend **62 passed**, production build and **27 schemas** pass.
+- Independent before/after replay: **45 slides, 147 candidates, 7 original
+  selections, 0 overflow/fallback**; after fixes **133 native options**. Paired
+  PDFs/contact sheets plus dense technical and protected user-object/Qwen cases.
+  Visual gains and remaining sparse/repetitive cases assessed separately.
+- Actual installed Gemma new-topic 3-slide E2E, real partial cancel/resume,
+  editor undo/redo/reload, React/Chromium anchor parity, alpha reuse, PDF/HTML/PNG,
+  mobile and legacy browser smoke pass. A separate actual 6-slide technical
+  attempt fails **upstream Classic compose before Editorial**; recorded as a
+  rollout blocker, approved source preserved. No mock or image regeneration.
+- Providers/GPU leases/default Qwen/manual SDXL unchanged; backend stays running.
+  User projects/templates preserved. No full alternatives UI, CanvasSpec/Rich/Flow
+  implementation or main merge. Source reports below are historical evidence.
+- Full findings, measurements, limitations and artifact index:
+  [Independent review](research/KIMI_INDEPENDENT_REVIEW.md). Architecture proposal:
+  [Design evolution](DESIGN_EVOLUTION_PLAN.md). Artifacts under local ignored
+  `test-results/kimi-independent-review/`.
+
 ## Kimi Editorial v1.1 — visual acceptance/integration candidate — 2026-12-06
 
 - Same isolated branch/worktree. Original is now measured under the same probes/gates,

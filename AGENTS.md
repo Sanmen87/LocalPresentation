@@ -1,5 +1,12 @@
 # Local Presentation Studio
 
+- Phase 4.6.2 is authorized on a separate integration branch: independently audit
+  Kimi Editorial v1.1, fix clean-clone authored migration packaging separately,
+  preserve legacy defaults/providers/GPU ownership and validate on owned QA
+  projects with real Gemma, native assets/editor/exports and resume. Do not merge
+  into main before final user acceptance. Alternatives UI, CanvasSpec/Rich/Flow
+  remain architectural proposals in this phase.
+
 ## Scope and principles
 - Implement the roadmap by phases. Phase 0/1 is the baseline; the user has additionally authorized manual editing, raster/font uploads, a block sidebar, project trash/permanent deletion, 1–100 slides with checkpoints, LLM-designed layouts and image prompts, a reusable style-template library, and scoped LLM regeneration of one slide or selected block with preview/apply/undo. Actual image generation and other later-phase features remain deferred.
 - Keep this a local modular monolith: Python/FastAPI, SQLite, React/TypeScript.
