@@ -103,7 +103,9 @@ class Pipeline:
                             run.artifacts.update(composition_version='2.1',typography_version='2.0',typography_policy=policy(project.brief.get('typography_profile','educational')).model_dump(mode='json'))
                     if project.brief.get('art_direction_engine')=='v1':run.artifacts.update(composition_version='2.2',art_direction_version='1.0')
                     if project.brief.get('deck_director')=='v1':run.artifacts['deck_director_version']='1.0'
-                    if project.brief.get('experimental_design')=='kimi-editorial-v1':run.artifacts['experimental_design_version']='kimi-editorial-v1.1'
+                    if project.brief.get('experimental_design')=='kimi-editorial-v1':
+                        from app.experimental_layout import VERSION
+                        run.artifacts['experimental_design_version']=VERSION
                     if project.brief.get('asset_settings',{}).get('engine')=='v1':run.artifacts['visual_assets_version']='1.0'
                     if project.brief.get('asset_settings',{}).get('engine')=='v2':run.artifacts['visual_assets_version']='2.0'
                     if project.brief['style'] != 'custom': run.stage = 'visual'
@@ -525,12 +527,13 @@ class Pipeline:
                     artifacts['compose']=deck.model_dump(mode='json')
                     artifact={'ready':True}
                 elif stage == 'experimental_design':
-                    from app.experimental_engine import choose_slide,input_hash,VERSION
+                    from app.experimental_engine import choose_slide_async,input_hash,validate_partial,VERSION
                     from app.typography_contracts import TypographyPolicy
                     from app.schemas import Slide
                     deck=Presentation.model_validate(artifacts['compose'])
                     typography_policy=TypographyPolicy.model_validate(artifacts['typography_policy'])
                     saved=artifacts.setdefault('experimental_design_partial',[])
+                    validate_partial(deck,saved,typography_policy,artifacts['experimental_design_version'])
                     previous=None
                     if saved:
                         last=saved[-1];last_slide=Slide.model_validate(last['slide'])
@@ -538,7 +541,7 @@ class Pipeline:
                             'icons':[e.icon_id for e in last_slide.elements if e.kind=='icon']}
                     for index in range(len(saved),len(deck.slides)):
                         source=deck.slides[index]
-                        result,layout_report=await asyncio.to_thread(choose_slide,deck,source,index,
+                        result,layout_report=await choose_slide_async(deck,source,index,
                             AssetStore(self.store).loader(project_id),FontStore(self.store).loader(project_id),typography_policy,previous)
                         deck.slides[index]=result
                         saved.append({'input':source.model_dump(mode='json'),'input_sha256':input_hash(source,typography_policy),

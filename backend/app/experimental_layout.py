@@ -6,7 +6,21 @@ from app.composition_layouts import box
 from app.typography_contracts import TextStyle
 from app.typography_layout import preferred_size
 
-VERSION = 'kimi-editorial-v1.1'
+VERSION = 'kimi-editorial-v1.1-review.1'
+
+
+def preserve_user_objects(source, candidate):
+    """No authorship inference from IDs: retain two-dimensional decorations.
+
+    Ordinary semantic panels may be restyled by this explicit design workflow;
+    nontrivial effects and standalone backgrounds are conservative protections.
+    """
+    protected = {e.id: e for e in source.elements if e.kind == 'shape' and (
+        e.shape_purpose not in ('semantic_container', 'diagram_node') and not (
+            e.shape_purpose == 'decoration' and not e.effects and min(e.width,e.height) <= .12 * max(e.width,e.height)) or
+        e.effects and (e.effects.frame not in ('none', 'line') or e.effects.shadow != 'none' or e.effects.rotation or e.effects.caption))}
+    candidate.elements = [protected[e.id].model_copy(deep=True) if e.id in protected else e for e in candidate.elements]
+    return candidate
 
 
 def intention(slide):
@@ -126,12 +140,10 @@ def _content_slot(strategy):
 def prepare(source, strategy, position, total, policy, previous=None):
     slide = source.model_copy(deep=True)
     images = [e for e in slide.elements if e.kind == 'image']
-    title = next(e for e in slide.elements if e.kind == 'text' and e.role == 'title')
+    title = next((e for e in slide.elements if e.kind == 'text' and e.role == 'title'), None)
+    if title is None: raise ValueError('Editorial strategies require a title element; retain this native slide unchanged')
     intent = intention(source)
     if strategy == 'original':
-        if slide.composition is None:
-            from app.schemas import ArtisticCompositionSpec
-            slide.composition = ArtisticCompositionSpec()
         groups = []
         for gid in dict.fromkeys(e.group_id for e in slide.elements if e.group_id and e.kind == 'text'):
             members = [e for e in slide.elements if e.group_id == gid]
@@ -141,7 +153,7 @@ def prepare(source, strategy, position, total, policy, previous=None):
             else:
                 left, top = min(e.x for e in members), min(e.y for e in members)
                 rect = _rect((left, top, max(e.x + e.width for e in members) - left, max(e.y + e.height for e in members) - top))
-            groups.append({**rect, 'id': gid})
+            groups.append({**rect, 'id': gid, 'padding': 0, 'leading': 0})
         return slide, {'version': VERSION, 'strategy': strategy, 'original': True,
             'family': slide.composition.layout_family if slide.composition else slide.layout,
             'statement': slide.semantic_kind not in ('cards', 'comparison', 'process') or len(groups) <= 1,
@@ -256,7 +268,6 @@ def prepare(source, strategy, position, total, policy, previous=None):
         ih = slot[3] / math.ceil(len(images) / cols) - gap * (math.ceil(len(images) / cols) - 1) / math.ceil(len(images) / cols)
         rect = (slot[0] + (index % cols) * (iw + gap), slot[1] + (index // cols) * (ih + gap), iw, ih)
         box(image, rect)
-        if image.image_media and image.image_media.kind == 'isolated_object': image.object_fit = 'contain'
         plan['media'].append({'id': str(image.id), **_rect(rect)})
     painted = strategy.endswith('panels') or strategy == 'process-horizontal' and base.visual_emphasis == 'diagram'
     for shape in [e for e in slide.elements if e.kind == 'shape']:
@@ -289,7 +300,7 @@ def prepare(source, strategy, position, total, policy, previous=None):
     for e in slide.elements:
         if e.role == 'footer': box(e, (1152, 668, 64, 24)); e.font_size = 16
         elif e.role == 'eyebrow': box(e, (title_rect['x'], 24, title_rect['width'], 24)); e.font_size = 18
-    return slide, plan
+    return preserve_user_objects(source, slide), plan
 
 
 def adapt(slide, plan, probes, policy):

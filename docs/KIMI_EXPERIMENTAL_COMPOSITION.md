@@ -4,6 +4,12 @@
 
 `kimi-editorial-v1` is a separate measured editorial workflow on top of the existing semantic/artistic native IR. It is not a replacement for Composition v2, Adaptive Typography, Art Direction, Deck Director or image providers.
 
+Phase 4.6.2 integration records implementation revision
+`kimi-editorial-v1.1-review.1`. Independent defects, fixes and actual checks are
+tracked in [research/KIMI_INDEPENDENT_REVIEW.md](research/KIMI_INDEPENDENT_REVIEW.md).
+Partial runs require their recorded implementation; old completed native IR
+remains readable. The API flag and legacy default do not change.
+
 The implementation addresses the audited fixed title/content bands, small statement typography, 122px process strip, 26px semantic icons, repeated painted cards and preference-heavy ranking. The audit and alternatives are in [research/KIMI_DESIGN_AUDIT.md](research/KIMI_DESIGN_AUDIT.md).
 
 ## Activation
@@ -63,10 +69,13 @@ The experiment runs as the checkpointed `experimental_design` stage immediately 
 
 ## Compatibility and resources
 
-- No IR schema-version change or SQLite migration. Only `Presentation.generation['experimental_design_version']` and run artifacts are added.
+- Additive IR 1.17 describes non-default connector anchors; legacy IR 1.15/1.16
+  remains readable. No SQLite migration or automatic user-project rewrite.
 - Approved text, stable IDs, semantic membership, connectors, user images, alpha metadata, image prompts/generation/effects and physical fonts survive.
 - Normal save/undo/redo/export operate on ordinary editable IR.
-- Per-slide input hashes and completed results checkpoint independently. Resume validates the frozen input and does not recompute completed slides.
+- Per-slide input hashes and completed results checkpoint independently. Resume
+  validates the authoritative compose input and implementation before reuse.
+  Cancellation drains the in-flight CPU measurement before acknowledging resume.
 - No new model, font, asset, network provider, scheduler or image workflow.
 - Benchmark uses only owned archived QA inputs, never the production database or user projects.
 
@@ -87,7 +96,11 @@ The v1.1 evidence archive is in ignored `test-results/kimi-design-review-v1.1/`;
 ## Known limits
 
 - Strategies are programmatic composition grammars, not a general constraint solver or proof of global optimality.
-- Vertical process connectors attach to the centers of native node shapes; arrows can look detached from left-aligned labels.
+- Left-anchored vertical processes use matching React/Chromium routing. Other
+  connectors retain the legacy automatic routing contract.
+- Ordinary semantic panels/attached thin rules can be restyled by the opt-in
+  workflow. Two-dimensional decorations and nontrivial effects are protected;
+  the IR does not yet identify every manually styled semantic panel reliably.
 - Repeated semantic icons may remain repetitive even at a better scale.
 - The free art variant intentionally changes profile/palette/font faces; paired non-artistic cases preserve them exactly.
 - Archived Gemma choices are inputs, not a fresh evaluation of Gemma prompt changes. Mock API tests verify orchestration only.

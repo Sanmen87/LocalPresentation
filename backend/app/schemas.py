@@ -380,8 +380,8 @@ class Presentation(Schema):
         ids = [str(s.id) for s in self.slides] + [str(e.id) for s in self.slides for e in s.elements]
         if len(ids) != len(set(ids)):
             raise ValueError("Slide and element IDs must be unique")
-        if any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
-        if any(e.connector_anchor=='left' for s in self.slides for e in s.elements):self.schema_version='1.17'
+        if self.schema_version=='1.15' and any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
+        if any(e.connector_anchor!='auto' for s in self.slides for e in s.elements):self.schema_version='1.17'
         return self
 
 

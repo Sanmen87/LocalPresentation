@@ -124,11 +124,14 @@ def typography_candidates(deck,candidates,plans,policy,adapt,image_loader=None,f
     if not 1<=len(candidates)<=6:raise ValueError('Typography candidate budget exceeded')
     from app.typography_layout import preferred_size
     requests=[]
-    for candidate in candidates:
+    for candidate, plan in zip(candidates, plans):
         entries={}
+        if plan.get('original'):
+            requests.append(entries)
+            continue
         for e in candidate.elements:
             if e.kind!='text':continue
-            r=policy.roles[e.text_style.role];target=preferred_size(e,policy)
+            r=policy.roles[e.text_style.role if e.text_style else e.role if e.role in ('footer','eyebrow') else 'body'];target=preferred_size(e,policy) if e.text_style else e.font_size
             sizes=sorted({r.minimum,*[round(r.minimum+(target-r.minimum)*i/5) for i in range(1,6)]})
             entries[str(e.id)]={'sizes':sizes,'target':target}
         requests.append(entries)
@@ -140,6 +143,7 @@ def typography_candidates(deck,candidates,plans,policy,adapt,image_loader=None,f
           for(let index=0;index<slides.length;index++) {
             const slide=slides[index],nodes=new Map([...slide.querySelectorAll('[data-kind=text]')].map(e=>[e.dataset.elementId,e]));
             const widths={},itemRequests=requests[index],groups=plans[index].groups;
+            if(plans[index].original){batches.push({jobs:[],widths});continue;}
             for(const g of groups) {
               let natural=0;
               for(const [id,e] of nodes) if(e.dataset.groupId===g.id) {

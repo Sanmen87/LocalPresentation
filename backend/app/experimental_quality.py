@@ -66,10 +66,14 @@ def assess(slide, measurements, plan, gate, previous=None):
     total_mass = sum(m[2] for m in masses)
     center_x = sum(x * m for x, _, m in masses) / max(1, total_mass)
     center_y = sum(y * m for _, y, m in masses) / max(1, total_mass)
-    if strategy == 'original': target_x = plan['canvas_width'] / 2
-    elif strategy in ('media-hero-right', 'media-support-right'): target_x = plan['canvas_width'] * .39
-    elif strategy in ('media-hero-left', 'media-support-left', 'media-stacked-left'): target_x = plan['canvas_width'] * .61
-    else: target_x = plan['canvas_width'] / 2
+    # Equal measured geometry receives equal scoring, including `original`.
+    # Strategy labels must not grant an optical-balance advantage by themselves.
+    if images:
+        principal=max(images,key=lambda e:e.width*e.height)
+        bounds=alpha.get(str(principal.id),{}).get('visible_bbox')
+        media_center=(bounds[0]+bounds[2])/2 if bounds else principal.x+principal.width/2
+        target_x=plan['canvas_width']*(.39 if media_center>plan['canvas_width']*.55 else .61 if media_center<plan['canvas_width']*.45 else .5)
+    else:target_x=plan['canvas_width']/2
     optical_balance = max(0, 1 - abs(center_x - target_x) / (plan['canvas_width'] * .41))
     if plan['canvas_height'] * .26 <= center_y <= plan['canvas_height'] * .75: optical_balance = min(1, optical_balance + .1)
     line_scores = []
@@ -108,19 +112,19 @@ def assess(slide, measurements, plan, gate, previous=None):
     alignment = _average(align_scores)
     painted_text = sum(rows[str(e.id)].get('painted_area', 0) for e in texts)
     occupied = (painted_text + media_area + sum(e.width * e.height * .5 for e in icons)) / canvas_area
-    if strategy.startswith(('statement', 'closing')) and not images: low, high = .025, .34
-    elif strategy.startswith('cover') and not images: low, high = .025, .32
+    if not images and intent in ('statement-first','metric-first'): low, high = .025, .34
+    elif not images and plan.get('narrative_role') in ('cover','closing'): low, high = .025, .32
     elif images: low, high = .08, .72
     else: low, high = .035, .55
     space_quality = 1 if low <= occupied <= high else max(0, 1 - (low - occupied if occupied < low else occupied - high) / max(low, .2))
     if not images:
         media_integration = 1
     else:
-        desired = .30 if intent == 'media-first' or strategy.startswith('media-hero') else .08
+        desired = .30 if intent == 'media-first' else .08
         required = max(desired, plan.get('original_media_area', 0) * .9)
         media_integration = min(1, media_fraction / required) if required else 1
     painted = [e for e in slide.elements if e.shape_purpose in ('semantic_container', 'diagram_node') and e.container_style != 'plain']
-    restraint = .9 if painted and strategy.endswith('panels') else .82 if painted else 1
+    restraint = .9 if painted else 1
     previous = previous if isinstance(previous, dict) else {}
     repeated = bool(previous.get('strategy') and previous.get('strategy') == strategy)
     previous_icons = set(previous.get('icons', []))

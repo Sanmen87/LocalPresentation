@@ -182,7 +182,7 @@ def test_experimental_workflow_checkpoints_resume_and_publishes_report(client, a
     assert final['status'] == 'completed', final
     deck = client.get(f'/api/projects/{pid}').json()['presentation']
     report = client.get(f'/api/runs/{final["id"]}/visual').json()['experimental_design_report']
-    assert deck['generation']['experimental_design_version'] == 'kimi-editorial-v1.1'
+    assert deck['generation']['experimental_design_version'] == engine.VERSION
     assert len(report['slides']) == len(deck['slides'])
     assert report['model_calls'] == report['gpu_calls'] == 0
     assert seen.count(seen[0]) == 1
