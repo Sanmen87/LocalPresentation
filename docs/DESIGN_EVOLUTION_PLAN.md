@@ -144,3 +144,40 @@ relations, break policies, repeating headers/footers and continuation identity.
 Pagination compiles it into explicit native pages under CanvasSpec. It is not a
 loop that stretches existing Slide IR or silently truncates text. Rich Design,
 Document Flow Engine and their editor controls remain outside this phase.
+
+## Phase 4.6.3 ADR: boundaries, order and dependencies
+
+Decision: retain the opt-in post-stage during stabilization. The measured
+vertical-timeline fix and native object protection are small existing-path
+changes, not implementation of the following future subsystems.
+
+| Future boundary | Owns | Must not own | Depends on / migration order |
+| --- | --- | --- | --- |
+| CompositionContext | Resolved canvas, immutable source/semantic groups, verified resources, tokens, protection and neighbour facts | Mutable SQLite sessions, provider calls, global GPU ownership | First passive adapter around frozen legacy inputs; preserve old checkpoint readers |
+| Shared Measured Composition Core | Bounded candidate set, common text/media facts, ID/content/protection gates, versioned diagnostics and selection | Authored artistic taste or provider-specific scheduling | Extract after context parity; compare same input/current Classic and Editorial, then remove duplicate measurement/search |
+| LayoutStrategy | Eligibility, bounded native proposals and measurement-based adaptation; explainable strategy-specific quality | Rendering, persistence, independent resource queues | Classic/Editorial adapters first; preserve exact original and deterministic ties; Rich later |
+| CanvasSpec | Authoritative logical dimensions/units, physical output size, margins/density and compatibility adapter | Semantic meaning, art direction, image-model resolution choices | Before claiming arbitrary formats; propagate through schemas, bounds, React, typography, alpha, SVG, Chromium/PDF and test real A4/nonstandard exports |
+| Design Alternatives | Immutable manifests/native options, derived thumbnail cache, source/revision/resource fingerprints, preview/apply transaction | Text generation, bypassing normal save/history or automatic stale merges | After preservation contract; lazy payloads/byte budgets before interactive 100-page usage; existing editor undo/revision path |
+| Rich Visual Component Registry | Versioned semantic slots, intrinsic measurement, token resolution and editable native compilation with stable child IDs | Fixed 1280x720 geometry, pagination, strategy-specific duplicate catalogs | After CanvasContext adapter and shared preservation; portable logical units/available measure; components reused by all strategies |
+| Document Flow | Ordered blocks, break/keep rules, continuation identity, pagination into native pages | Resizing a slide until prose fits, rewriting/truncating approved text | After physical CanvasSpec and measurable component contracts; explicit overflow/break diagnostics and page-level checkpoints |
+
+Native component builders must accept available width/height and resolved unit
+metrics through context. Do not copy current 1280×720 constants into their public
+contracts or store only rendered HTML. Intrinsic minimum/preferred dimensions
+and content-sized text are separate from placement; export density is separate
+from logical/physical size. A4/flow support requires real renders, not normalized
+score tests or uniform scaling. No such format support is implemented here.
+
+IR 1.18 adds a small element-level protection envelope now: explicit provenance
+and separate layout/style/content flags. No bulk authorship inference or database
+migration. Future context should add group/component locks and report impossible
+constraints explicitly. Whole-theme transformations and content replacement need
+separate caller intent/override rules; current flags are not global editor ACLs.
+See [native protection scope](PRESENTATION_IR.md#ir-118-explicit-object-provenance-and-composition-protection).
+
+Migration gates: source/ID/text/asset parity first; renderer/measurement parity
+second; bounded shared search third; alternatives storage/UI fourth; Rich
+components and CanvasSpec can proceed behind adapters after contracts stabilize;
+Flow follows both. Every step records algorithm/preservation/canvas versions in
+new checkpoints. Keep old completed native IR readable and reject incompatible
+partial policies rather than silently mixing results.

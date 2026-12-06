@@ -1,5 +1,46 @@
 # Presentation IR
 
+## IR 1.18: explicit object provenance and composition protection
+
+Optional `Element.protection` version `1.0` has `provenance`
+(`user|imported|generated|unknown`) and independent `layout`, `style`, `content`
+booleans. Absence preserves legacy behavior; no startup rewrite or SQL migration.
+Presence promotes the containing presentation monotonically to 1.18. Old readers
+must be upgraded. This is native passive data, not executable styling or access
+control; human editing remains available and uses normal optimistic save/undo.
+
+- Layout protects x/y/width/height/layer/connector anchor.
+- Style protects physical font identity/size/weight, line height/alignment,
+  colors/fill, radius/stroke, effects/badge and visible quoted spans. Inferred
+  typography role/dominance may change without changing the protected appearance.
+- Content protects text/alt/icon, asset/prompt/generation/alpha provenance and
+  fit/focal values. Composition always preserves approved ID-to-text associations,
+  semantic membership/endpoints, fonts and existing media regardless of this flag.
+
+New manual editor objects carry user provenance and all three protections; a
+manual edit on an old object protects the edited category. Users can independently
+uncheck categories in properties to allow future automatic layout/style changes.
+No authorship is inferred from old IDs, shape sizes or AI traces. Existing
+Editorial heuristics remain only for objects with no explicit marker.
+
+Classic v2/typography/art and Editorial restore locked fields on private candidates
+before final actual measurement and reject preservation/collision violations.
+If the locked geometry makes every layout infeasible, no constraint is weakened:
+Classic reports failure; Editorial retains its source with an explicit fallback.
+Scoped layout tools enforce the same locks; their intentional unprotected frame
+edits remain allowed. Legacy reflow may replace unclassified, unprotected
+decoration but retains semantic nodes/containers and explicitly marked objects.
+
+The flags constrain these automatic composition paths. They are not a promise of
+global protection against explicit manual deletion, requested content replacement,
+whole-theme/template transformations or unknown third-party integrations. Future
+shared context must centralize those policies and group/component locks.
+
+Image preservation includes asset identity, source PNG SHA256 and decoded alpha
+when recorded, crop/fit/focal point, effects, canonical prompts and traces. Legacy
+rasters lacking a digest rely on existing owned immutable-asset identity; this
+extension does not fabricate retrospective hashes or user provenance.
+
 ## IR 1.17: experimental left-anchored vertical connectors
 
 Independent review revision `kimi-editorial-v1.1-review.1` makes schema promotion

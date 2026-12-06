@@ -45,6 +45,7 @@ export type TemplateCategory = 'education' | 'business' | 'technology' | 'creati
 export type FontFamily = 'Arial' | 'Georgia' | 'Verdana' | 'Tahoma' | 'Trebuchet MS' | 'Courier New'
 export interface FontAsset { id: string; project_id: string; name: string; family: string; byte_size: number; created_at: string; face?:string;weight_min?:number;weight_max?:number;requested_family?:FontFamily;substitution?:boolean;cyrillic?:boolean;requested_weight?:number;actual_weight?:number;weight_adjusted?:boolean }
 export interface Element {
+  protection?: ObjectProtection | null;
   icon_id?: string | null; icon_badge?:boolean
   id: string; kind: 'text' | 'shape' | 'image' | 'connector' | 'icon'; role: 'eyebrow' | 'title' | 'body' | 'decoration' | 'footer';
   group_id?: string | null; shape_purpose?: 'decoration' | 'background_panel' | 'semantic_container' | 'diagram_node' | null;
@@ -59,6 +60,10 @@ export interface Element {
   effects?: BlockEffects | null;
   connector_from?: string | null; connector_to?: string | null; connector_anchor?: 'auto' | 'left' | 'center'; stroke_width?: number;
   ai?: AITrace | null;
+}
+export interface ObjectProtection {
+  version: '1.0'; provenance: 'user' | 'imported' | 'generated' | 'unknown';
+  layout: boolean; style: boolean; content: boolean;
 }
 export interface AITrace { provider: 'mock' | 'lmstudio' | 'ollama' | 'comfyui'; model: string; instruction: string; created_at: string }
 export type PhotoFramePreset = 'none' | 'soft' | 'floating' | 'line' | 'photo' | 'polaroid' | 'matte' | 'offset' | 'gradient' | 'inset' | 'circle' | 'browser' | 'corners' | 'cut' | 'tape' | 'leaf' | 'stack'

@@ -248,6 +248,15 @@ class ArtisticCompositionSpec(AdaptiveCompositionSpec):
     grammar:GrammarSpec=Field(default_factory=GrammarSpec)
 
 
+class ObjectProtection(Schema):
+    """Explicit passive composition constraints, not an editor permission."""
+    version: Literal['1.0'] = '1.0'
+    provenance: Literal['user','imported','generated','unknown'] = 'unknown'
+    layout: bool = False
+    style: bool = False
+    content: bool = False
+
+
 class Element(Schema):
     id: UUID = Field(default_factory=uuid4)
     kind: Literal["text", "shape", "image", "connector", "icon"]
@@ -258,6 +267,7 @@ class Element(Schema):
     shape_purpose: Literal['decoration','background_panel','semantic_container','diagram_node'] | None = None
     container_style: Literal['panel','plain'] | None = None
     text_style: TextStyle | None = None
+    protection: ObjectProtection | None = None
     x: float = Field(ge=0, le=1280)
     y: float = Field(ge=0, le=720)
     width: float = Field(gt=0, le=1280)
@@ -358,7 +368,7 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.15","1.16","1.17"] = "1.15"
+    schema_version: Literal["1.15","1.16","1.17","1.18"] = "1.15"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
@@ -381,7 +391,8 @@ class Presentation(Schema):
         if len(ids) != len(set(ids)):
             raise ValueError("Slide and element IDs must be unique")
         if self.schema_version=='1.15' and any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
-        if any(e.connector_anchor!='auto' for s in self.slides for e in s.elements):self.schema_version='1.17'
+        if self.schema_version in ('1.15','1.16') and any(e.connector_anchor!='auto' for s in self.slides for e in s.elements):self.schema_version='1.17'
+        if any(e.protection is not None for s in self.slides for e in s.elements):self.schema_version='1.18'
         return self
 
 

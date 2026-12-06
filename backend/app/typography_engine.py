@@ -6,6 +6,7 @@ from app.composition_qa import assess
 from app.typography_layout import prepare,adapt
 from app.typography_scoring import score
 from app.schemas import Slide
+from app.preservation import restore
 
 
 def checkpoint_hash(slide,spec,profile,policy):
@@ -20,11 +21,12 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
     start=time.perf_counter();cpu=time.process_time();candidates=[];plans=[];reports=[]
     for proposed in (extension.candidates(slide,spec) if extension else candidate_specs(slide,spec)):
         try:
-            candidate,plan=(extension.prepare if extension else prepare)(slide,proposed,profile,policy);candidates.append(candidate);plans.append(plan)
+            candidate,plan=(extension.prepare if extension else prepare)(slide,proposed,profile,policy);candidates.append(restore(slide,candidate));plans.append(plan)
         except ValueError as error:reports.append(dict(valid=False,score=0,critical=['geometry_validation'],error=str(error)[:500],spec=proposed.model_dump(mode='json')))
     summary=dict(version='2.1',typography_version='2.0',layout_revision='measured-timeline-rows.v1',input_sha256=checkpoint_hash(slide,spec,profile,policy),candidates=reports)
     if candidates:
-        candidates,measurements,probes,instrumentation=typography_candidates(deck,candidates,plans,policy,extension.adapt if extension else adapt,image_loader,font_loader)
+        adapt_candidate=extension.adapt if extension else adapt
+        candidates,measurements,probes,instrumentation=typography_candidates(deck,candidates,plans,policy,lambda s,p,m,r:restore(slide,adapt_candidate(s,p,m,r)),image_loader,font_loader)
         valid=[]
         for candidate,measured,layout_plan in zip(candidates,measurements,plans):
             try:candidate=Slide.model_validate(candidate.model_dump(mode='json'))

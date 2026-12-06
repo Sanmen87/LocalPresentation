@@ -1,5 +1,13 @@
 # Local Presentation Studio
 
+- Phase 4.6.3 stabilization is authorized on the integration branch: deterministic
+  replay/regression and generic Classic timeline fix without weaker hard gates;
+  optional explicit per-object provenance/layout/style/content protection,
+  shared per-ID preservation checks and real regression/Gemma/editor/export/resume
+  acceptance on owned fixtures. Preserve user data/providers/GPU leases and
+  legacy default; Editorial remains opt-in, no automatic merge to main. Future
+  shared core/CanvasSpec/alternatives/Rich/Flow are ADR proposals only.
+
 - Phase 4.6.2 is authorized on a separate integration branch: independently audit
   Kimi Editorial v1.1, fix clean-clone authored migration packaging separately,
   preserve legacy defaults/providers/GPU ownership and validate on owned QA

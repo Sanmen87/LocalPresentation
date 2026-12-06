@@ -6,7 +6,7 @@ from app.composition_layouts import box
 from app.typography_contracts import TextStyle
 from app.typography_layout import preferred_size
 
-VERSION = 'kimi-editorial-v1.1-review.1'
+VERSION = 'kimi-editorial-v1.1-stable.1'
 
 
 def preserve_user_objects(source, candidate):
@@ -19,8 +19,9 @@ def preserve_user_objects(source, candidate):
         e.shape_purpose not in ('semantic_container', 'diagram_node') and not (
             e.shape_purpose == 'decoration' and not e.effects and min(e.width,e.height) <= .12 * max(e.width,e.height)) or
         e.effects and (e.effects.frame not in ('none', 'line') or e.effects.shadow != 'none' or e.effects.rotation or e.effects.caption))}
-    candidate.elements = [protected[e.id].model_copy(deep=True) if e.id in protected else e for e in candidate.elements]
-    return candidate
+    candidate.elements = [protected[e.id].model_copy(deep=True) if e.id in protected and protected[e.id].protection is None else e for e in candidate.elements]
+    from app.preservation import restore
+    return restore(source,candidate)
 
 
 def intention(slide):

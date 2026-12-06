@@ -858,6 +858,17 @@
           ],
           "default": null
         },
+        "protection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectProtection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "x": {
           "maximum": 1280,
           "minimum": 0,
@@ -1804,6 +1815,46 @@
       "title": "ImageParameters",
       "type": "object"
     },
+    "ObjectProtection": {
+      "additionalProperties": false,
+      "description": "Explicit passive composition constraints, not an editor permission.",
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "provenance": {
+          "default": "unknown",
+          "enum": [
+            "user",
+            "imported",
+            "generated",
+            "unknown"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "layout": {
+          "default": false,
+          "title": "Layout",
+          "type": "boolean"
+        },
+        "style": {
+          "default": false,
+          "title": "Style",
+          "type": "boolean"
+        },
+        "content": {
+          "default": false,
+          "title": "Content",
+          "type": "boolean"
+        }
+      },
+      "title": "ObjectProtection",
+      "type": "object"
+    },
     "Presentation": {
       "additionalProperties": false,
       "properties": {
@@ -1812,7 +1863,8 @@
           "enum": [
             "1.15",
             "1.16",
-            "1.17"
+            "1.17",
+            "1.18"
           ],
           "title": "Schema Version",
           "type": "string"

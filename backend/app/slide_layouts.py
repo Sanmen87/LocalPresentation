@@ -47,7 +47,7 @@ def reflow(deck,slide,layout,profile,font_loader=None):
                 for e in content:e.x=x+(e.x-left)*sx;e.y=y+(e.y-top)*sy;e.width*=sx;e.height*=sy
     else:
         # Layout change replaces decorative panels, never text or photographs.
-        result.elements=[e for e in result.elements if e.kind!='shape']
+        result.elements=[e for e in result.elements if e.kind!='shape' or e.protection is not None or e.shape_purpose in ('semantic_container','diagram_node')]
         from app.renderers.engine import rendered_page,render_html
         start=max(16,round(profile.typography.body*profile.scale));minimum=min(start,24)
         for size in range(start,minimum-1,-1):
@@ -74,6 +74,7 @@ def reflow(deck,slide,layout,profile,font_loader=None):
             e.width=(mw-gap*(cols-1))/cols;e.height=(mh-gap*(rows-1))/rows
             if e.effects and e.effects.frame=='circle':
                 size=min(e.width,e.height);e.x+=(e.width-size)/2;e.y+=(e.height-size)/2;e.width=e.height=size
-    result=Slide.model_validate(result.model_dump())
+    from app.preservation import restore
+    result=Slide.model_validate(restore(slide,result).model_dump())
     if text_inventory(result)!=text_inventory(slide):raise ValueError('Layout must preserve current text verbatim')
     return result

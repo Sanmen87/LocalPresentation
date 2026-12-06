@@ -22,6 +22,8 @@ import { useWorkflowText } from './workflowText'
 import { LayerControls } from './LayerControls'
 import { moveLayer, orderedElements } from './layers'
 import { TextStyleControls } from './TextStyleControls'
+import { protectEdit, userProtection } from './objectProtection'
+import { ObjectProtectionControls } from './ObjectProtectionControls'
 import { fontManifest, physicalWeight, withFont, typographySettings } from './typography'
 import { removeConnected } from './connectors'
 import type { LayerAction } from './layers'
@@ -71,7 +73,8 @@ export function PresentationEditor(props: Props) {
   function patch(id: string, updates: Partial<Element>, remember = true) {
     const next = structuredClone(value); const target = next.slides[index].elements.find(el => el.id === id)
     if (!target) return
-    Object.assign(target, updates)
+    const protection = protectEdit(target, updates)
+    Object.assign(target, updates, { protection })
     if (updates.text!==undefined && target.text_style && !updates.text_style) target.text_style.spans=[]
     if (target.kind === 'text' && target.role === 'title' && target.text.trim()) next.slides[index].title = target.text
     commit(next, remember)
@@ -90,7 +93,7 @@ export function PresentationEditor(props: Props) {
     setFuture(future.slice(1)); setPast([...past, structuredClone(value)].slice(-40)); onChange(next)
   }
   function freshElement(kind: Element['kind']): Element {
-    return { id: crypto.randomUUID(), kind, role: kind === 'text' ? 'body' : 'decoration', x: 72, y: 280, width: 600, height: 120, z_index: 10,
+    return { id: crypto.randomUUID(), kind, protection: userProtection(), role: kind === 'text' ? 'body' : 'decoration', x: 72, y: 280, width: 600, height: 120, z_index: 10,
       text: kind === 'text' ? t.newText : '', font_size: 28, color: value.theme.foreground, fill: value.theme.surface, weight: 400, radius: 0 }
   }
   function addText() {
@@ -122,6 +125,7 @@ export function PresentationEditor(props: Props) {
   function addBlock(kind: BlockKind) {
     if (slide.elements.length + blockCost(kind) > 30) return onError(t.elementLimit)
     const added = createBlock(kind, value.theme, blockLabels, t.newText)
+    for (const item of added) item.protection = userProtection()
     if(value.generation.typography_version==='2.0'){
       const faces=Object.values(fontManifest(value))
       for(const e of added)if(e.kind==='text'){
@@ -135,10 +139,14 @@ export function PresentationEditor(props: Props) {
   }
   function applyFont(id: string, wholeDeck = false, info?:FontAsset) {
     const asset=info||fonts.data?.find(f=>f.id===id)||fontManifest(value)[id]
-    if(value.generation.typography_version==='2.0'&&asset){commit(withFont(value,asset,slide.id,element.id,wholeDeck));setTab('properties');return}
+    if(value.generation.typography_version==='2.0'&&asset){
+      const next = withFont(value,asset,slide.id,element.id,wholeDeck)
+      for (const item of next.slides) for (const target of item.elements) if (target.kind==='text' && (wholeDeck || item.id===slide.id && target.id===element.id)) target.protection=protectEdit(target,{font_asset_id:target.font_asset_id})
+      commit(next);setTab('properties');return
+    }
     if (wholeDeck) {
       const next = structuredClone(value); next.theme.font_asset_id = id
-      for (const item of next.slides) for (const el of item.elements) if (el.kind === 'text') { el.font_asset_id = null; el.font_family = null }
+      for (const item of next.slides) for (const el of item.elements) if (el.kind === 'text') { el.font_asset_id = null; el.font_family = null; el.protection=protectEdit(el,{font_asset_id:null}) }
       commit(next)
     } else if (element.kind === 'text') { patch(element.id, { font_asset_id: id, font_family: null }); setTab('properties') }
   }
@@ -173,7 +181,7 @@ export function PresentationEditor(props: Props) {
       if (targetIndex < 0) return
       const target = targetId ? next.slides[targetIndex].elements.find(el => el.id === targetId) : undefined
       let id: string
-      if (target) { target.asset_id = asset.id; target.alt = asset.name; target.image_generation = null; target.ai = null; Object.assign(target,mediaPatch(asset,target)); id = target.id }
+      if (target) { target.asset_id = asset.id; target.alt = asset.name; target.image_generation = null; target.ai = null; Object.assign(target,mediaPatch(asset,target)); target.protection=protectEdit(target,{asset_id:asset.id}); id = target.id }
       else {
         const added = { ...freshElement('image'), ...mediaPatch(asset), x: 858, y: 300, width: 350, height: Math.round(clamp(350 * asset.height / asset.width, 100, 300)), asset_id: asset.id, alt: asset.name, object_fit: asset.alpha?.has_transparency ? 'contain' as const : 'cover' as const, focal_x: 50, focal_y: 50 }
         next.slides[targetIndex].elements.push(added); id = added.id
@@ -204,6 +212,8 @@ export function PresentationEditor(props: Props) {
   function layer(action: LayerAction) {
     const next = structuredClone(value)
     next.slides[index].elements = moveLayer(next.slides[index].elements, element.id, action)
+    const target = next.slides[index].elements.find(item => item.id === element.id)!
+    target.protection = protectEdit(target, { z_index: target.z_index })
     commit(next)
   }
   const changeSlide = (next: number) => { setSelected(next); setSelectedId(null) }
@@ -278,6 +288,7 @@ export function PresentationEditor(props: Props) {
         {(element.object_fit || 'cover') === 'cover' && <><label>{t.focalX}<input type="range" min={0} max={100} value={element.focal_x ?? 50} onChange={event => patch(element.id, { focal_x: Number(event.target.value) })}/></label><label>{t.focalY}<input type="range" min={0} max={100} value={element.focal_y ?? 50} onChange={event => patch(element.id, { focal_y: Number(event.target.value) })}/></label></>}
       </>}
       <BlockEffectsPanel element={element} accent={value.theme.accent} disabled={disabled} onChange={updates => patch(element.id, updates)}/>
+      <ObjectProtectionControls element={element} onChange={updates => patch(element.id, updates)}/>
       {element.kind !== 'connector' && <fieldset className="geometry-fields"><legend>{t.positionSize}</legend><div className="property-row"><label>X<input type="number" min={0} max={1280 - element.width} value={element.x} onChange={event => geometry('x', event.target.value)}/></label><label>Y<input type="number" min={0} max={720 - element.height} value={element.y} onChange={event => geometry('y', event.target.value)}/></label></div><div className="property-row"><label>{t.width}<input type="number" min={1} max={1280 - element.x} value={element.width} onChange={event => geometry('width', event.target.value)}/></label><label>{t.height}<input type="number" min={1} max={720 - element.y} value={element.height} onChange={event => geometry('height', event.target.value)}/></label></div></fieldset>}
       <button className="button secondary delete-element" disabled={slide.elements.length <= 1} onClick={() => remove(element.id)}><Trash2 size={15}/>{t.deleteElement}</button>
       <label>{t.notes}<textarea rows={4} maxLength={2000} value={slide.notes} onChange={event => { const next = structuredClone(value); next.slides[index].notes = event.target.value; commit(next) }}/></label>
