@@ -1,5 +1,16 @@
 # Implementation status
 
+## Stable source release v0.1.0 — user acceptance — 2026-12-06
+
+- User accepted Phase 4.6.3 and explicitly authorized merging the integration
+  into main and publishing a stable source release. Accepted review bundle:
+  `95d4e0f`; application code tested at `9732c19`. Release preparation changes
+  documentation only; existing package/API/UI version stays 0.1.0.
+- Legacy default, Editorial opt-in, Qwen experimental/license controls and GPU
+  ownership remain unchanged. Models, user databases, local QA archives and
+  configuration secrets are not part of the source release.
+- [Release notes](releases/v0.1.0.md) record checks and remaining limitations.
+
 ## Phase 4.6.3 — stabilized experimental integration — 2026-12-06
 
 - The actual Gemma Classic blocker is fixed: vertical timeline rows now reserve

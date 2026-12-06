@@ -1,5 +1,11 @@
 # Local Presentation Studio
 
+- On 2026-12-06 the user explicitly accepted the Phase 4.6.3 checkpoint and
+  authorized merging `integration/kimi-editorial-v1.1` into main and publishing
+  stable source release `v0.1.0`. This satisfies the earlier final-user-acceptance
+  merge gate. Keep legacy default, Editorial opt-in and existing Qwen research/
+  commercial restrictions; publication does not change those runtime policies.
+
 - Phase 4.6.3 stabilization is authorized on the integration branch: deterministic
   replay/regression and generic Classic timeline fix without weaker hard gates;
   optional explicit per-object provenance/layout/style/content protection,
