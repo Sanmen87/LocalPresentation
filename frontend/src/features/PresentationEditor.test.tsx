@@ -21,6 +21,22 @@ function Harness() {
 }
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 
+it('records independent protection changes in the normal editor undo history', () => {
+  useStudio.setState({ language: 'ru' });render(<Harness/>)
+  expect(screen.getByRole('checkbox', { name: 'Оформление' })).not.toBeChecked()
+  fireEvent.change(screen.getByRole('spinbutton', { name: 'Размер шрифта' }), { target: { value: '42' } })
+  expect(screen.getByRole('checkbox', { name: 'Оформление' })).toBeChecked()
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Положение и размер' }))
+  expect(screen.getByRole('checkbox', { name: 'Положение и размер' })).toBeChecked()
+  fireEvent.click(screen.getByRole('button', { name: 'Отменить действие' }))
+  expect(screen.getByRole('checkbox', { name: 'Положение и размер' })).not.toBeChecked()
+  expect(screen.getByRole('checkbox', { name: 'Оформление' })).toBeChecked()
+  fireEvent.click(screen.getByRole('button', { name: 'Отменить действие' }))
+  expect(screen.getByRole('checkbox', { name: 'Оформление' })).not.toBeChecked()
+  fireEvent.click(screen.getByRole('button', { name: 'Повторить действие' }))
+  expect(screen.getByRole('checkbox', { name: 'Оформление' })).toBeChecked()
+})
+
 it('applies a Polaroid frame and shadow to an image block as one undoable edit', () => {
   useStudio.setState({ language: 'ru' })
   const result = render(<Harness/>)
