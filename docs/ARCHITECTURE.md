@@ -1,5 +1,7 @@
 # Architecture and decisions
 
+Future changes follow the [Future Architecture Compatibility requirement](ROADMAP.md#future-architecture-compatibility): keep canvas geometry, semantic content, artistic styling and placement separable where possible. New algorithms must not assume only 1280×720/16:9. A4, arbitrary canvases, flowing documents, brandbooks and richer editable components remain future work; this note does not change current contracts or authorize their implementation.
+
 Phase 4.5 adds opt-in AssetPlan 1.0 / execution VisualResource 1.1. Existing
 Director planning remains immutable. Preliminary measured geometry fixes media
 requirements before sequential parent-owned ImageJobs; final measured composition

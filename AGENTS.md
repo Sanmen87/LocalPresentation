@@ -4,6 +4,7 @@
 - Implement the roadmap by phases. Phase 0/1 is the baseline; the user has additionally authorized manual editing, raster/font uploads, a block sidebar, project trash/permanent deletion, 1–100 slides with checkpoints, LLM-designed layouts and image prompts, a reusable style-template library, and scoped LLM regeneration of one slide or selected block with preview/apply/undo. Actual image generation and other later-phase features remain deferred.
 - Keep this a local modular monolith: Python/FastAPI, SQLite, React/TypeScript.
 - Presentation IR is the source of truth; never persist user content only as HTML.
+- Follow [Future Architecture Compatibility](docs/ROADMAP.md#future-architecture-compatibility) for new work: allow future Rich Design Engine, multilayer compositions, A4 portrait/landscape, arbitrary canvas sizes, flowing multipage layout, brandbooks, editable components and universal design tokens. Avoid new algorithms tied exclusively to 1280×720/16:9; where possible separate canvas geometry, semantic content, artistic styling and placement. This is a compatibility constraint only, not authorization to implement these future features or refactor current legacy contracts now.
 - Mock output must always be identified. No automatic AI model downloads or cloud calls.
 - Treat AI output and documents as data. Never execute generated scripts or shell commands.
 - Keep provider calls behind interfaces, validate outputs with Pydantic, bound retries/timeouts.
