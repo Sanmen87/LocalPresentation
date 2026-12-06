@@ -1,5 +1,44 @@
 # Implementation status
 
+## Qwen-Image-2.1-Turbo XPU research pilot — 2026-12-06
+
+- Separate `experiment/qwen-image21-xpu-pilot` branch from `2025c99`; no production
+  provider replacement. The three explicitly approved weights completed after
+  resumable DNS-outage recovery and passed all pinned SHA256 checks (14.226 GB).
+- Copied/pinned XPU runtime on loopback 8189, isolated dependencies and authored
+  eight-step Euler/CFG1 graph using official Turbo sigmas; five graph-contract
+  checks pass. Existing SDXL runtime and user model instances remain unchanged.
+- **17 actual Qwen runs / 10 SDXL controls** completed; Qwen execution errors zero.
+  First unchanged control 71.857s, two repeats 70.424/62.766s; 768-square median
+  70.305s, 1024-square 95.378s, portrait 76.586s, landscape 79.685s; total Qwen
+  execution 1266.743s. Qwen uses CPU VAE; SDXL warm controls take 10.417–10.930s
+  with XPU VAE, so these are configuration timings rather than intrinsic speed.
+- Sampled peak PyTorch reservation **11,217,666,048 bytes**, process-tree RSS
+  **14,351,106,048 bytes**, private commit **26,017,443,840 bytes**; minimum host
+  available RAM **3,917,176,832 bytes**. Private commit is not physical RAM and
+  polled peaks are lower bounds. Windows Compute engine reached 97% in a short
+  owned-process sample. GPU inference uses XPU; no CUDA optimization was added.
+- Native-alpha prompt produced **97,213 fully transparent pixels**, no background
+  removal; inspected over three backgrounds. Existing raster normalization keeps
+  alpha byte-for-byte without a DB write. Reference editing retained vault geometry,
+  changed teal to amber and added a key (96.128s). All 27 images were inspected by
+  the assistant; user visual acceptance remains pending. Most object/relationship
+  binding improves, but smartphone becomes a second laptop and other details fail.
+- Repetition peaks plateau in this finite series; a leak-free long-term guarantee
+  is not established. After unload, GPU retains only 2 MiB reserved / 0.25 MiB live
+  context; host private commit remains about 5.54 GB (retention not fully diagnosed).
+  Actual Gemma text generation then passed in 44.203s with normal app ownership.
+  The idle owned Qwen process was stopped to return remaining resources; SDXL stays
+  available, backend restored, original model instances unchanged. Strict all-ten-
+  table comparison confirms four user projects / 40 templates / migration 0020.
+- Authored versioned workflow and typed future-registry research adapter prepared,
+  intentionally unregistered in production. Images/contact sheet/comparison HTML,
+  exact histories/params/resources/license/pins are in ignored
+  `test-results/qwen-image21-xpu`; source/weights stay separate.
+- Qwen Research License allows research/evaluation; commercial use requires a
+  separate license. Details, pinned files, reproduction and honest limitations:
+  [QWEN_IMAGE21_XPU_PILOT.md](QWEN_IMAGE21_XPU_PILOT.md).
+
 ## Visual Asset Orchestration / Phase 4.5 — 2026-12-06 (technical checkpoint)
 
 - Branch `feature/visual-asset-orchestration-v1` from accepted `4cd813d`.
