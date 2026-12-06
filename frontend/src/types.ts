@@ -84,6 +84,7 @@ export interface Presentation {
 }
 export interface ImageAsset {
   id: string; project_id: string; name: string; media_type: string; width: number; height: number; byte_size: number; created_at: string;
+  source?: { task_id: string; slide_id: string; element_id: string; prompt: string; image_generation: ImageGeneration | null; ai: Element['ai']; mock: boolean } | null;
 }
 export interface Project {
   id: string; brief: Brief; presentation: Presentation | null; revision: number; created_at: string; updated_at: string;

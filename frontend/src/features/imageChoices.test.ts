@@ -19,3 +19,15 @@ it('treats omitted optional nulls and property order equally without accepting c
   expect(imageBaseline(after)).toBe(imageBaseline(before))
   expect(imageBaseline({ ...after, image_prompt: 'New prompt' })).not.toBe(imageBaseline(before))
 })
+
+it('allows unchanged pending blocks after another slide was saved, including migrated false defaults', () => {
+  const original = { id: 'image', kind: 'image', image_prompt: 'An illustration' } as Element
+  const task = { id: 'job', project_revision: 5, status: 'completed', result: { slide_id: 'slide', element_id: 'image', baseline_element: original } } as ImageTask
+  const current = { ...original, icon_badge: false }
+  expect(canApplyImage(task, current, 'slide', 6)).toBe(true)
+  expect(canApplyImage(task, { ...current, image_prompt: 'Changed' }, 'slide', 6)).toBe(false)
+  expect(canApplyImage(task, { ...current, asset_id: 'new-upload' }, 'slide', 6)).toBe(false)
+  expect(canApplyImage(task, { ...current, x: 10 }, 'slide', 6)).toBe(false)
+  expect(canApplyImage(task, current, 'another-slide', 6)).toBe(false)
+  expect(canApplyImage(task, current, 'slide', 4)).toBe(false)
+})

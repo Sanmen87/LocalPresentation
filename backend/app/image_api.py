@@ -7,6 +7,13 @@ from app.schemas import RevisionRequest
 
 
 def install(app, store, get_project):
+    @app.get('/api/projects/{project_id}/assets/images')
+    async def library(project_id:UUID):
+        from app.image_library import project_images
+        with store.session() as session:
+            get_project(session,str(project_id))
+            return project_images(session,str(project_id))
+
     @app.post('/api/runs/{run_id}/assets/{resource_id}/regenerate',status_code=202)
     async def regenerate_asset(run_id:UUID,resource_id:str,request:AssetRetry):
         from app.asset_contracts import AssetPlan

@@ -576,6 +576,7 @@ class ImagePrompt(Schema):
 
 
 class ImagePromptRequest(Schema):
+    previous_prompt:str=Field(default='',max_length=2000)
     style_context: dict=Field(default_factory=dict,max_length=12)
     revision: int = Field(ge=1)
     slide_title: str = Field(min_length=1, max_length=120)

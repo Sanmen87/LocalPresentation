@@ -109,7 +109,8 @@ def decorations_forbidden(brief):
 
 
 def image_messages(brief, request):
-    return messages("image-prompt.v1.txt", {"brief": compact_brief(brief), **request.model_dump(mode='json',exclude={"revision","presentation","slide_id"})})
+    # Manual prompt proposals are independent requests, not resumed legacy runs.
+    return messages("image-prompt.v2.txt", {"brief": compact_brief(brief), **request.model_dump(mode='json',exclude={"revision","presentation","slide_id"})})
 
 
 def compact_brief(brief):

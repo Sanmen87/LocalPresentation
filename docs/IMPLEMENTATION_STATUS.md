@@ -1,5 +1,40 @@
 # Implementation status
 
+## Existing image reuse and manual prompt context — 2026-12-06
+
+- Branch `fix/image-reuse-and-semantic-prompts`. Inspected all sixteen existing
+  SDXL images in the contract-interaction project read-only. Generic screens,
+  gates, machinery and buildings follow weak prompts rather than explaining the
+  approved software-contract claims. This is not a Qwen production run.
+- Fixed pending image application after unrelated saves: current-target baseline
+  remains authoritative, optimistic server save checks remain, and the migrated
+  absent/false `icon_badge` default no longer causes false stale detection. Changed
+  targets still require explicit library reuse instead of implicit replacement.
+- Added project-scoped read-only raster library with all saved variants/partial
+  results/uploads and source provenance, independent of generator availability or
+  recent-job limits. Compact scrollable thumbnails, source-title/prompt search,
+  current-slide preview, explicit insert, preserved geometry/frame/prompt and normal
+  undo/redo/reload/export. No IR migration or new inference scheduler.
+- Manual image prompts use versioned v2 guidance and distinguish historical
+  `previous_prompt` from a new optional user purpose. Automatic/resumable visual
+  contracts are unchanged. Actual Gemma proposals on an owned copy were measured:
+  the initial request still repeated gears; separating old context produced a
+  concrete final-state analogy, but it remains an indirect industrial metaphor.
+  **No improved generated-pixel quality is claimed**: no new diffusion call was
+  made. Native labeled diagrams remain preferable for exact technical relations.
+- Final checks: **45 backend tests passed in 40.18s**, **59 frontend tests passed
+  in 7.37s**, TypeScript/Vite and Docker builds passed. Browser checks passed on
+  an owned six-slide copy with sixteen copied existing images: older-revision
+  pending application (explicit recorded-response fixture), manual gallery reuse,
+  preview/undo/redo/save/reload/PDF, unchanged text/geometry/frame/prompt, 390px mobile
+  width and no console errors. Actual original library returns sixteen saved
+  variants. No new image generation is implied by browser fixtures.
+- User saves in the original project during work (revision 6 -> 9, three image
+  applications) were preserved. All browser writes were scoped to disposable QA
+  copies, deleted after tests. Deployment backup comparisons passed all ten tables,
+  four user projects / 40 templates / migration 0020. Evidence retained under
+  ignored `test-results/contract-images-review`. See [IMAGE_LIBRARY.md](IMAGE_LIBRARY.md).
+
 ## Qwen-Image-2.1-Turbo XPU research pilot — 2026-12-06
 
 - Separate `experiment/qwen-image21-xpu-pilot` branch from `2025c99`; no production

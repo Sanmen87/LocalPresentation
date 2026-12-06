@@ -6,6 +6,7 @@ import { Modal } from '../components/Modal'
 import { SlideCanvas } from '../components/SlideCanvas'
 import { AssetImage } from '../components/AssetImage'
 import { canApplyImage, imageBaseline, imageVariants } from './imageChoices'
+import { SavedImagePicker, imageTarget } from './SavedImagePicker'
 import { useImageText } from './imageText'
 import { useStudio } from '../store'
 import type { Element, ImageStatus, ImageTask, Presentation, Slide } from '../types'
@@ -18,6 +19,7 @@ export function ImageGenerationPanel({ projectId, revision, deck, slide, element
   const t = useImageText(); const client = useQueryClient()
   const ru=useStudio(s=>s.language)==='ru';const [paletteMode,setPaletteMode]=useState('template')
   const [open, setOpen] = useState(false); const [prompt, setPrompt] = useState(''); const [negative, setNegative] = useState('text, watermark, logo, low quality')
+  const [libraryOpen, setLibraryOpen] = useState(false); const [libraryTarget, setLibraryTarget] = useState('')
   const [checkpoint, setCheckpoint] = useState(''); const [family, setFamily] = useState('sdxl'); const [mode, setMode] = useState('txt2img')
   const [size, setSize] = useState('1024x576'); const [profile, setProfile] = useState('balanced'); const [steps, setSteps] = useState(20); const [cfg, setCfg] = useState(6); const [seed, setSeed] = useState(''); const [denoise, setDenoise] = useState(.7)
   const [selected, setSelected] = useState<string | null>(null)
@@ -31,7 +33,7 @@ export function ImageGenerationPanel({ projectId, revision, deck, slide, element
   const key = `${slide.id}:${element.id}`
   useEffect(() => { setPrompt(element.image_prompt || ''); setMode('txt2img') }, [key, element.image_prompt])
   useEffect(() => { if (!checkpoint && status.data?.checkpoints?.length) setCheckpoint(status.data.checkpoints[0]) }, [checkpoint, status.data])
-  useEffect(() => { onPending(open || busy); return () => onPending(false) }, [open, busy, onPending])
+  useEffect(() => { onPending(open || libraryOpen || busy); return () => onPending(false) }, [open, libraryOpen, busy, onPending])
   const task = jobs.data?.find(item => item.id === selected) || jobs.data?.find(active)
   useEffect(() => {
     if (!open || selected) return
@@ -63,8 +65,11 @@ export function ImageGenerationPanel({ projectId, revision, deck, slide, element
   const caps = status.data
   const canStart = element.kind === 'image' && !disabled && !busy && !start.isPending && !!caps?.connected && caps.checkpoints?.includes(checkpoint) && !!caps.workflows?.length && prompt.trim().length >= 3 && validSize(size) && (!seed.trim() || Number.isSafeInteger(Number(seed)) && Number(seed) >= 0)
   return <>
+    {element.kind === 'image' && <><button className="button secondary small image-library-trigger" disabled={disabled || busy} onClick={() => { setLibraryTarget(imageTarget(revision, slide, element)); setLibraryOpen(true) }}>{ru ? 'Выбрать готовое изображение' : 'Choose saved image'}</button>
+      <SavedImagePicker open={libraryOpen} onOpenChange={setLibraryOpen} projectId={projectId} revision={revision} deck={deck} slide={slide} element={element} expected={libraryTarget} disabled={disabled || busy} onApply={onApply}/></>}
     <div className="image-generation-actions"><button className="button secondary small" disabled={disabled} onClick={show}><ImagePlus size={15}/>{element.kind === 'image' ? t.generate : t.jobs}{busy && <Loader2 className="spin" size={14}/>}</button>{element.image_generation && element.image_generation.prompt !== element.image_prompt && <span className="form-help" role="status">{t.promptChanged}</span>}</div>
     <Modal open={open} onOpenChange={setOpen} title={t.title} description={t.help} className="image-generation-modal">
+      {element.kind === 'image' && <button className="button secondary small" disabled={disabled || busy} onClick={() => { setLibraryTarget(imageTarget(revision, slide, element)); setOpen(false); setLibraryOpen(true) }}>{ru ? 'Выбрать готовое изображение' : 'Choose saved image'}</button>}
       {status.isPending ? <p role="status">{t.loading}</p> : <div className="image-connection"><strong>{caps?.mock ? t.mock : 'ComfyUI'}</strong><button className="text-button" disabled={status.isFetching} onClick={() => { api<ImageStatus>('/images/status?refresh=true').then(value => client.setQueryData(['image-status'], value)).catch(error => onError(error.message)) }}>{t.refresh}</button>{caps?.error && <p role="alert">{caps.error}</p>}{status.error && <p role="alert">{status.error.message}</p>}{caps?.gpu?.devices?.map((device, i) => <small key={i}>{device.name} · {(device.vram_free / 1024**3).toFixed(1)} / {(device.vram_total / 1024**3).toFixed(1)} GiB</small>)}{caps?.connected && !caps.checkpoints?.length && <p role="status">{t.noModels}</p>}</div>}
       {element.kind === 'image' && <details className="image-generation-config" open={configOpen} onToggle={event => setConfigOpen(event.currentTarget.open)}><summary>{t.generationSettings}</summary><fieldset className="image-generation-form" disabled={busy || start.isPending || control.isPending || disabled}>
         <label>{t.prompt}<textarea rows={3} minLength={3} maxLength={2000} value={prompt} onChange={event => setPrompt(event.target.value)}/></label>

@@ -43,6 +43,7 @@ export function PresentationEditor(props: Props) {
   const [backgroundScope, setBackgroundScope] = useState('theme')
   const [aiPending, setAiPending] = useState(false)
   const [imagePending, setImagePending] = useState(false)
+  const [imageInstruction, setImageInstruction] = useState('')
   const [fontNotice,setFontNotice]=useState('')
   const fonts = useQuery({ queryKey: ['fonts', projectId], queryFn: () => api<FontAsset[]>(`/projects/${projectId}/assets/fonts`) })
   const fontLoading = useProjectFonts(projectId, value, onError)
@@ -57,6 +58,7 @@ export function PresentationEditor(props: Props) {
   const index = Math.min(selected, value.slides.length - 1)
   const slide = value.slides[index]
   const element = slide.elements.find(el => el.id === selectedId) || slide.elements.find(el => el.role === 'title' && el.kind === 'text') || slide.elements[0]
+  useEffect(() => { setImageInstruction('') }, [projectId, element.id])
   useEffect(() => { setPast([]); setFuture([]) }, [revision, projectId])
   function record() { setPast(previous => [...previous.slice(-39), structuredClone(value)]); setFuture([]) }
   function commit(next: Presentation, remember = true) {
@@ -105,7 +107,7 @@ export function PresentationEditor(props: Props) {
       const source = value.slides.find(item => item.id === slideId)!
       const image = source.elements.find(item => item.id === elementId)!
       return api<{ prompt: string; mock: boolean }>(`/projects/${projectId}/image-prompt`, 'POST', {
-        revision, presentation: value, slide_id: source.id, slide_title: source.title, slide_text: source.elements.filter(item => item.kind === 'text').map(item => item.text).join('\n').slice(0, 2000), instruction: image.image_prompt || '',
+        revision, presentation: value, slide_id: source.id, slide_title: source.title, slide_text: source.elements.filter(item => item.kind === 'text').map(item => item.text).join('\n').slice(0, 2000), previous_prompt: image.image_prompt || '', instruction: imageInstruction,
       })
     },
     onSuccess: (result, target) => {
@@ -268,6 +270,7 @@ export function PresentationEditor(props: Props) {
       {element.kind === 'shape' && <label>{t.fillColor}<input type="color" value={element.fill} onChange={event => patch(element.id, { fill: event.target.value })}/></label>}
       {element.kind === 'connector' && <><p className="form-help">{t.connectionHelp}</p>{(['connector_from', 'connector_to'] as const).map(key => <label key={key}>{key === 'connector_from' ? t.connectionFrom : t.connectionTo}<select value={element[key] || ''} onChange={e => patch(element.id, { [key]: e.target.value })}>{slide.elements.filter(e => e.kind !== 'connector' && e.id !== element[key === 'connector_from' ? 'connector_to' : 'connector_from']).map((e, i) => <option key={e.id} value={e.id}>{e.text.slice(0, 40) || `${t.shape} ${i + 1}`}</option>)}</select></label>)}<label>{t.connectionColor}<input type="color" value={element.color} onChange={e => patch(element.id, { color: e.target.value })}/></label><label>{t.strokeWidth}<input type="number" min={1} max={12} value={element.stroke_width || 3} onChange={e => patch(element.id, { stroke_width: clamp(Number(e.target.value) || 1, 1, 12) })}/></label></>}
       {element.kind === 'image' && <><label>{t.imagePrompt}<textarea rows={5} maxLength={2000} value={element.image_prompt || ''} onChange={event => patch(element.id, { image_prompt: event.target.value })}/></label>
+        <label>{useStudio.getState().language==='ru'?'Задача для картинки (необязательно)':'Image purpose (optional)'}<input maxLength={2000} value={imageInstruction} placeholder={useStudio.getState().language==='ru'?'Какую мысль должна объяснить иллюстрация?':'Which idea should the illustration explain?'} onChange={e=>setImageInstruction(e.target.value)}/></label>
         <p className="form-help">{t.promptHelp}</p><div className="prompt-actions"><button className="button secondary small" onClick={() => prompt.mutate({ slideId: slide.id, elementId: element.id })}>{prompt.isPending ? <Loader2 className="spin" size={15}/> : <Type size={15}/>} {prompt.isPending ? t.generatingPrompt : t.generatePrompt}</button><button className="text-button" disabled={!element.image_prompt?.trim()} onClick={() => navigator.clipboard.writeText(element.image_prompt || '').catch(error => onError(error.message))}>{t.copyPrompt}</button></div><button className="button secondary" onClick={() => chooseImage(element.id)}><ImagePlus size={16}/>{t.replaceImage}</button><p className="image-help">{t.imageHelp}</p><label>{t.imageAlt}<input maxLength={300} value={element.alt || ''} onChange={event => patch(element.id, { alt: event.target.value })}/></label>
         <label>{t.imageFit}<select value={element.object_fit || 'cover'} onChange={event => patch(element.id, { object_fit: event.target.value as 'cover' | 'contain' })}><option value="cover">{t.fitCover}</option><option value="contain">{t.fitContain}</option></select></label>
         {(element.object_fit || 'cover') === 'cover' && <><label>{t.focalX}<input type="range" min={0} max={100} value={element.focal_x ?? 50} onChange={event => patch(element.id, { focal_x: Number(event.target.value) })}/></label><label>{t.focalY}<input type="range" min={0} max={100} value={element.focal_y ?? 50} onChange={event => patch(element.id, { focal_y: Number(event.target.value) })}/></label></>}

@@ -1,5 +1,11 @@
 # API 0.1
 
+Image reuse: `GET /api/projects/{id}/assets/images` lists up to 128 project-owned
+rasters, including unapplied variants and optional `source` provenance. Read-only,
+no generation required. Image-prompt proposals additionally accept optional
+`previous_prompt` separately from the user's new `instruction`; existing callers
+remain valid. See IMAGE_LIBRARY.md for selection and stale-target behavior.
+
 Phase 4.5: opt-in `design.asset_settings.engine="v1"` extends Director runs with
 `mode: manual|automatic|assisted`, an explicitly installed `checkpoint`, bounded
 `steps`, `variants` and hardware `profile`. Legacy/manual remain defaults.
