@@ -1,5 +1,25 @@
 # Implementation status
 
+## Kimi Editorial v1.1 — visual acceptance/integration candidate — 2026-12-06
+
+- Same isolated branch/worktree. Original is now measured under the same probes/gates,
+  wins or remains within a 1.5-point margin; up to three native alternatives are stored.
+  Title/statement/media/metric/diagram intent is explicit. No universal layout winner.
+- Left-aligned process connectors use additive IR 1.17 with React/Chromium parity;
+  no SQLite migration. Closing/media/grouped stacking and repeated-icon dominance were
+  corrected without topic/slide-specific conditions. Qwen pixels were not regenerated.
+- Six final side-by-side benchmarks under `test-results/kimi-design-review-v1.1/`:
+  **45 pages, 147 candidates, 7 original selections, 102 saved alternatives, 0 overflow,
+  0 fallback**. Every final page and side-by-side sheet inspected. See
+  `docs/research/KIMI_DESIGN_V1_1_INTEGRATION.md` for evidence and worse/remaining cases.
+- Checks: focused **12 passed**, full backend **376 passed in 360.90s**, frontend
+  **62 passed**, production build, **27 schemas**. No GPU/model calls. Production-browser
+  smoke/fresh Gemma/A4 renders were not performed and are listed as open acceptance work.
+- Canvas normalization and remaining fixed-coordinate/A4 work are documented. Separate
+  `KIMI_REPRODUCIBILITY.md` records the four authored migration JSON missing from Git,
+  exact hashes and fresh-clone recommendations. Local ignored copies remain necessary
+  until the main team fixes tracking.
+
 ## Independent design review / experimental editorial composition — 2026-12-06
 
 - Branch `experiment/kimi-design-review-v1` from `150294c`, isolated worktree. Added

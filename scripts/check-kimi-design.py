@@ -210,6 +210,23 @@ def contact_sheet(folder, output, label):
     sheet.save(output)
 
 
+def comparison_sheet(baseline_folder, candidate_folder, output, label):
+    baseline = sorted(baseline_folder.glob('*.png'))
+    candidate = sorted(candidate_folder.glob('*.png'))
+    assert len(baseline) == len(candidate)
+    sheet = Image.new('RGB', (1184, len(baseline) * 354), (230, 230, 230))
+    draw = ImageDraw.Draw(sheet)
+    for i, (before, after) in enumerate(zip(baseline, candidate)):
+        y = i * 354 + 22
+        draw.text((8, i * 354 + 5), f'{label} {i + 1:02d} — legacy', fill=(20, 20, 20))
+        draw.text((600, i * 354 + 5), f'{label} {i + 1:02d} — editorial', fill=(20, 20, 20))
+        for x, path in ((8, before), (600, after)):
+            image = Image.open(path).convert('RGB')
+            image.thumbnail((576, 324))
+            sheet.paste(image, (x, y))
+    sheet.save(output)
+
+
 def facts(deck, rows):
     result = []
     for slide, elements in zip(deck.slides, rows):
@@ -248,7 +265,7 @@ def integrity(before, after, artistic=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--source-root', type=Path, required=True)
-    parser.add_argument('--output', type=Path, default=ROOT / 'test-results/kimi-design-review-v1')
+    parser.add_argument('--output', type=Path, default=ROOT / 'test-results/kimi-design-review-v1.1')
     parser.add_argument('--case', choices=CASES)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -266,11 +283,19 @@ def main():
         candidate_rows, candidate_render = render(candidate, target / 'individual-slide-renders', 'candidate', fonts, images)
         contact_sheet(target / 'baseline-individual-slide-renders', target / 'baseline-contact-sheet.png', f'{name} baseline')
         contact_sheet(target / 'individual-slide-renders', target / 'candidate-contact-sheet.png', f'{name} candidate')
+        comparison_sheet(target / 'baseline-individual-slide-renders', target / 'individual-slide-renders',
+            target / 'comparison-contact-sheet.png', name)
         baseline_facts = facts(baseline, baseline_rows)
         candidate_facts = facts(candidate, candidate_rows)
         quality = {'version': '1.0', 'case': name, 'integrity': 'passed', 'baseline': baseline_facts, 'candidate': candidate_facts,
             'selected_strategies': [r['selected_strategy'] for r in report['slides']],
             'candidate_scores': [r.get('score') for r in report['slides']], 'fallbacks': report['fallbacks'],
+            'source_intents': [r.get('source_intent') for r in report['slides']],
+            'selection_reasons': [r.get('selection_reason') for r in report['slides']],
+            'original_selected': sum(r['selected_strategy'] == 'original' for r in report['slides']),
+            'saved_alternatives': [len(r.get('alternatives', [])) for r in report['slides']],
+            'left_anchored_process_slides': [r['slide_position'] for r in report['slides']
+                if any(e.kind == 'connector' and e.connector_anchor == 'left' for e in candidate.slides[r['slide_position'] - 1].elements)],
             'baseline_design_checks': check_design(baseline, profile_from_deck(baseline), images),
             'candidate_design_checks': check_design(candidate, profile_from_deck(candidate), images),
             'manual_visual_review': {'status': 'pending', 'individual_pages': len(candidate.slides), 'whole_deck': False},

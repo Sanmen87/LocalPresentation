@@ -5,7 +5,11 @@ checkpointed measured editorial stage before QA. It requires semantic design,
 Composition v2, Typography v2 and Art v1; the default remains `legacy`. The stage
 uses no additional model/GPU calls, retains native IR and falls back per slide when
 no candidate passes hard checks. `GET /api/runs/{id}/visual` returns
-`experimental_design_report`. See KIMI_EXPERIMENTAL_COMPOSITION.md.
+`experimental_design_report`. Kimi Editorial v1.1 also measures the original slide as
+`original`, preserves it when no meaningful improvement is found, records source intent
+and stores up to three native IR alternatives per slide. Vertical processes may use
+additive IR 1.17 `connector_anchor='left'`; legacy connectors remain `auto`. See
+KIMI_EXPERIMENTAL_COMPOSITION.md.
 
 Image reuse: `GET /api/projects/{id}/assets/images` lists up to 128 project-owned
 rasters, including unapplied variants and optional `source` provenance. Read-only,

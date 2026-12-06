@@ -1,5 +1,7 @@
 # Kimi Design Review v1 — сравнительный отчёт
 
+Следующая acceptance/integrация версия: [KIMI_DESIGN_V1_1_INTEGRATION.md](KIMI_DESIGN_V1_1_INTEGRATION.md). Ниже сохранён исторический v1 результат без перезаписи его измерений.
+
 ## 1. Итог и независимая оценка
 
 Эксперимент реализован, а не остановлен на рекомендациях. Выбран отдельный `kimi-editorial-v1`: deterministic editorial geometry + существующие Chromium measurements + прежние hard gates + компонентный soft quality report. Production остаётся на `legacy`; без явного флага новый код не входит в workflow.

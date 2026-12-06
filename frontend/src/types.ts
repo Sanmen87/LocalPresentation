@@ -57,7 +57,7 @@ export interface Element {
   image_generation?: ImageGeneration | null;
   image_media?: ImageMedia | null;
   effects?: BlockEffects | null;
-  connector_from?: string | null; connector_to?: string | null; stroke_width?: number;
+  connector_from?: string | null; connector_to?: string | null; connector_anchor?: 'auto' | 'left' | 'center'; stroke_width?: number;
   ai?: AITrace | null;
 }
 export interface AITrace { provider: 'mock' | 'lmstudio' | 'ollama' | 'comfyui'; model: string; instruction: string; created_at: string }

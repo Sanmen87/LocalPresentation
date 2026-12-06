@@ -1,12 +1,10 @@
 """Explainable visual heuristics; numeric scores never replace rendered review."""
 from __future__ import annotations
-import math
 
-CANVAS = 1280 * 720
 WEIGHTS = {
-    'hierarchy': .16, 'focal_scale': .17, 'optical_balance': .12, 'grouping': .13,
-    'line_length': .12, 'alignment': .08, 'space_quality': .08,
-    'media_integration': .07, 'restraint': .04, 'deck_rhythm': .03,
+    'hierarchy': .14, 'focal_scale': .14, 'optical_balance': .10, 'grouping': .11,
+    'line_length': .10, 'alignment': .07, 'space_quality': .06,
+    'media_integration': .06, 'restraint': .04, 'deck_rhythm': .02, 'intent_fit': .16,
 }
 
 
@@ -22,22 +20,38 @@ def assess(slide, measurements, plan, gate, previous=None):
     images = [e for e in slide.elements if e.kind == 'image']
     icons = [e for e in slide.elements if e.kind == 'icon']
     strategy = plan['strategy']
+    intent = plan['intent']
     dominant = [e for e in texts if e.text_style and e.text_style.dominant]
-    ordinary = [e.font_size for e in texts if e not in dominant]
+    dominant_bodies = [e for e in bodies if e in dominant]
     focus_size = max((e.font_size for e in dominant), default=title.font_size if title else 0)
-    hierarchy_ratio = focus_size / max(24, max(ordinary, default=28))
-    if strategy.startswith(('statement', 'closing', 'cover', 'media-hero')):
-        hierarchy = min(1, max(0, (hierarchy_ratio - .95) / .8))
-        target_size = 68 if not strategy.startswith('cover') else 76
-        focal_scale = min(1, focus_size / target_size)
-    elif strategy.startswith('process'):
-        diagram = [e for e in slide.elements if e.shape_purpose in ('diagram_node', 'semantic_container')]
-        area = sum(e.width * e.height for e in diagram) / CANVAS
-        focal_scale = min(1, area / .28) * min(1, max((e.width for e in icons), default=48) / 48)
-        hierarchy = min(1, (title.font_size if title else 48) / 48)
+    title_size = title.font_size if title else 0
+    body_size = max((e.font_size for e in bodies), default=28)
+    canvas_area = plan['canvas_width'] * plan['canvas_height']
+    media_area = sum(gate.get('alpha_geometry', {}).get(str(e.id), {}).get('visible_pixels', e.width * e.height) for e in images)
+    media_fraction = media_area / canvas_area
+    diagram = [e for e in slide.elements if e.shape_purpose in ('diagram_node', 'semantic_container')]
+    diagram_fraction = sum(e.width * e.height for e in diagram) / canvas_area
+    metric = next((e for e in bodies if e.text_style and e.text_style.role == 'metric'), None)
+    if intent == 'title-first':
+        focal_scale = min(1, title_size / 76)
+        hierarchy = min(1, title_size / max(1, body_size) / 1.35)
+        intent_fit = .5 * min(1, title_size / 64) + .3 * int(title in dominant) + .2 * int(not dominant_bodies)
+    elif intent == 'metric-first':
+        focal_scale = min(1, (metric.font_size if metric else focus_size) / 96)
+        hierarchy = 1 if metric in dominant else .5
+        intent_fit = .6 * focal_scale + .4 * int(metric in dominant)
+    elif intent == 'media-first':
+        focal_scale = min(1, media_fraction / .35)
+        hierarchy = 1 if images else 0
+        intent_fit = min(1, media_fraction / .30)
+    elif intent == 'diagram-first':
+        focal_scale = min(1, diagram_fraction / .28) * min(1, max((e.width for e in icons), default=48) / 48)
+        hierarchy = min(1, title_size / 48)
+        intent_fit = .7 * min(1, diagram_fraction / .22) + .3 * min(1, max((e.width for e in icons), default=48) / 48)
     else:
-        focal_scale = min(1, (title.font_size if title else 48) / 48)
-        hierarchy = min(1, max(.65, hierarchy_ratio / 1.25))
+        focal_scale = min(1, focus_size / 68)
+        hierarchy = min(1, max(0, (body_size / max(24, title_size) - .8) / .5))
+        intent_fit = .5 * min(1, focus_size / 56) + .3 * int(bool(dominant_bodies)) + .2 * min(1, body_size / max(24, title_size))
     masses = []
     for e in texts:
         row = rows[str(e.id)]
@@ -52,9 +66,12 @@ def assess(slide, measurements, plan, gate, previous=None):
     total_mass = sum(m[2] for m in masses)
     center_x = sum(x * m for x, _, m in masses) / max(1, total_mass)
     center_y = sum(y * m for _, y, m in masses) / max(1, total_mass)
-    target_x = 500 if strategy in ('media-hero-right', 'media-support-right') else 780 if strategy in ('media-hero-left', 'media-support-left') else 640
-    optical_balance = max(0, 1 - abs(center_x - target_x) / 520)
-    if 190 <= center_y <= 540: optical_balance = min(1, optical_balance + .1)
+    if strategy == 'original': target_x = plan['canvas_width'] / 2
+    elif strategy in ('media-hero-right', 'media-support-right'): target_x = plan['canvas_width'] * .39
+    elif strategy in ('media-hero-left', 'media-support-left', 'media-stacked-left'): target_x = plan['canvas_width'] * .61
+    else: target_x = plan['canvas_width'] / 2
+    optical_balance = max(0, 1 - abs(center_x - target_x) / (plan['canvas_width'] * .41))
+    if plan['canvas_height'] * .26 <= center_y <= plan['canvas_height'] * .75: optical_balance = min(1, optical_balance + .1)
     line_scores = []
     for e in texts:
         row = rows[str(e.id)]
@@ -90,8 +107,7 @@ def assess(slide, measurements, plan, gate, previous=None):
     grouping = _average(group_scores)
     alignment = _average(align_scores)
     painted_text = sum(rows[str(e.id)].get('painted_area', 0) for e in texts)
-    media_area = sum(alpha.get(str(e.id), {}).get('visible_pixels', e.width * e.height) for e in images)
-    occupied = (painted_text + media_area + sum(e.width * e.height * .5 for e in icons)) / CANVAS
+    occupied = (painted_text + media_area + sum(e.width * e.height * .5 for e in icons)) / canvas_area
     if strategy.startswith(('statement', 'closing')) and not images: low, high = .025, .34
     elif strategy.startswith('cover') and not images: low, high = .025, .32
     elif images: low, high = .08, .72
@@ -100,24 +116,32 @@ def assess(slide, measurements, plan, gate, previous=None):
     if not images:
         media_integration = 1
     else:
-        area = media_area / CANVAS
-        desired = .30 if strategy.startswith('media-hero') else .08
-        media_integration = min(1, area / desired)
+        desired = .30 if intent == 'media-first' or strategy.startswith('media-hero') else .08
+        required = max(desired, plan.get('original_media_area', 0) * .9)
+        media_integration = min(1, media_fraction / required) if required else 1
     painted = [e for e in slide.elements if e.shape_purpose in ('semantic_container', 'diagram_node') and e.container_style != 'plain']
     restraint = .9 if painted and strategy.endswith('panels') else .82 if painted else 1
-    repeated = bool(previous and previous == strategy)
-    deck_rhythm = .82 if repeated and slide.semantic_kind not in ('comparison', 'process') else 1
+    previous = previous if isinstance(previous, dict) else {}
+    repeated = bool(previous.get('strategy') and previous.get('strategy') == strategy)
+    previous_icons = set(previous.get('icons', []))
+    current_icons = {e.icon_id for e in icons}
+    repeated_icons = previous_icons & current_icons
+    quiet = set(plan.get('quiet_icons', []))
+    icon_penalty = .1 * len(repeated_icons) if not quiet else .04 * len(repeated_icons)
+    deck_rhythm = (.82 if repeated and slide.semantic_kind not in ('comparison', 'process') else 1) * max(.7, 1 - icon_penalty)
     components = {
         'hierarchy': hierarchy, 'focal_scale': focal_scale, 'optical_balance': optical_balance,
         'grouping': grouping, 'line_length': line_length, 'alignment': alignment,
         'space_quality': space_quality, 'media_integration': media_integration,
-        'restraint': restraint, 'deck_rhythm': deck_rhythm,
+        'restraint': restraint, 'deck_rhythm': deck_rhythm, 'intent_fit': intent_fit,
     }
     score = round(100 * sum(components[k] * WEIGHTS[k] for k in WEIGHTS), 3)
     return {
         'score': score, 'components': {k: round(v, 4) for k, v in components.items()},
-        'weights': WEIGHTS, 'strategy': strategy, 'visual_mass_center': [round(center_x, 2), round(center_y, 2)],
+        'weights': WEIGHTS, 'strategy': strategy, 'intent': intent,
+        'visual_mass_center': [round(center_x, 2), round(center_y, 2)],
         'occupied_fraction': round(occupied, 4), 'focus_font_size': focus_size,
+        'media_area_fraction': round(media_fraction, 4), 'repeated_icons': sorted(repeated_icons),
         'interpretation': 'Measured geometry plus design heuristics; not a proof of artistic quality. Inspect the actual render.',
     }
 

@@ -21,8 +21,9 @@ export function connectorPoints(edge: Element, elements: Element[]) {
     const x2 = dx >= 0 ? b.x : b.x + b.width, y2 = b.y + b.height / 2, mid = (x1 + x2) / 2
     return `${x1},${y1} ${mid},${y1} ${mid},${y2} ${x2},${y2}`
   }
-  const x1 = a.x + a.width / 2, y1 = dy >= 0 ? a.y + a.height : a.y
-  const x2 = b.x + b.width / 2, y2 = dy >= 0 ? b.y : b.y + b.height, mid = (y1 + y2) / 2
+  const left = edge.connector_anchor === 'left'
+  const x1 = left ? a.x : a.x + a.width / 2, y1 = dy >= 0 ? a.y + a.height : a.y
+  const x2 = left ? b.x : b.x + b.width / 2, y2 = dy >= 0 ? b.y : b.y + b.height, mid = (y1 + y2) / 2
   return `${x1},${y1} ${x1},${mid} ${x2},${mid} ${x2},${y2}`
 }
 

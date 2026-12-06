@@ -1,4 +1,4 @@
-# Kimi Editorial Composition v1 — experimental, opt-in
+# Kimi Editorial Composition v1.1 — experimental, opt-in
 
 ## Scope
 
@@ -24,6 +24,25 @@ The implementation addresses the audited fixed title/content bands, small statem
 The default is `legacy`. Enabling the experiment without Composition v2, Typography v2 and Art v1 returns 409. Deck Director and visual asset orchestration remain optional and retain their own prerequisites.
 
 The experiment runs as the checkpointed `experimental_design` stage immediately before QA, after `media_compose` when assets are enabled. `GET /api/runs/{id}/visual` exposes `experimental_design_report`. No UI control was added for this research-only API flag.
+
+## Version 1.1 acceptance changes
+
+- The unmodified source is an `original` candidate in the same browser batch and under
+  the same hard gates. It wins outright or is retained when the best editorial score is
+  less than 1.5 points higher. This margin is a conservative selection rule, not a claim
+  of perceptual equivalence.
+- Source intent is classified as title-first, statement-first, media-first, metric-first
+  or diagram-first from the frozen composition/text/media structure. `intent_fit` affects
+  ranking, and title/question is no longer converted universally into statement emphasis.
+- Each slide report stores up to three high-scoring/Pareto native IR alternatives,
+  including the original when useful. There is intentionally no apply endpoint yet.
+- Left-anchored vertical processes use IR 1.17 with matching React/Chromium routing.
+- Hero media uses a 608px full-height slot; supporting media uses 432×432. Grouped media
+  also has a stacked alternative to avoid narrow columns and mid-word wrapping.
+- Repeated non-process icons become quieter instead of forcing unrelated icon IDs.
+  This reduces their visual dominance but does not pretend to create semantic diversity.
+- Experimental CTA preferred size is at least 68px before measured length adjustment;
+  the frozen production policy is not mutated.
 
 ## Algorithm
 
@@ -58,12 +77,12 @@ With the existing environment and installed Chromium:
 ```bash
 python scripts/check-kimi-design.py \
   --source-root /path/to/LocalPresentation/test-results \
-  --output test-results/kimi-design-review-v1
+  --output test-results/kimi-design-review-v1.1
 ```
 
 The script covers educational, technical and corporate paired decks, the 12-slide existing-media/alpha deck, a free artistic variant with actual local Trebuchet MS Bold/Arial faces, and the held-out backup-verification story. It writes baseline/candidate PDF, individual PNG, contact sheets, source/result IR, layout decisions, quality and performance reports per case. It performs zero model/GPU/network calls.
 
-The current evidence archive is in ignored `test-results/kimi-design-review-v1/`; generated artifacts are not committed. See [research/KIMI_DESIGN_REPORT.md](research/KIMI_DESIGN_REPORT.md) for actual results, visual review and cases where the experiment is not better.
+The v1.1 evidence archive is in ignored `test-results/kimi-design-review-v1.1/`; v1 remains separately retained. Generated artifacts are not committed. Every case includes a `comparison-contact-sheet.png` with legacy left/editorial right. See [research/KIMI_DESIGN_V1_1_INTEGRATION.md](research/KIMI_DESIGN_V1_1_INTEGRATION.md) for actual results, visual review and cases where the experiment is not better.
 
 ## Known limits
 

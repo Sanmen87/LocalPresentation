@@ -17,14 +17,16 @@ def input_hash(slide, policy):
 
 
 def choose_slide(deck, source, position, image_loader=None, font_loader=None, policy=None, previous=None, capture=None):
-    policy = policy or (TypographyPolicy.model_validate_json(deck.generation['typography_policy'])
-        if deck.generation.get('typography_policy') else default_policy())
+    policy = (policy or (TypographyPolicy.model_validate_json(deck.generation['typography_policy'])
+        if deck.generation.get('typography_policy') else default_policy())).model_copy(deep=True)
+    cta = policy.roles['call_to_action']
+    cta.preferred = max(cta.preferred, 68)
     started = time.perf_counter()
     cpu = time.process_time()
     candidates, plans, reports, failures = [], [], [], []
     for strategy in strategies(source, position, len(deck.slides)):
         try:
-            candidate, plan = prepare(source, strategy, position, len(deck.slides), policy)
+            candidate, plan = prepare(source, strategy, position, len(deck.slides), policy, previous)
             if image_loader:
                 from app.alpha_geometry import fit_visible
                 for image in [e for e in candidate.elements if e.kind == 'image']:
@@ -32,7 +34,7 @@ def choose_slide(deck, source, position, image_loader=None, font_loader=None, po
             candidate = Slide.model_validate(candidate.model_dump(mode='json'))
             candidates.append(candidate)
             plans.append(plan)
-            reports.append({'strategy': strategy, 'valid': False, 'critical': ['not_measured'], 'spec': candidate.composition.model_dump(mode='json')})
+            reports.append({'strategy': strategy, 'valid': False, 'critical': ['not_measured'], 'spec': candidate.composition.model_dump(mode='json') if candidate.composition else None})
         except ValueError as error:
             failures.append({'strategy': strategy, 'valid': False, 'critical': ['geometry_validation'], 'error': str(error)[:500]})
     summary = {'version': VERSION, 'input_sha256': input_hash(source, policy), 'slide_id': str(source.id),
@@ -70,8 +72,22 @@ def choose_slide(deck, source, position, image_loader=None, font_loader=None, po
             warning='No experimental candidate passed the existing hard gates; original slide retained.')
         return source.model_copy(deep=True), summary
     _, _, selected, selected_report = max(valid, key=lambda item: (item[0], -item[1]))
-    summary.update(fallback=False, selected_strategy=selected_report['strategy'], selected=selected.composition.model_dump(mode='json'),
-        score=selected_report['score'], quality=selected_report['quality'])
+    original = next((item for item in valid if item[3]['strategy'] == 'original'), None)
+    selection_reason = 'highest_measured_editorial_score'
+    if selected_report['strategy'] == 'original':
+        selection_reason = 'original_highest_score'
+    elif original and selected_report['score'] < original[3]['score'] + 1.5:
+        _, _, selected, selected_report = original
+        selection_reason = 'original_preserved_without_meaningful_score_improvement'
+    alternatives = []
+    for score, _, candidate, report in sorted(valid, key=lambda item: item[0], reverse=True):
+        if not alternatives or report['strategy'] == 'original' or report.get('pareto'):
+            alternatives.append({'strategy': report['strategy'], 'score': score, 'quality': report['quality'],
+                'slide': candidate.model_dump(mode='json')})
+        if len(alternatives) == 3: break
+    summary.update(fallback=False, selected_strategy=selected_report['strategy'], selected=selected.composition.model_dump(mode='json') if selected.composition else None,
+        score=selected_report['score'], quality=selected_report['quality'], selection_reason=selection_reason,
+        source_intent=selected_report['quality']['intent'], alternatives=alternatives)
     return Slide.model_validate(selected.model_dump(mode='json')), summary
 
 
@@ -91,7 +107,8 @@ def redesign(deck, image_loader=None, font_loader=None, capture=None):
     for index, source in enumerate(original.slides):
         selected, report = choose_slide(result, source, index, image_loader, font_loader, policy, previous, capture)
         result.slides[index] = selected
-        previous = report['selected_strategy']
+        previous = {'strategy': report['selected_strategy'], 'intent': report.get('source_intent'),
+            'icons': [e.icon_id for e in selected.elements if e.kind == 'icon']}
         reports.append(report)
     result.generation['experimental_design_version'] = VERSION
     return result, {'version': VERSION, 'slides': reports, 'candidate_count': sum(r['candidate_count'] for r in reports),

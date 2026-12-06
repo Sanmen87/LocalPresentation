@@ -103,7 +103,7 @@ class Pipeline:
                             run.artifacts.update(composition_version='2.1',typography_version='2.0',typography_policy=policy(project.brief.get('typography_profile','educational')).model_dump(mode='json'))
                     if project.brief.get('art_direction_engine')=='v1':run.artifacts.update(composition_version='2.2',art_direction_version='1.0')
                     if project.brief.get('deck_director')=='v1':run.artifacts['deck_director_version']='1.0'
-                    if project.brief.get('experimental_design')=='kimi-editorial-v1':run.artifacts['experimental_design_version']='kimi-editorial-v1'
+                    if project.brief.get('experimental_design')=='kimi-editorial-v1':run.artifacts['experimental_design_version']='kimi-editorial-v1.1'
                     if project.brief.get('asset_settings',{}).get('engine')=='v1':run.artifacts['visual_assets_version']='1.0'
                     if project.brief.get('asset_settings',{}).get('engine')=='v2':run.artifacts['visual_assets_version']='2.0'
                     if project.brief['style'] != 'custom': run.stage = 'visual'
@@ -531,7 +531,11 @@ class Pipeline:
                     deck=Presentation.model_validate(artifacts['compose'])
                     typography_policy=TypographyPolicy.model_validate(artifacts['typography_policy'])
                     saved=artifacts.setdefault('experimental_design_partial',[])
-                    previous=saved[-1]['report']['selected_strategy'] if saved else None
+                    previous=None
+                    if saved:
+                        last=saved[-1];last_slide=Slide.model_validate(last['slide'])
+                        previous={'strategy':last['report']['selected_strategy'],'intent':last['report'].get('source_intent'),
+                            'icons':[e.icon_id for e in last_slide.elements if e.kind=='icon']}
                     for index in range(len(saved),len(deck.slides)):
                         source=deck.slides[index]
                         result,layout_report=await asyncio.to_thread(choose_slide,deck,source,index,
@@ -539,7 +543,8 @@ class Pipeline:
                         deck.slides[index]=result
                         saved.append({'input':source.model_dump(mode='json'),'input_sha256':input_hash(source,typography_policy),
                             'slide':result.model_dump(mode='json'),'report':layout_report})
-                        previous=layout_report['selected_strategy'];checkpoint()
+                        previous={'strategy':layout_report['selected_strategy'],'intent':layout_report.get('source_intent'),
+                            'icons':[e.icon_id for e in result.elements if e.kind=='icon']};checkpoint()
                     for index,entry in enumerate(saved):
                         source=Slide.model_validate(entry['input'])
                         if entry['input_sha256']!=input_hash(source,typography_policy):raise ValueError('Experimental design checkpoint input changed')

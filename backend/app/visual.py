@@ -189,8 +189,11 @@ def connector_points(element, elements):
         x2, y2 = (b.x if dx >= 0 else b.x + b.width), b.y + b.height / 2
         mid = (x1 + x2) / 2
         return f'{x1},{y1} {mid},{y1} {mid},{y2} {x2},{y2}'
-    x1, y1 = a.x + a.width / 2, (a.y + a.height if dy >= 0 else a.y)
-    x2, y2 = b.x + b.width / 2, (b.y if dy >= 0 else b.y + b.height)
+    left = element.connector_anchor == 'left'
+    x1 = a.x if left else a.x + a.width / 2
+    y1 = a.y + a.height if dy >= 0 else a.y
+    x2 = b.x if left else b.x + b.width / 2
+    y2 = b.y if dy >= 0 else b.y + b.height
     mid = (y1 + y2) / 2
     return f'{x1},{y1} {x1},{mid} {x2},{mid} {x2},{y2}'
 

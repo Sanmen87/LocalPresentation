@@ -1,5 +1,16 @@
 # Presentation IR
 
+## IR 1.17: experimental left-anchored vertical connectors
+
+Kimi Editorial v1.1 may set `connector_anchor='left'` on a connector. Vertical routing
+then uses the left edge of both endpoint nodes, aligning the connection with their
+icon spine. `auto` remains the default and preserves legacy edge-center routing;
+`center` is an explicit equivalent for future typed use. React and standalone Chromium
+use the same rule. IR 1.15/1.16 documents remain valid; using `left` promotes the JSON
+header to 1.17. This is an additive Pydantic/TypeScript/JSON Schema contract only: no
+SQLite migration or rewrite of existing decks is required. Arbitrary canvas dimensions
+remain unsupported by production IR.
+
 Phase 4.5 retains IR **1.15**, Composition **2.2** and SQLite migration **0020**.
 Versioned AssetPlan/imagery snapshots and execution evidence live in existing
 generation/run metadata. Final images use native editable image elements with

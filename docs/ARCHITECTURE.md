@@ -7,7 +7,10 @@ composer after semantic/artistic composition and any final media composition. It
 `experimental_design` stage uses content-aware native geometry, existing Chromium
 probes/hard gates and explainable visual components, with per-slide checkpoints and
 safe fallback. It requires the existing v2/v2/v1 design stack and does not replace
-legacy production paths, IR versions, GPU ownership or providers. See
+legacy production paths, IR versions, GPU ownership or providers. Version 1.1 compares
+the original under the same probes/gates, preserves it within a 1.5-point improvement
+margin, records intent and up to three native alternatives, and uses additive IR 1.17
+only for left-anchored vertical process connectors. See
 [KIMI_EXPERIMENTAL_COMPOSITION.md](KIMI_EXPERIMENTAL_COMPOSITION.md).
 
 Phase 4.5 adds opt-in AssetPlan 1.0 / execution VisualResource 1.1. Existing

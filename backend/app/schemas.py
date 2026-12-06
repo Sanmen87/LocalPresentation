@@ -282,6 +282,7 @@ class Element(Schema):
     ai: AITrace | None = None
     connector_from: UUID | None = None
     connector_to: UUID | None = None
+    connector_anchor: Literal['auto','left','center'] = 'auto'
     stroke_width: int = Field(default=3, ge=1, le=12)
     image_generation: ImageGeneration|QwenImageGeneration|ProviderImageGeneration|None=None
     image_media:ImageMedia|None=None
@@ -312,8 +313,8 @@ class Element(Schema):
                 raise ValueError('A connector needs two distinct endpoint elements')
             if self.text:
                 raise ValueError('Use a separate editable text element for connector labels')
-        elif self.connector_from or self.connector_to:
-            raise ValueError('Only connectors may reference endpoints')
+        elif self.connector_from or self.connector_to or self.connector_anchor != 'auto':
+            raise ValueError('Only connectors may reference endpoints or a routing anchor')
         if self.x + self.width > 1280 or self.y + self.height > 720:
             raise ValueError("Element is outside the canvas")
         if self.kind == "text" and not self.text.strip():
@@ -357,7 +358,7 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.15","1.16"] = "1.15"
+    schema_version: Literal["1.15","1.16","1.17"] = "1.15"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
@@ -380,6 +381,7 @@ class Presentation(Schema):
         if len(ids) != len(set(ids)):
             raise ValueError("Slide and element IDs must be unique")
         if any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
+        if any(e.connector_anchor=='left' for s in self.slides for e in s.elements):self.schema_version='1.17'
         return self
 
 

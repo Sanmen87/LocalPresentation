@@ -1073,6 +1073,16 @@
           "default": null,
           "title": "Connector To"
         },
+        "connector_anchor": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "left",
+            "center"
+          ],
+          "title": "Connector Anchor",
+          "type": "string"
+        },
         "stroke_width": {
           "default": 3,
           "maximum": 12,
@@ -2319,7 +2329,8 @@
       "default": "1.15",
       "enum": [
         "1.15",
-        "1.16"
+        "1.16",
+        "1.17"
       ],
       "title": "Schema Version",
       "type": "string"

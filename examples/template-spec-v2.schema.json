@@ -911,6 +911,16 @@
           "default": null,
           "title": "Connector To"
         },
+        "connector_anchor": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "left",
+            "center"
+          ],
+          "title": "Connector Anchor",
+          "type": "string"
+        },
         "stroke_width": {
           "default": 3,
           "maximum": 12,
