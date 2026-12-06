@@ -264,7 +264,7 @@ def create_app(settings: Settings | None = None):
             candidate,tool_trace,design_checks=result;candidate.ai=trace
             old={e.id:e for e in slide.elements}
             for e in candidate.elements:
-                if e.id not in old or e!=old[e.id]:e.ai=trace
+                if (e.id not in old or e!=old[e.id]) and not (e.protection and e.protection.content):e.ai=trace
         else:candidate = proposal(slide, check_requested_scope(payload, update.instruction, result), update.element_id, trace, theme=update.presentation.theme)
         updated_deck = update.presentation.model_copy(deep=True)
         updated_deck.slides = [candidate if item.id == candidate.id else item for item in updated_deck.slides]
