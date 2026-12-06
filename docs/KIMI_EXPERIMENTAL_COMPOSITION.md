@@ -1,5 +1,12 @@
 # Kimi Editorial Composition v1.1 — experimental, opt-in
 
+Phase 4.6.3 records `kimi-editorial-v1.1-stable.1`, preserving the same opt-in
+flag and legacy default. It adds shared per-ID preservation gates and explicit
+optional IR 1.18 object protection, and fixes upstream measured timeline rows.
+Completed old native IR stays readable; old partial Editorial versions still
+require their pinned implementation. See `PRESENTATION_IR.md` for protection
+scope and `research/PHASE_4_6_3_PLAN.md` for the stabilization plan.
+
 ## Scope
 
 `kimi-editorial-v1` is a separate measured editorial workflow on top of the existing semantic/artistic native IR. It is not a replacement for Composition v2, Adaptive Typography, Art Direction, Deck Director or image providers.

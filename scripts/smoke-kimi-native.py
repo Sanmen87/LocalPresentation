@@ -1,5 +1,5 @@
 """Owned native-editor/import/export acceptance; existing pixels/fonts only."""
-import copy,hashlib,io,json,os,re,sys
+import argparse,copy,hashlib,io,json,os,re,sys
 from pathlib import Path
 import httpx
 from PIL import Image
@@ -16,8 +16,12 @@ def write(name,value):(OUT/name).write_text(json.dumps(value,ensure_ascii=False,
 def points(value):return [float(x) for x in re.split(r'[ ,]+',value)]
 
 def main():
+    global OUT
+    parser=argparse.ArgumentParser();parser.add_argument('--phase463',action='store_true');args=parser.parse_args()
+    if args.phase463:OUT=ROOT/'test-results/integration-stabilization/web-native';OUT.mkdir(parents=True,exist_ok=True)
+    name='QA Phase 4.6.3 Native assets' if args.phase463 else 'QA Phase 4.6.2 Native assets'
     statepath=OUT/'state.json';state=read(statepath) if statepath.exists() else {}
-    source_root=ROOT/'test-results/kimi-independent-review/integrated-replay'
+    source_root=ROOT/('test-results/integration-stabilization/benchmarks' if args.phase463 else 'test-results/kimi-independent-review/integrated-replay')
     with httpx.Client(base_url='http://127.0.0.1:8080/api',timeout=120,trust_env=False) as c:
         def api(method,path,**kw):
             if method in ('PUT','DELETE','PATCH') or method=='POST' and path.startswith('/projects/'):
@@ -25,11 +29,11 @@ def main():
             r=c.request(method,path,**kw);r.raise_for_status();return r.json()
         def save():write('state.json',state)
         if not state:
-            p=api('POST','/projects',json=dict(name='QA Phase 4.6.2 Native assets',topic='Archived native cutout and left-anchored connectors',slide_count=2,style='midnight'))
+            p=api('POST','/projects',json=dict(name=name,topic='Archived native cutout and left-anchored connectors',slide_count=2,style='midnight'))
             state={'project_id':p['id'],'fonts':{},'images':{}};save()
-        pid=state['project_id'];p=api('GET','/projects/'+pid);assert p['brief']['name']=='QA Phase 4.6.2 Native assets'
+        pid=state['project_id'];p=api('GET','/projects/'+pid);assert p['brief']['name']==name
         if not state.get('imported'):
-            media=read(ROOT/'test-results/kimi-independent-review/additional/user-objects-qwen/candidate-ir.json')
+            media=read(ROOT/('test-results/integration-stabilization/additional/user-objects-qwen/candidate-ir.json' if args.phase463 else 'test-results/kimi-independent-review/additional/user-objects-qwen/candidate-ir.json'))
             technical=read(source_root/'technical/candidate-ir.json')
             deck=copy.deepcopy(media);deck['project_id']=pid;deck['slides'].append(technical['slides'][3]);deck['schema_version']='1.17'
             manifest={**json.loads(media['generation']['font_manifest']),**json.loads(technical['generation']['font_manifest'])}
@@ -69,6 +73,12 @@ def main():
             title=next(e for e in deck['slides'][0]['elements'] if e['kind']=='text' and e['role']=='title')
             page.locator('.canvas-stage [data-element-id="'+title['id']+'"]').click()
             text=page.locator('#element-text');expect(text).to_have_value(title['text'])
+            if args.phase463:
+                layout=page.get_by_role('checkbox',name='Положение и размер',exact=True)
+                expect(layout).not_to_be_checked();layout.check()
+                page.get_by_role('button',name='Отменить действие',exact=True).click();expect(layout).not_to_be_checked()
+                page.get_by_role('button',name='Повторить действие',exact=True).click();expect(layout).to_be_checked()
+                page.get_by_role('button',name='Отменить действие',exact=True).click();expect(layout).not_to_be_checked()
             text.fill(title['text']+' QA');page.get_by_role('button',name='Отменить действие',exact=True).click();expect(text).to_have_value(title['text'])
             page.get_by_role('button',name='Повторить действие',exact=True).click();expect(text).to_have_value(title['text']+' QA')
             page.get_by_role('button',name='Отменить действие',exact=True).click();expect(text).to_have_value(title['text'])
@@ -83,7 +93,7 @@ def main():
         assert len(PdfReader(io.BytesIO((OUT/'presentation.pdf').read_bytes())).pages)==2
         for index,s in enumerate(deck['slides']):(OUT/f'slide-{index+1:02}.png').write_bytes(c.get(f'/projects/{pid}/slides/{s["id"]}/preview.png').raise_for_status().content)
         same=api('GET','/projects/'+pid)['presentation']==deck;assert same
-        write('verification.json',dict(native_alpha_pixels_preserved=True,existing_qwen_no_generation=True,react_chromium_connector_parity=True,undo_redo=True,reload=True,pdf_pages=2,mobile_width=390,console_errors=errors,source_ir_unchanged_after_undo=same,model_calls=0,gpu_calls=0))
+        write('verification.json',dict(native_alpha_pixels_preserved=True,existing_qwen_no_generation=True,react_chromium_connector_parity=True,undo_redo=True,reload=True,pdf_pages=2,mobile_width=390,console_errors=errors,source_ir_unchanged_after_undo=same,explicit_protection_undo_redo=args.phase463,model_calls=0,gpu_calls=0))
         print('Native asset/editor/undo/connector/PDF checks passed',flush=True)
 
 if __name__=='__main__':main()

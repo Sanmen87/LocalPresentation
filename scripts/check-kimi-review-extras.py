@@ -2,11 +2,11 @@
 
 Real Chromium measurement/export, no model/scheduler/production database.
 """
-import copy,json,sys
+import argparse,copy,json,sys
 from pathlib import Path
 from uuid import uuid5,NAMESPACE_URL
 ROOT=Path(__file__).resolve().parents[1];sys.path[:0]=[str(ROOT/'backend'),str(ROOT/'scripts')]
-from app.schemas import Element,Slide,ArtisticCompositionSpec,BlockEffects
+from app.schemas import Element,Slide,ArtisticCompositionSpec,BlockEffects,ObjectProtection
 from app.typography_contracts import TextStyle
 from app.experimental_engine import redesign
 from app.core import write_json
@@ -15,7 +15,8 @@ spec=importlib.util.spec_from_file_location('paired',ROOT/'scripts/check-kimi-de
 
 def uid(name):return uuid5(NAMESPACE_URL,'localpresentation:phase4.6.2:'+name)
 def main():
-    out=ROOT/'test-results/kimi-independent-review/additional';out.mkdir(parents=True,exist_ok=True)
+    parser=argparse.ArgumentParser();parser.add_argument('--phase463',action='store_true');args=parser.parse_args()
+    out=ROOT/('test-results/integration-stabilization/additional' if args.phase463 else 'test-results/kimi-independent-review/additional');out.mkdir(parents=True,exist_ok=True)
     base,_,fonts,_,_=paired.load_case('technical',ROOT/'test-results',out/'inputs')
     title=next(e for s in base.slides for e in s.elements if e.kind=='text' and e.role=='title')
     body=next(e for s in base.slides for e in s.elements if e.kind=='text' and e.role=='body' and e.weight==400)
@@ -34,6 +35,10 @@ def main():
     media,_,media_fonts,images,_=paired.load_case('media',ROOT/'test-results',out/'inputs')
     media.slides=[media.slides[2].model_copy(deep=True)]
     sticker=Element(id=uid('user-sticker'),kind='shape',x=80,y=650,width=120,height=38,shape_purpose='decoration',fill='#FF8844',radius=14,effects=BlockEffects(shadow='soft'))
+    if args.phase463:
+        sticker.shape_purpose='semantic_container';sticker.group_id='user-panel'
+        sticker.effects=BlockEffects(frame='line',border_width=2,border_color='#C95700')
+        sticker.protection=ObjectProtection(provenance='user',layout=True,style=True,content=True)
     media.slides[0].elements.append(sticker)
     for name,before,loader,face in [('dense-telemetry',base,None,fonts),('user-objects-qwen',media,images,media_fonts)]:
         folder=out/name;folder.mkdir(exist_ok=True)

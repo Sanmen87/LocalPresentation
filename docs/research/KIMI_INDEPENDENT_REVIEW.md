@@ -1,5 +1,8 @@
 # Phase 4.6.2 — Independent Kimi Editorial v1.1 review
 
+Historical review checkpoint. Follow-up fixes and final stabilization acceptance
+are recorded in [Phase 4.6.3](INTEGRATION_STABILIZATION_REPORT.md).
+
 Completed 2026-12-06. Recommendation: **accept with remarks as an experimental
 opt-in integration**. Do not change the default or merge into main before user
 acceptance. The original source has confirmed defects; this recommendation

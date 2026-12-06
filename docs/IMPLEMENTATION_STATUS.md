@@ -1,5 +1,34 @@
 # Implementation status
 
+## Phase 4.6.3 — stabilized experimental integration — 2026-12-06
+
+- The actual Gemma Classic blocker is fixed: vertical timeline rows now reserve
+  measured label/explanation/common-text heights, use variable row budgets and
+  compact authored spacing. No weaker hard gates or topic-specific rules.
+  Failing-before regression and all six frozen provider slides now pass.
+- Optional **IR 1.18** explicit provenance/layout/style/content protection,
+  independent editor controls/manual markers/undo, shared per-ID text/group/
+  endpoint/font/media/alpha/crop/effects gates. No SQL or bulk data migration.
+  Engine revision `kimi-editorial-v1.1-stable.1`; legacy default unchanged.
+- New clean clone: migrations 0020 / 40 authored templates; full backend
+  final **400 passed / 508.36 s**, frontend **65 passed**, build, **27 schemas** current.
+  Six benchmark decks: 45 slides / 147 candidates / 133 options / zero overflow/
+  fallback; **45/45 final PNGs byte-identical** to accepted review renders.
+- Real Gemma telemetry six slides and new technical held-out four slides complete,
+  both with actual partial cancel/resume and clean QA. Native user-panel/Qwen
+  RGBA/editor protection undo/reload/connectors/PNG/HTML/PDF and legacy full
+  browser generation/edit/regeneration/PDF pass. No image regeneration.
+- All seven existing projects (four user projects) / 40 templates preserved.
+  Providers/GPU leases unchanged, backend healthy, no main merge. A low host-RAM
+  observation during concurrent QA is disclosed; no resource/leak/Gamma claim.
+- Commits: Classic `5584f52`, protection `38aba4b`, regression `73715f0`.
+  Final provenance follow-up `9732c19` prevents post-validation trace overwrites
+  on content-protected objects; failing-before/passing-after endpoint evidence
+  and repeated clean-clone full regression retained.
+  [Final report](research/INTEGRATION_STABILIZATION_REPORT.md) records actual
+  timings, limitations and local artifacts. [Future ADR](DESIGN_EVOLUTION_PLAN.md)
+  defines shared core/canvas/components/alternatives/flow without implementing them.
+
 ## Phase 4.6.2 — independent Editorial review/integration — 2026-12-06
 
 - Recommendation: **accept with remarks, experimental opt-in only**. Branch
