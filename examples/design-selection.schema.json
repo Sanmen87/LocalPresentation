@@ -330,6 +330,15 @@
       "title": "Art Direction Style",
       "type": "string"
     },
+    "experimental_design": {
+      "default": "legacy",
+      "enum": [
+        "legacy",
+        "kimi-editorial-v1"
+      ],
+      "title": "Experimental Design",
+      "type": "string"
+    },
     "vision_review": {
       "default": false,
       "title": "Vision Review",

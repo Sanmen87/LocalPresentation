@@ -1,5 +1,12 @@
 # API 0.1
 
+Experimental design review: `design.experimental_design="kimi-editorial-v1"` adds a
+checkpointed measured editorial stage before QA. It requires semantic design,
+Composition v2, Typography v2 and Art v1; the default remains `legacy`. The stage
+uses no additional model/GPU calls, retains native IR and falls back per slide when
+no candidate passes hard checks. `GET /api/runs/{id}/visual` returns
+`experimental_design_report`. See KIMI_EXPERIMENTAL_COMPOSITION.md.
+
 Image reuse: `GET /api/projects/{id}/assets/images` lists up to 128 project-owned
 rasters, including unapplied variants and optional `source` provenance. Read-only,
 no generation required. Image-prompt proposals additionally accept optional

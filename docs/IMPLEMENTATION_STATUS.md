@@ -1,5 +1,32 @@
 # Implementation status
 
+## Independent design review / experimental editorial composition — 2026-12-06
+
+- Branch `experiment/kimi-design-review-v1` from `150294c`, isolated worktree. Added
+  opt-in `experimental_design='kimi-editorial-v1'` on Composition v2/Typography v2/
+  Art v1. Separate checkpointed stage before QA; production defaults and providers
+  are unchanged. No IR/SQLite migration, model calls, GPU scheduler or new UI control.
+- Content-aware native cover/statement/group/process/comparison/media candidates use
+  existing Chromium probes and hard gates, measured peer parity, larger semantic icons,
+  explicit metric roles, explainable quality components and safe per-slide fallback.
+  Approved text, stable IDs, connectors, assets/alpha, fonts and effects survive.
+- Audit/alternatives: `docs/research/KIMI_DESIGN_AUDIT.md`. Implementation/reproduction:
+  `docs/KIMI_EXPERIMENTAL_COMPOSITION.md`. Full comparison and worse cases:
+  `docs/research/KIMI_DESIGN_REPORT.md`.
+- Six offline owned archives: educational/technical/corporate, 12-slide existing-media/
+  alpha, free art and held-out backup verification. **45 final slides/98 candidates,
+  0 overflow, 0 fallback**; every final page and every contact sheet visually reviewed.
+  Two visual iterations fixed singleton grouping/open borders and metric shrinkage.
+  No Gamma-level claim, no fresh Gemma or image generation.
+- Checks: **372 backend passed in 373.45s**, **61 frontend passed**, production build,
+  **27 schemas**, compileall. Experimental focused **8 passed**. Existing warnings only.
+  The general production-browser smoke was not run against another team's backend/DB;
+  isolated API resume/reload and real PDF/PNG exports passed. Base commit lacks tracked
+  migration JSON fixtures; unchanged local copies were used as ignored test inputs.
+- Evidence under ignored `test-results/kimi-design-review-v1/`; generated files are not
+  committed. Vertical connector alignment, repeated icons, title-first alternatives and
+  the smaller media closing remain open and are explicitly listed in the report.
+
 ## Phase 4.5.2 — technical checkpoint; stability/visual acceptance remains open
 
 - Latest user steering is deployed: **Qwen is the local web default**, SDXL is

@@ -69,6 +69,8 @@ class Pipeline:
                     raise Conflict('Adaptive typography requires Composition Engine v2 and semantic design')
                 if selected.art_direction_engine=='v1' and selected.typography_engine!='v2':raise Conflict('Art direction requires adaptive typography')
                 if selected.deck_director=='v1' and selected.art_direction_engine!='v1':raise Conflict('Deck visual planning requires art direction v1')
+                if selected.experimental_design=='kimi-editorial-v1' and (selected.composition_engine!='v2' or selected.typography_engine!='v2' or selected.art_direction_engine!='v1'):
+                    raise Conflict('Kimi editorial design requires Composition v2, Adaptive Typography v2 and Art Direction v1')
                 if selected.asset_settings.engine in ('v1','v2') and selected.deck_director!='v1':raise Conflict('Visual asset orchestration requires Deck Visual Director v1')
                 if any(i<1 or i>len(storyboard.outline.slides) for i in selected.director_locks):raise Conflict('Visual lock refers to an absent slide')
                 if selected.director_locks and selected.deck_director!='v1':raise Conflict('Enable deck visual planning to use family locks')
@@ -101,6 +103,7 @@ class Pipeline:
                             run.artifacts.update(composition_version='2.1',typography_version='2.0',typography_policy=policy(project.brief.get('typography_profile','educational')).model_dump(mode='json'))
                     if project.brief.get('art_direction_engine')=='v1':run.artifacts.update(composition_version='2.2',art_direction_version='1.0')
                     if project.brief.get('deck_director')=='v1':run.artifacts['deck_director_version']='1.0'
+                    if project.brief.get('experimental_design')=='kimi-editorial-v1':run.artifacts['experimental_design_version']='kimi-editorial-v1'
                     if project.brief.get('asset_settings',{}).get('engine')=='v1':run.artifacts['visual_assets_version']='1.0'
                     if project.brief.get('asset_settings',{}).get('engine')=='v2':run.artifacts['visual_assets_version']='2.0'
                     if project.brief['style'] != 'custom': run.stage = 'visual'
@@ -220,6 +223,8 @@ class Pipeline:
                     stages=tuple(s for stage_name in stages for s in (('deck_visual',stage_name) if stage_name=='visual' else (stage_name,)))
                 if artifacts.get('visual_assets_version'):
                     stages=tuple(s for name in stages for s in ((name,'asset_plan','assets','media_compose') if name=='compose' else (name,)))
+                if artifacts.get('experimental_design_version'):
+                    stages=tuple(s for name in stages for s in (('experimental_design',name) if name=='qa' else (name,)))
             if workflow != 'design' and artifacts.get('planning_version'): stages = ('plan', *stages)
             for stage_index, stage in enumerate(stages):
                 await asyncio.sleep(0)
@@ -518,6 +523,38 @@ class Pipeline:
                     from app.asset_orchestration import compose as compose_media
                     deck=await compose_media(self,Presentation.model_validate(artifacts['preliminary_compose']),brief,artifacts,checkpoint)
                     artifacts['compose']=deck.model_dump(mode='json')
+                    artifact={'ready':True}
+                elif stage == 'experimental_design':
+                    from app.experimental_engine import choose_slide,input_hash,VERSION
+                    from app.typography_contracts import TypographyPolicy
+                    from app.schemas import Slide
+                    deck=Presentation.model_validate(artifacts['compose'])
+                    typography_policy=TypographyPolicy.model_validate(artifacts['typography_policy'])
+                    saved=artifacts.setdefault('experimental_design_partial',[])
+                    previous=saved[-1]['report']['selected_strategy'] if saved else None
+                    for index in range(len(saved),len(deck.slides)):
+                        source=deck.slides[index]
+                        result,layout_report=await asyncio.to_thread(choose_slide,deck,source,index,
+                            AssetStore(self.store).loader(project_id),FontStore(self.store).loader(project_id),typography_policy,previous)
+                        deck.slides[index]=result
+                        saved.append({'input':source.model_dump(mode='json'),'input_sha256':input_hash(source,typography_policy),
+                            'slide':result.model_dump(mode='json'),'report':layout_report})
+                        previous=layout_report['selected_strategy'];checkpoint()
+                    for index,entry in enumerate(saved):
+                        source=Slide.model_validate(entry['input'])
+                        if entry['input_sha256']!=input_hash(source,typography_policy):raise ValueError('Experimental design checkpoint input changed')
+                        deck.slides[index]=Slide.model_validate(entry['slide'])
+                    deck.generation['experimental_design_version']=VERSION
+                    artifacts['compose']=deck.model_dump(mode='json')
+                    artifacts['experimental_design_report']={'version':VERSION,'slides':[entry['report'] for entry in saved],
+                        'candidate_count':sum(entry['report']['candidate_count'] for entry in saved),
+                        'fallbacks':[entry['report']['slide_position'] for entry in saved if entry['report']['fallback']],
+                        'seconds':round(sum(entry['report']['seconds'] for entry in saved),4),
+                        'cpu_seconds':round(sum(entry['report']['cpu_seconds'] for entry in saved),4),'model_calls':0,'gpu_calls':0}
+                    artifacts.pop('experimental_design_partial',None)
+                    if artifacts.get('deck_director_version'):
+                        from app.deck_quality import report as deck_report
+                        artifacts['deck_quality_report']=deck_report(deck,artifacts['composition_report'])
                     artifact={'ready':True}
                 elif stage == 'qa':
                     from app.renderers.engine import export_png, fit_scene_text

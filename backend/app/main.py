@@ -515,7 +515,8 @@ def create_app(settings: Settings | None = None):
                     'asset_quality_report':run.artifacts.get('asset_quality_report'),
                     'asset_performance':run.artifacts.get('asset_performance'),
                     'asset_jobs':[image_task_data(row) for row in session.scalars(select(ImageTask).where(ImageTask.project_id==run.project_id,ImageTask.input['parent_run_id'].as_string()==run.id))] if run.artifacts.get('visual_assets_version') else [],
-                    'deck_visual_telemetry':run.artifacts.get('deck_visual_telemetry')}
+                    'deck_visual_telemetry':run.artifacts.get('deck_visual_telemetry'),
+                    'experimental_design_report':run.artifacts.get('experimental_design_report')}
 
     @app.get('/api/runs/{run_id}/source/{chunk_id}')
     async def generation_source(run_id: UUID, chunk_id: str):

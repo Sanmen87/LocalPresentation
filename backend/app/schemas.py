@@ -89,6 +89,7 @@ class Brief(Schema):
     art_direction_style: ArtStyle='educational'
     deck_director: Literal['legacy','v1']='legacy'
     director_locks: dict[int,DirectorLock]=Field(default_factory=dict,max_length=100)
+    experimental_design: Literal['legacy','kimi-editorial-v1']='legacy'
     vision_review: bool = False
 
     @model_validator(mode="after")
@@ -688,6 +689,7 @@ class DesignSelection(Schema):
     typography_profile: TypographyProfile = 'educational'
     art_direction_engine: Literal['legacy','v1']='legacy'
     art_direction_style: ArtStyle='educational'
+    experimental_design: Literal['legacy','kimi-editorial-v1']='legacy'
     vision_review: bool = False
     layout_choices: dict[int, Literal['cover', 'content', 'closing', 'split_media', 'cards', 'columns', 'statement', 'section']] = Field(default_factory=dict, max_length=100)
 
