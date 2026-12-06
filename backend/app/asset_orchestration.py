@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio,hashlib,json,re
 from uuid import UUID
 from collections import Counter
-from app.asset_contracts import AssetPlan,AssetResource
+from app.asset_contracts import AssetPlan,AssetResource,parse_plan
 from app.schemas import Presentation,Element,ArtisticCompositionSpec
 from app.image_schemas import ImageParameters
 from app.image_variants import choices
@@ -21,7 +21,7 @@ def performance(pipeline,run_id):
     leases={v['lease_id']:v for v in [*previous,*pipeline.resources.observations] if v['owner_job'] in owners}
     return dict(image_jobs=len(jobs),jobs=[dict(id=j.id,status=j.status,attempts=j.attempts,execution_seconds=j.artifacts.get('execution_seconds'),
         submissions=j.artifacts.get('submissions',[]),histories=j.artifacts.get('histories',[]),budget=j.artifacts.get('budget'),release=j.artifacts.get('release'),
-        ram_preflight=j.artifacts.get('ram_preflight')) for j in jobs],leases=list(leases.values()),
+        ram_preflight=j.artifacts.get('ram_preflight'),provider_contract=j.input.get('provider_contract'),group_release=j.artifacts.get('group_release'),prompt_compilation=j.artifacts.get('prompt_compilation')) for j in jobs],leases=list(leases.values()),
         gpu_peak_bytes=None,comfy_model_load_count=None,comfy_load_note='ComfyUI history/cache events retained; exact diffusion model load count and peak driver memory unavailable.')
 
 def build(deck,outline,brief,artifacts,image_provider):
@@ -66,7 +66,7 @@ def build(deck,outline,brief,artifacts,image_provider):
     return AssetPlan(source_hash=source_hash,imagery_style=imagery,resources=resources)
 
 async def execute(pipeline,run_id,deck,brief,artifacts,checkpoint):
-    plan=AssetPlan.model_validate(artifacts['asset_plan']);jobs=pipeline.images
+    plan=parse_plan(artifacts['asset_plan']);jobs=pipeline.images
     def save():artifacts['asset_plan']=plan.model_dump(mode='json');checkpoint()
     if brief.asset_settings.mode!='manual':
         from sqlalchemy import select,func
@@ -74,14 +74,7 @@ async def execute(pipeline,run_id,deck,brief,artifacts,checkpoint):
         with pipeline.store.session() as session:stored=session.scalar(select(func.count()).select_from(ImageAsset).where(ImageAsset.project_id==str(deck.project_id)))
         needed=sum((brief.asset_settings.variants if brief.asset_settings.mode=='assisted' else 1) for r in plan.resources if r.provider not in ('native','existing') and r.status=='planned' and not r.job_id)
         if stored+needed>128:raise ValueError('Planned variants exceed the existing 128-image project budget. Select fewer variants or automatic/manual mode; no new image jobs started.')
-    for resource in plan.resources:
-        if resource.provider in ('native','existing') or resource.status in ('ready','omitted','manual'):continue
-        if resource.provider!=jobs.provider.name:raise ValueError('Restore the original image provider before resuming the frozen visual asset plan')
-        p=ImageParameters(checkpoint=brief.asset_settings.checkpoint,prompt=resource.positive_prompt,negative_prompt=resource.negative_prompt,
-            width=resource.width,height=resource.height,steps=brief.asset_settings.steps,profile=brief.asset_settings.profile,
-            variant_count=brief.asset_settings.variants if brief.asset_settings.mode=='assisted' else 1)
-        if not resource.job_id:
-            resource.job_id=UUID(jobs.for_run(run_id,resource,p,deck,artifacts['design_profile'],artifacts['art_slide_profiles'][resource.slide_position-1],plan.imagery_style));save()
+    async def execute_one(resource,save):
         task=jobs.get(str(resource.job_id))
         if task.status!='completed':
             if task.status not in ('running','queued'):jobs.prepare_owned_resume(task.id,run_id)
@@ -96,10 +89,22 @@ async def execute(pipeline,run_id,deck,brief,artifacts,checkpoint):
             resource.status='failed';resource.reason=task.error or 'Image generation failed';save()
             # Never omit a possibly still running remote execution.
             if resource.required or task.artifacts.get('remote_unconfirmed'):raise ValueError(resource.reason)
-            resource.status='omitted';resource.reason='Optional image omitted after failure: '+resource.reason;save();continue
+            resource.status='omitted';resource.reason='Optional image omitted after failure: '+resource.reason;save();return
         if brief.asset_settings.mode=='assisted' and resource.selected_variant is None:
             resource.status='awaiting_selection';save()
         else:resource.selected_variant=resource.selected_variant or 1;resource.status='ready';save()
+    if plan.version=='2.0':
+        from app.asset_engine_v2 import execute as execute_v2
+        return await execute_v2(pipeline,run_id,deck,brief,artifacts,checkpoint,execute_one)
+    for resource in plan.resources:
+        if resource.provider in ('native','existing') or resource.status in ('ready','omitted','manual'):continue
+        if resource.provider!=jobs.provider.name:raise ValueError('Restore the original image provider before resuming the frozen visual asset plan')
+        p=ImageParameters(checkpoint=brief.asset_settings.checkpoint,prompt=resource.positive_prompt,negative_prompt=resource.negative_prompt,
+            width=resource.width,height=resource.height,steps=brief.asset_settings.steps,profile=brief.asset_settings.profile,
+            variant_count=brief.asset_settings.variants if brief.asset_settings.mode=='assisted' else 1)
+        if not resource.job_id:
+            resource.job_id=UUID(jobs.for_run(run_id,resource,p,deck,artifacts['design_profile'],artifacts['art_slide_profiles'][resource.slide_position-1],plan.imagery_style));save()
+        await execute_one(resource,save)
     pending=any(r.status=='awaiting_selection' for r in plan.resources)
     return not pending
 
@@ -132,7 +137,7 @@ def apply_results(pipeline,deck,plan):
         r.provenance.update(asset_id=option['asset']['id'],sha256=asset.sha256,generation=option['patch']['image_generation'],reuse_reason='persisted selected resource; not regenerated on resume')
     from app.assets import AssetStore
     with pipeline.store.session() as session:AssetStore(pipeline.store).validate_references(session,deck)
-    deck.generation.update(visual_assets_version='1.0',asset_plan=plan.model_dump_json(),imagery_style=json.dumps(plan.imagery_style),asset_plan_sha256=sha(plan.model_dump(mode='json')))
+    deck.generation.update(visual_assets_version=plan.version,asset_plan=plan.model_dump_json(),imagery_style=json.dumps(plan.imagery_style),asset_plan_sha256=sha(plan.model_dump(mode='json')))
     deck.generation['asset_completion']='manual_pending' if any(r.status=='manual' for r in plan.resources) else 'complete'
     return deck
 
@@ -143,7 +148,7 @@ async def compose(pipeline,deck,brief,artifacts,checkpoint):
     from app.schemas import Slide
     from app.design_system import DesignProfile
     from app.deck_quality import report
-    plan=AssetPlan.model_validate(artifacts['asset_plan']);deck=apply_results(pipeline,deck,plan)
+    plan=parse_plan(artifacts['asset_plan']);deck=apply_results(pipeline,deck,plan)
     saved=artifacts.setdefault('media_layout_partial',[]);reports=[]
     input_hash=sha(deck.model_dump(mode='json'))
     for i,slide in enumerate(deck.slides):
@@ -164,6 +169,6 @@ async def compose(pipeline,deck,brief,artifacts,checkpoint):
         completed=sum(r.status=='ready' for r in plan.resources),omitted=sum(r.status=='omitted' for r in plan.resources),
         manual_pending=sum(r.status=='manual' for r in plan.resources),
         unique_generated_hashes=len({r.provenance['sha256'] for r in actual if r.provider!='existing'})),
-        imagery_style=plan.imagery_style,reuse=[dict(resource_id=r.resource_id,sha256=r.provenance['sha256'],reason=r.provenance['reuse_reason']) for r in actual],
+        imagery_style=plan.imagery_style,semantic_extraction_warnings=artifacts.get('asset_assignment_warnings',[]),reuse=[dict(resource_id=r.resource_id,sha256=r.provenance['sha256'],reason=r.provenance['reuse_reason']) for r in actual],
         limitations=['Style snapshot agreement is a recorded fact, pixel/semantic consistency requires visual review.','No automatic vision repair or character identity guarantee.'])
     return deck

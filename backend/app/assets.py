@@ -25,7 +25,7 @@ class AssetError(ValueError):
     pass
 
 
-def normalize_image(content: bytes, media_type: str) -> tuple[bytes, str, int, int]:
+def normalize_image(content: bytes, media_type: str, *, lossless_png=False) -> tuple[bytes, str, int, int]:
     if not content or len(content) > MAX_UPLOAD:
         raise AssetError("Изображение должно быть не больше 10 МиБ")
     if media_type not in FORMATS:
@@ -41,19 +41,25 @@ def normalize_image(content: bytes, media_type: str) -> tuple[bytes, str, int, i
                 if getattr(image, "n_frames", 1) != 1:
                     raise AssetError("Используйте статичное изображение без анимации")
                 image.load()
+                original_alpha='A' in image.getbands() or 'transparency' in image.info
+                if original_alpha and image.getexif().get(274,1)!=1:raise AssetError('Rotate the transparent source pixels explicitly before import; alpha bytes cannot be silently reordered by EXIF normalization')
                 oriented = ImageOps.exif_transpose(image)
                 alpha = "A" in oriented.getbands() or "transparency" in oriented.info
                 resized = oriented.convert("RGBA" if alpha else "RGB")
-                resized.thumbnail((2560, 2560), Image.Resampling.LANCZOS)
+                # Transparent PNG is lossless in both dimensions and alpha bytes.
+                # Oversized outputs fail the existing byte budget rather than
+                # silently resampling a user-owned mask.
+                if not alpha:resized.thumbnail((2560, 2560), Image.Resampling.LANCZOS)
                 # Construct fresh pixels so EXIF, comments, profiles and metadata
                 # never get copied to the persisted asset.
                 clean = Image.frombytes(resized.mode, resized.size, resized.tobytes())
                 output = BytesIO()
-                clean.save(output, format="PNG" if alpha else "JPEG", **({"optimize": True} if alpha else {"quality": 90, "optimize": True}))
+                png=alpha or lossless_png
+                clean.save(output, format="PNG" if png else "JPEG", **({"optimize": True} if png else {"quality": 90, "optimize": True}))
                 data = output.getvalue()
                 if len(data) > MAX_NORMALIZED:
                     raise AssetError("После обработки изображение превышает 5 МиБ; уменьшите его размер")
-                return data, "image/png" if alpha else "image/jpeg", clean.width, clean.height
+                return data, "image/png" if png else "image/jpeg", clean.width, clean.height
     except (UnidentifiedImageError, OSError, Image.DecompressionBombWarning, Image.DecompressionBombError, SyntaxError) as error:
         raise AssetError("Не удалось прочитать изображение; проверьте формат и размер") from error
 
@@ -78,7 +84,12 @@ class AssetStore:
         atomic_write(self.path(asset), data)
         session.add(asset)
         session.flush()
-        return asset_data(asset)
+        result=asset_data(asset)
+        result['sha256']=asset.sha256
+        if media_type=='image/png':
+            from app.alpha_geometry import analyze
+            result['alpha']=analyze(data)
+        return result
 
     def get(self, project_id: str, asset_id: str) -> tuple[bytes, ImageAsset]:
         with self.store.session() as session:

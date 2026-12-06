@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Tabs from '@radix-ui/react-tabs'
 import { Check, ChevronLeft, ChevronRight, Download, FileText, ImagePlus, Loader2, Maximize2, Redo2, Trash2, Type, Undo2 } from 'lucide-react'
 import { api, uploadFont, uploadImage } from '../api'
+import { mediaPatch } from './imageMedia'
+import { ImageMediaControls } from './ImageMediaControls'
 import { blockCost, blockKinds, createBlock } from './blocks'
 import type { BlockKind } from './blocks'
 import { textFont, useProjectFonts } from './fonts'
@@ -171,9 +173,9 @@ export function PresentationEditor(props: Props) {
       if (targetIndex < 0) return
       const target = targetId ? next.slides[targetIndex].elements.find(el => el.id === targetId) : undefined
       let id: string
-      if (target) { target.asset_id = asset.id; target.alt = asset.name; target.image_generation = null; target.ai = null; id = target.id }
+      if (target) { target.asset_id = asset.id; target.alt = asset.name; target.image_generation = null; target.ai = null; Object.assign(target,mediaPatch(asset,target)); id = target.id }
       else {
-        const added = { ...freshElement('image'), x: 858, y: 300, width: 350, height: Math.round(clamp(350 * asset.height / asset.width, 100, 300)), asset_id: asset.id, alt: asset.name, object_fit: 'cover' as const, focal_x: 50, focal_y: 50 }
+        const added = { ...freshElement('image'), ...mediaPatch(asset), x: 858, y: 300, width: 350, height: Math.round(clamp(350 * asset.height / asset.width, 100, 300)), asset_id: asset.id, alt: asset.name, object_fit: asset.alpha?.has_transparency ? 'contain' as const : 'cover' as const, focal_x: 50, focal_y: 50 }
         next.slides[targetIndex].elements.push(added); id = added.id
       }
       setSelected(targetIndex); setSelectedId(id); setTab('properties'); commit(next)
@@ -269,7 +271,7 @@ export function PresentationEditor(props: Props) {
       {element.kind === 'shape' && element.shape_purpose && <label>{useStudio.getState().language==='ru'?'Заливка группы':'Group background'}<select value={element.container_style||'panel'} onChange={e=>patch(element.id,{container_style:e.target.value as 'panel'|'plain'})}><option value="panel">{useStudio.getState().language==='ru'?'Панель':'Panel'}</option><option value="plain">{useStudio.getState().language==='ru'?'Без заливки':'Plain'}</option></select></label>}
       {element.kind === 'shape' && <label>{t.fillColor}<input type="color" value={element.fill} onChange={event => patch(element.id, { fill: event.target.value })}/></label>}
       {element.kind === 'connector' && <><p className="form-help">{t.connectionHelp}</p>{(['connector_from', 'connector_to'] as const).map(key => <label key={key}>{key === 'connector_from' ? t.connectionFrom : t.connectionTo}<select value={element[key] || ''} onChange={e => patch(element.id, { [key]: e.target.value })}>{slide.elements.filter(e => e.kind !== 'connector' && e.id !== element[key === 'connector_from' ? 'connector_to' : 'connector_from']).map((e, i) => <option key={e.id} value={e.id}>{e.text.slice(0, 40) || `${t.shape} ${i + 1}`}</option>)}</select></label>)}<label>{t.connectionColor}<input type="color" value={element.color} onChange={e => patch(element.id, { color: e.target.value })}/></label><label>{t.strokeWidth}<input type="number" min={1} max={12} value={element.stroke_width || 3} onChange={e => patch(element.id, { stroke_width: clamp(Number(e.target.value) || 1, 1, 12) })}/></label></>}
-      {element.kind === 'image' && <><label>{t.imagePrompt}<textarea rows={5} maxLength={2000} value={element.image_prompt || ''} onChange={event => patch(element.id, { image_prompt: event.target.value })}/></label>
+      {element.kind === 'image' && <><ImageMediaControls element={element} onChange={updates=>patch(element.id,updates)}/><label>{t.imagePrompt}<textarea rows={5} maxLength={2000} value={element.image_prompt || ''} onChange={event => patch(element.id, { image_prompt: event.target.value })}/></label>
         <label>{useStudio.getState().language==='ru'?'Задача для картинки (необязательно)':'Image purpose (optional)'}<input maxLength={2000} value={imageInstruction} placeholder={useStudio.getState().language==='ru'?'Какую мысль должна объяснить иллюстрация?':'Which idea should the illustration explain?'} onChange={e=>setImageInstruction(e.target.value)}/></label>
         <p className="form-help">{t.promptHelp}</p><div className="prompt-actions"><button className="button secondary small" onClick={() => prompt.mutate({ slideId: slide.id, elementId: element.id })}>{prompt.isPending ? <Loader2 className="spin" size={15}/> : <Type size={15}/>} {prompt.isPending ? t.generatingPrompt : t.generatePrompt}</button><button className="text-button" disabled={!element.image_prompt?.trim()} onClick={() => navigator.clipboard.writeText(element.image_prompt || '').catch(error => onError(error.message))}>{t.copyPrompt}</button></div><button className="button secondary" onClick={() => chooseImage(element.id)}><ImagePlus size={16}/>{t.replaceImage}</button><p className="image-help">{t.imageHelp}</p><label>{t.imageAlt}<input maxLength={300} value={element.alt || ''} onChange={event => patch(element.id, { alt: event.target.value })}/></label>
         <label>{t.imageFit}<select value={element.object_fit || 'cover'} onChange={event => patch(element.id, { object_fit: event.target.value as 'cover' | 'contain' })}><option value="cover">{t.fitCover}</option><option value="contain">{t.fitContain}</option></select></label>

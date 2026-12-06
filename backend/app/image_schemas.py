@@ -1,10 +1,13 @@
 from uuid import UUID
-from pydantic import Field,model_validator
+from pydantic import Field,model_validator,field_validator,SerializeAsAny
 from typing import Literal
 from app.schemas import Schema,Element,RevisionRequest,Presentation
+from app.image_contracts import ImageData,QwenImageParameters,VisualAssignment
 
 
 class ImageParameters(Schema):
+    prompt_policy:Literal['legacy','v1']='legacy'
+    visual_assignment:VisualAssignment|None=None
     palette_mode:Literal['template','natural']='template'
     checkpoint:str=Field(min_length=1,max_length=255)
     family:Literal['sd15','sdxl']='sdxl'
@@ -37,9 +40,32 @@ class ImageStart(RevisionRequest):
     presentation:Presentation|None=None
     slide_id:UUID
     element:Element
-    parameters:ImageParameters
+    parameters:SerializeAsAny[ImageParameters|QwenImageParameters|ImageData]
+
+    @field_validator('parameters',mode='before')
+    @classmethod
+    def provider_parameters(cls,value):return parse_parameters(value)
 
     @model_validator(mode='after')
     def image_target(self):
         if self.element.kind!='image':raise ValueError('Выберите блок изображения')
         return self
+
+
+PARAMETER_MODELS={'sdxl':ImageParameters,'qwen-image21-turbo':QwenImageParameters}
+
+def register_parameters(provider_id,model):
+    previous=PARAMETER_MODELS.get(provider_id)
+    if previous and previous is not model:raise ValueError('Image provider parameter contract already registered')
+    PARAMETER_MODELS[provider_id]=model
+
+def parse_parameters(value):
+    if isinstance(value,(ImageParameters,ImageData)):
+        provider_id=getattr(value,'provider_id','sdxl')
+        if provider_id not in PARAMETER_MODELS or not isinstance(value,PARAMETER_MODELS[provider_id]):raise ValueError('Unregistered provider parameter contract')
+        return value
+    if not isinstance(value,dict):raise ValueError('Image parameters must be a typed object')
+    provider_id=value.get('provider_id','sdxl')
+    model=PARAMETER_MODELS.get(provider_id)
+    if model is None:raise ValueError('Unsupported image provider')
+    return model.model_validate({k:v for k,v in value.items() if not (provider_id=='sdxl' and k=='provider_id')})

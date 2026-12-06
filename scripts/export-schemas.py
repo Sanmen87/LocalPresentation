@@ -12,6 +12,11 @@ from app.schemas import ArtisticCompositionSpec
 from app.art_contracts import ArtDirectionProfile,GrammarSpec
 from app.director_contracts import DeckVisualPlan,SlideVisualIntent,VisualResource
 from app.asset_contracts import AssetPlan,AssetResource,AssetSettings
+from app.asset_contracts import AssetPlanV2,AssetResourceV2
+from app.image_contracts import QwenImageParameters,VisualAssignment,ImageMedia
+from app.image_providers import ImageProviderDescriptor
+from app.image_schemas import ImageStart
+from app.image_study import StudyParameters
 
 
 def main():
@@ -21,7 +26,10 @@ def main():
             'composition-spec-v2-1':AdaptiveCompositionSpec,'typography-policy-v2':TypographyPolicy,'text-style-v2':TextStyle,
             'composition-spec-v2-2':ArtisticCompositionSpec,'art-direction-profile-v1':ArtDirectionProfile,'visual-grammar-v1':GrammarSpec,
             'deck-visual-plan-v1':DeckVisualPlan,'slide-visual-intent-v1':SlideVisualIntent,'visual-resource-plan-v1':VisualResource,
-            'visual-asset-plan-v1':AssetPlan,'visual-resource-execution-v1-1':AssetResource,'visual-asset-settings-v1':AssetSettings}
+            'visual-asset-plan-v1':AssetPlan,'visual-resource-execution-v1-1':AssetResource,'visual-asset-settings-v1':AssetSettings,
+            'visual-asset-plan-v2':AssetPlanV2,'visual-resource-execution-v1-2':AssetResourceV2,
+            'image-provider-v1':ImageProviderDescriptor,'image-start-v2':ImageStart,'qwen-image-parameters-v1':QwenImageParameters,
+            'visual-assignment-v1':VisualAssignment,'image-media-v1':ImageMedia,'qwen-image-study-parameters-v1':StudyParameters}
     stale=[]
     for name,model in models.items():
         path=ROOT/'examples'/(name+'.schema.json');expected=model.model_json_schema()

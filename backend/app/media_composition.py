@@ -62,7 +62,8 @@ def adapt(slide,plan):
 
 def rank(slide,gate,intent):
     images=[e for e in slide.elements if e.kind=='image'];native=[e for e in slide.elements if e.kind=='icon']
-    area=sum(e.width*e.height for e in images)/(1280*720)
+    alpha=gate.get('alpha_geometry',{})
+    area=sum(alpha[str(e.id)]['visible_pixels'] if str(e.id) in alpha else e.width*e.height for e in images)/(1280*720)
     hero=intent.resource.kind=='hero_image' or intent.narrative_role in ('cover','section_opener')
     media_score=min(100,area/.45*100) if images and hero else 100
     native_score=min(100,max((e.width for e in native),default=100)/80*100) if not images and slide.semantic_kind in ('text','callout') else 100
@@ -71,4 +72,5 @@ def rank(slide,gate,intent):
     weight=.20 if images and hero else .08
     old=gate['score'];gate['score']=round((1-weight)*old+weight*(media_score if images else native_score),3)
     gate['visual_assets']=dict(previous_score=old,media_area_fraction=round(area,4),hero=hero,media_scale_score=media_score,native_scale_score=native_score,weight=weight,
+        alpha_aware=bool(alpha),frame_area_fraction=round(sum(e.width*e.height for e in images)/(1280*720),4),
         interpretation='heuristic over measured native geometry; semantic/pixel quality requires visual review')

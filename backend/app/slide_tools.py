@@ -105,7 +105,7 @@ class Draft:
         if name=='render_preview':
             from app.renderers.engine import export_png,inspect_layout
             deck=self.deck.model_copy(update={'slides':[self.slide]})
-            self.qa={'overflows':inspect_layout(deck,self.images,self.fonts),'design':check_design(deck,self.profile)}
+            self.qa={'overflows':inspect_layout(deck,self.images,self.fonts),'design':check_design(deck,self.profile,self.images)}
             raw=export_png(deck,0,self.images,self.fonts)
             with Image.open(BytesIO(raw)) as im:
                 im.thumbnail((768,432));out=BytesIO();im.convert('RGB').save(out,format='JPEG',quality=80)

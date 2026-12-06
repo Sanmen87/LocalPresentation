@@ -85,15 +85,21 @@ def profile_guidance(profile):
     ],'image_direction':image_hint(profile)}
 
 
-def check_design(deck,profile):
+def check_design(deck,profile,image_loader=None):
     issues=[];overlaps=[]
     for slide in deck.slides:
+        from app.alpha_geometry import masks_for,overlap as alpha_overlap
+        masks=masks_for(slide,image_loader)
         readable=[e for e in slide.elements if e.kind in ('text','image')]
         for i,a in enumerate(readable):
             for b in readable[i+1:]:
                 if a.kind==b.kind=='image':continue
                 dx=min(a.x+a.width,b.x+b.width)-max(a.x,b.x);dy=min(a.y+a.height,b.y+b.height)-max(a.y,b.y)
-                if dx>3 and dy>3:overlaps.append({'slide_id':str(slide.id),'elements':[str(a.id),str(b.id)],'kind':'overlap'})
+                image=a if a.kind=='image' else b if b.kind=='image' else None
+                other=b if image is a else a
+                allowed=image and image.image_media and image.image_media.overlap_policy=='explicit_background' and image.z_index<other.z_index
+                visible=alpha_overlap(a,b,masks) if masks else max(0,dx)*max(0,dy)
+                if dx>3 and dy>3 and visible>9 and not allowed:overlaps.append({'slide_id':str(slide.id),'elements':[str(a.id),str(b.id)],'kind':'overlap'})
         for el in slide.elements:
             if el.kind!='text' or not el.text.strip():continue
             bg=slide.background or deck.theme.background

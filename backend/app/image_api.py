@@ -7,16 +7,20 @@ from app.schemas import RevisionRequest
 
 
 def install(app, store, get_project):
+    @app.get('/api/image-providers')
+    async def providers(refresh:bool=False):
+        return await app.state.images.registry.catalog(app.state.images.provider,refresh)
     @app.get('/api/projects/{project_id}/assets/images')
     async def library(project_id:UUID):
         from app.image_library import project_images
+        from app.assets import AssetStore
         with store.session() as session:
             get_project(session,str(project_id))
-            return project_images(session,str(project_id))
+            return project_images(session,str(project_id),lambda aid:AssetStore(store).get(str(project_id),aid)[0])
 
     @app.post('/api/runs/{run_id}/assets/{resource_id}/regenerate',status_code=202)
     async def regenerate_asset(run_id:UUID,resource_id:str,request:AssetRetry):
-        from app.asset_contracts import AssetPlan
+        from app.asset_contracts import parse_plan
         from app.db import Run,now
         from app.pipeline import Conflict
         with store.session.begin() as session:
@@ -24,7 +28,7 @@ def install(app, store, get_project):
             if not run:raise KeyError('Run not found')
             project=get_project(session,run.project_id)
             if project.revision!=request.revision or project.brief!=run.input or run.status!='awaiting_selection':raise Conflict('Wait for a selection checkpoint before regenerating a resource')
-            plan=AssetPlan.model_validate(run.artifacts['asset_plan']);r=next((v for v in plan.resources if v.resource_id==resource_id),None)
+            plan=parse_plan(run.artifacts['asset_plan']);r=next((v for v in plan.resources if v.resource_id==resource_id),None)
             if not r or r.provider in ('native','existing') or r.generation_attempt>=5:raise Conflict('This resource cannot be regenerated here')
             if str(r.job_id)!=str(request.expected_job_id):raise Conflict('Gallery changed. Review the current images before regenerating.')
             if r.job_id:
@@ -37,7 +41,7 @@ def install(app, store, get_project):
 
     @app.post('/api/runs/{run_id}/assets/select')
     async def select_asset(run_id: UUID,request: AssetChoice):
-        from app.asset_contracts import AssetPlan
+        from app.asset_contracts import parse_plan
         from app.db import Run,Project,now
         from app.pipeline import Conflict
         from app.image_variants import choices
@@ -46,7 +50,7 @@ def install(app, store, get_project):
             if not run:raise KeyError('Run not found')
             project=get_project(session,run.project_id)
             if project.revision!=request.revision or project.brief!=run.input or run.status!='awaiting_selection':raise Conflict('Resource selection is stale or generation is active')
-            plan=AssetPlan.model_validate(run.artifacts['asset_plan']);r=next((v for v in plan.resources if v.resource_id==request.resource_id),None)
+            plan=parse_plan(run.artifacts['asset_plan']);r=next((v for v in plan.resources if v.resource_id==request.resource_id),None)
             if not r or r.status not in ('awaiting_selection','ready','omitted') or not r.job_id:raise Conflict('Resource has no selection gallery')
             if str(r.job_id)!=str(request.expected_job_id):raise Conflict('Gallery changed. Review the current images before selecting.')
             task=session.get(ImageTask,str(r.job_id))

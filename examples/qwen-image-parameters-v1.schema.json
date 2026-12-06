@@ -1,0 +1,320 @@
+{
+  "$defs": {
+    "VisualAssignment": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "objects": {
+          "items": {
+            "$ref": "#/$defs/VisualObject"
+          },
+          "maxItems": 8,
+          "title": "Objects",
+          "type": "array"
+        },
+        "relations": {
+          "items": {
+            "$ref": "#/$defs/VisualRelation"
+          },
+          "maxItems": 10,
+          "title": "Relations",
+          "type": "array"
+        },
+        "actions": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Actions",
+          "type": "array"
+        },
+        "meaning": {
+          "default": "",
+          "maxLength": 400,
+          "title": "Meaning",
+          "type": "string"
+        },
+        "medium": {
+          "default": "inherit",
+          "enum": [
+            "inherit",
+            "photograph",
+            "editorial_illustration",
+            "conceptual_3d",
+            "product_render"
+          ],
+          "title": "Medium",
+          "type": "string"
+        },
+        "lighting": {
+          "default": "inherit",
+          "enum": [
+            "inherit",
+            "soft_studio",
+            "natural",
+            "dramatic",
+            "diffuse"
+          ],
+          "title": "Lighting",
+          "type": "string"
+        },
+        "subject_position": {
+          "default": "inherit",
+          "enum": [
+            "inherit",
+            "left",
+            "center",
+            "right"
+          ],
+          "title": "Subject Position",
+          "type": "string"
+        },
+        "purpose": {
+          "default": "illustration",
+          "enum": [
+            "illustration",
+            "transparent_cutout",
+            "floating_object",
+            "hero_object",
+            "isolated_concept",
+            "foreground_decoration"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "background": {
+          "default": "scene",
+          "enum": [
+            "scene",
+            "transparent",
+            "solid"
+          ],
+          "title": "Background",
+          "type": "string"
+        }
+      },
+      "title": "VisualAssignment",
+      "type": "object"
+    },
+    "VisualObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "evidence": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "count_evidence": {
+          "default": "",
+          "maxLength": 120,
+          "title": "Count Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "evidence"
+      ],
+      "title": "VisualObject",
+      "type": "object"
+    },
+    "VisualRelation": {
+      "additionalProperties": false,
+      "properties": {
+        "from_id": {
+          "maxLength": 32,
+          "title": "From Id",
+          "type": "string"
+        },
+        "to_id": {
+          "maxLength": 32,
+          "title": "To Id",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "maxLength": 250,
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_id",
+        "to_id",
+        "description",
+        "evidence"
+      ],
+      "title": "VisualRelation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "provider_id": {
+      "const": "qwen-image21-turbo",
+      "title": "Provider Id",
+      "type": "string"
+    },
+    "prompt": {
+      "maxLength": 2000,
+      "minLength": 3,
+      "title": "Prompt",
+      "type": "string"
+    },
+    "width": {
+      "default": 768,
+      "maximum": 1536,
+      "minimum": 256,
+      "multipleOf": 32,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "default": 768,
+      "maximum": 1536,
+      "minimum": 256,
+      "multipleOf": 32,
+      "title": "Height",
+      "type": "integer"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seed"
+    },
+    "source_asset_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Asset Id"
+    },
+    "variant_count": {
+      "default": 1,
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Variant Count",
+      "type": "integer"
+    },
+    "palette_mode": {
+      "default": "template",
+      "enum": [
+        "template",
+        "natural"
+      ],
+      "title": "Palette Mode",
+      "type": "string"
+    },
+    "prompt_policy": {
+      "const": "v1",
+      "default": "v1",
+      "title": "Prompt Policy",
+      "type": "string"
+    },
+    "visual_assignment": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/VisualAssignment"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "mode": {
+      "default": "txt2img",
+      "enum": [
+        "txt2img",
+        "reference_edit"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "model_id": {
+      "const": "qwen-image-2.1-turbo-Q4_K_M.gguf",
+      "default": "qwen-image-2.1-turbo-Q4_K_M.gguf",
+      "title": "Model Id",
+      "type": "string"
+    },
+    "workflow": {
+      "const": "qwen-image21-turbo.gguf.xpu.v1",
+      "default": "qwen-image21-turbo.gguf.xpu.v1",
+      "title": "Workflow",
+      "type": "string"
+    },
+    "usage_mode": {
+      "default": "research",
+      "enum": [
+        "research",
+        "commercial"
+      ],
+      "title": "Usage Mode",
+      "type": "string"
+    },
+    "research_acknowledged": {
+      "default": false,
+      "title": "Research Acknowledged",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "provider_id",
+    "prompt"
+  ],
+  "title": "QwenImageParameters",
+  "type": "object"
+}

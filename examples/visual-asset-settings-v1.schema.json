@@ -5,9 +5,40 @@
       "default": "legacy",
       "enum": [
         "legacy",
-        "v1"
+        "v1",
+        "v2"
       ],
       "title": "Engine",
+      "type": "string"
+    },
+    "quality_mode": {
+      "default": "fast",
+      "enum": [
+        "fast",
+        "quality",
+        "hybrid"
+      ],
+      "title": "Quality Mode",
+      "type": "string"
+    },
+    "quality_provider": {
+      "default": "qwen-image21-turbo",
+      "maxLength": 80,
+      "title": "Quality Provider",
+      "type": "string"
+    },
+    "research_acknowledged": {
+      "default": false,
+      "title": "Research Acknowledged",
+      "type": "boolean"
+    },
+    "usage_mode": {
+      "default": "research",
+      "enum": [
+        "research",
+        "commercial"
+      ],
+      "title": "Usage Mode",
       "type": "string"
     },
     "mode": {

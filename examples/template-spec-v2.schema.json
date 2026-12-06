@@ -38,6 +38,141 @@
       "title": "AITrace",
       "type": "object"
     },
+    "AlphaAnalysis": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 8192,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 8192,
+          "title": "Height",
+          "type": "integer"
+        },
+        "alpha_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Alpha Sha256",
+          "type": "string"
+        },
+        "minimum": {
+          "maximum": 255,
+          "minimum": 0,
+          "title": "Minimum",
+          "type": "integer"
+        },
+        "maximum": {
+          "maximum": 255,
+          "minimum": 0,
+          "title": "Maximum",
+          "type": "integer"
+        },
+        "transparent_pixels": {
+          "minimum": 0,
+          "title": "Transparent Pixels",
+          "type": "integer"
+        },
+        "partial_pixels": {
+          "minimum": 0,
+          "title": "Partial Pixels",
+          "type": "integer"
+        },
+        "opaque_pixels": {
+          "minimum": 0,
+          "title": "Opaque Pixels",
+          "type": "integer"
+        },
+        "visible_bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible Bbox"
+        },
+        "solid_bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solid Bbox"
+        },
+        "visible_fraction": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Visible Fraction",
+          "type": "number"
+        },
+        "has_transparency": {
+          "title": "Has Transparency",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "alpha_sha256",
+        "minimum",
+        "maximum",
+        "transparent_pixels",
+        "partial_pixels",
+        "opaque_pixels",
+        "visible_fraction",
+        "has_transparency"
+      ],
+      "title": "AlphaAnalysis",
+      "type": "object"
+    },
     "ArtObservation": {
       "additionalProperties": false,
       "properties": {
@@ -789,6 +924,24 @@
               "$ref": "#/$defs/ImageGeneration"
             },
             {
+              "$ref": "#/$defs/QwenImageGeneration"
+            },
+            {
+              "$ref": "#/$defs/ProviderImageGeneration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Generation"
+        },
+        "image_media": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageMedia"
+            },
+            {
               "type": "null"
             }
           ],
@@ -913,6 +1066,19 @@
     "ImageGeneration": {
       "additionalProperties": false,
       "properties": {
+        "prompt_compilation": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Compilation"
+        },
         "art_direction_sha256": {
           "anyOf": [
             {
@@ -1132,6 +1298,452 @@
         "cfg"
       ],
       "title": "ImageGeneration",
+      "type": "object"
+    },
+    "ImageMedia": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "kind": {
+          "default": "rectangular",
+          "enum": [
+            "rectangular",
+            "full_bleed",
+            "supporting",
+            "isolated_object",
+            "background"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "purpose": {
+          "default": "illustration",
+          "enum": [
+            "illustration",
+            "transparent_cutout",
+            "floating_object",
+            "hero_object",
+            "isolated_concept",
+            "foreground_decoration"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "alpha": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AlphaAnalysis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "asset_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Sha256"
+        },
+        "overlap_policy": {
+          "default": "no_visible_text_overlap",
+          "enum": [
+            "no_visible_text_overlap",
+            "explicit_background"
+          ],
+          "title": "Overlap Policy",
+          "type": "string"
+        }
+      },
+      "title": "ImageMedia",
+      "type": "object"
+    },
+    "ProviderImageGeneration": {
+      "additionalProperties": false,
+      "description": "Standard passive trace for future registered local adapters.\n\nProvider-specific controls are validated by the registered parameter model\nbefore submission. This bounded snapshot never supplies executable nodes.",
+      "properties": {
+        "version": {
+          "const": "image-provider.v1",
+          "default": "image-provider.v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "comfyui",
+            "mock"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "provider_id": {
+          "pattern": "^[a-z][a-z0-9_-]{1,79}$",
+          "title": "Provider Id",
+          "type": "string"
+        },
+        "model_id": {
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Model Id",
+          "type": "string"
+        },
+        "workflow": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Workflow",
+          "type": "string"
+        },
+        "job_id": {
+          "format": "uuid",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 2000,
+          "minLength": 3,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "effective_prompt": {
+          "maxLength": 3000,
+          "minLength": 3,
+          "title": "Effective Prompt",
+          "type": "string"
+        },
+        "prompt_compilation": {
+          "additionalProperties": true,
+          "title": "Prompt Compilation",
+          "type": "object"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        },
+        "seed": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "maximum": 1536,
+          "minimum": 256,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 1536,
+          "minimum": 256,
+          "title": "Height",
+          "type": "integer"
+        },
+        "source_asset_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Asset Id"
+        },
+        "variant_index": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Variant Index",
+          "type": "integer"
+        },
+        "variant_count": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Variant Count",
+          "type": "integer"
+        },
+        "license_status": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "License Status",
+          "type": "string"
+        },
+        "palette_profile_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette Profile Sha256"
+        },
+        "art_direction_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Art Direction Sha256"
+        },
+        "alpha": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AlphaAnalysis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "provider",
+        "provider_id",
+        "model_id",
+        "workflow",
+        "job_id",
+        "prompt",
+        "effective_prompt",
+        "seed",
+        "width",
+        "height",
+        "license_status"
+      ],
+      "title": "ProviderImageGeneration",
+      "type": "object"
+    },
+    "QwenImageGeneration": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "const": "comfyui",
+          "default": "comfyui",
+          "title": "Provider",
+          "type": "string"
+        },
+        "provider_id": {
+          "const": "qwen-image21-turbo",
+          "default": "qwen-image21-turbo",
+          "title": "Provider Id",
+          "type": "string"
+        },
+        "model_id": {
+          "const": "qwen-image-2.1-turbo-Q4_K_M.gguf",
+          "default": "qwen-image-2.1-turbo-Q4_K_M.gguf",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "workflow": {
+          "const": "qwen-image21-turbo.gguf.xpu.v1",
+          "default": "qwen-image21-turbo.gguf.xpu.v1",
+          "title": "Workflow",
+          "type": "string"
+        },
+        "job_id": {
+          "format": "uuid",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "txt2img",
+            "reference_edit"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 2000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "effective_prompt": {
+          "maxLength": 3000,
+          "title": "Effective Prompt",
+          "type": "string"
+        },
+        "prompt_compilation": {
+          "additionalProperties": true,
+          "title": "Prompt Compilation",
+          "type": "object"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "steps": {
+          "const": 8,
+          "default": 8,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "cfg": {
+          "const": 1,
+          "default": 1,
+          "title": "Cfg",
+          "type": "integer"
+        },
+        "sampler": {
+          "const": "euler",
+          "default": "euler",
+          "title": "Sampler",
+          "type": "string"
+        },
+        "sigmas": {
+          "default": [
+            1.0,
+            0.978453,
+            0.95418,
+            0.926626,
+            0.89508,
+            0.845148,
+            0.704534,
+            0.414568,
+            0.0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Sigmas",
+          "type": "array"
+        },
+        "vae_device": {
+          "const": "cpu",
+          "default": "cpu",
+          "title": "Vae Device",
+          "type": "string"
+        },
+        "source_asset_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Asset Id"
+        },
+        "source_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Sha256"
+        },
+        "variant_index": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Variant Index",
+          "type": "integer"
+        },
+        "variant_count": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Variant Count",
+          "type": "integer"
+        },
+        "usage_mode": {
+          "default": "research",
+          "enum": [
+            "research",
+            "commercial"
+          ],
+          "title": "Usage Mode",
+          "type": "string"
+        },
+        "license_status": {
+          "default": "Qwen Research License; separate commercial permission required",
+          "title": "License Status",
+          "type": "string"
+        },
+        "palette_profile_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette Profile Sha256"
+        },
+        "art_direction_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Art Direction Sha256"
+        },
+        "alpha": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AlphaAnalysis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "job_id",
+        "mode",
+        "prompt",
+        "effective_prompt",
+        "seed",
+        "width",
+        "height"
+      ],
+      "title": "QwenImageGeneration",
       "type": "object"
     },
     "ReferenceSettings": {

@@ -9,7 +9,11 @@ Category=Literal['hero_illustration','supporting_illustration','realistic_photog
 MediaRole=Literal['hero','full_bleed','supporting','background','cutout','conceptual_visual','decorative']
 
 class AssetSettings(ArtData):
-    engine:Literal['legacy','v1']='legacy'
+    engine:Literal['legacy','v1','v2']='legacy'
+    quality_mode:Literal['fast','quality','hybrid']='fast'
+    quality_provider:str=Field(default='qwen-image21-turbo',max_length=80)
+    research_acknowledged:bool=False
+    usage_mode:Literal['research','commercial']='research'
     mode:Literal['manual','automatic','assisted']='manual'
     checkpoint:str=Field(default='',max_length=255)
     variants:int=Field(default=2,ge=2,le=4)
@@ -17,7 +21,7 @@ class AssetSettings(ArtData):
     profile:Literal['conservative','balanced','quality']='conservative'
     @model_validator(mode='after')
     def selected_model(self):
-        if self.engine=='v1' and self.mode!='manual' and not self.checkpoint.strip():raise ValueError('Select an installed diffusion checkpoint explicitly')
+        if self.engine in ('v1','v2') and self.mode!='manual' and (self.engine=='v1' or self.quality_mode!='quality') and not self.checkpoint.strip():raise ValueError('Select an installed diffusion checkpoint explicitly')
         return self
 
 class AssetResource(VisualResource):
@@ -53,6 +57,20 @@ class AssetPlan(ArtData):
     source_hash:str=Field(pattern='^[a-f0-9]{64}$')
     imagery_style:dict
     resources:list[AssetResource]=Field(max_length=400)
+
+class AssetResourceV2(AssetResource):
+    version:Literal['1.2']='1.2'
+    provider_id:str=Field(default='sdxl',max_length=80)
+    provider_parameters:dict=Field(default_factory=dict)
+    routing_reason:str=Field(default='',max_length=500)
+
+class AssetPlanV2(AssetPlan):
+    version:Literal['2.0']='2.0'
+    resources:list[AssetResourceV2]=Field(max_length=400)
+    execution_groups:list[list[str]]=Field(default_factory=list,max_length=400)
+
+def parse_plan(value):
+    return (AssetPlanV2 if value.get('version')=='2.0' else AssetPlan).model_validate(value)
 
 class AssetChoice(ArtData):
     revision:int=Field(ge=1)

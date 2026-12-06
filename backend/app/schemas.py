@@ -8,6 +8,7 @@ from app.typography_contracts import TextStyle,TypographyProfile
 from app.art_contracts import ArtStyle,ArtObservation,GrammarSpec,IconId
 from app.director_contracts import DirectorLock, Family
 from app.asset_contracts import AssetSettings
+from app.image_contracts import QwenImageGeneration,ProviderImageGeneration,ImageMedia
 
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
 TemplateCategory = Literal['education', 'business', 'technology', 'creative', 'focus', 'personal']
@@ -165,6 +166,7 @@ class AITrace(Schema):
 
 
 class ImageGeneration(Schema):
+    prompt_compilation:dict|None=None
     art_direction_sha256:str|None=Field(default=None,pattern=r'^[a-f0-9]{64}$')
     effective_negative_prompt:str|None=Field(default=None,max_length=1500)
     effective_prompt: str|None=Field(default=None,max_length=3000)
@@ -280,7 +282,8 @@ class Element(Schema):
     connector_from: UUID | None = None
     connector_to: UUID | None = None
     stroke_width: int = Field(default=3, ge=1, le=12)
-    image_generation: ImageGeneration|None=None
+    image_generation: ImageGeneration|QwenImageGeneration|ProviderImageGeneration|None=None
+    image_media:ImageMedia|None=None
     effects: BlockEffects|None=None
 
     @model_validator(mode="after")
@@ -353,7 +356,7 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.15"] = "1.15"
+    schema_version: Literal["1.15","1.16"] = "1.15"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
@@ -375,6 +378,7 @@ class Presentation(Schema):
         ids = [str(s.id) for s in self.slides] + [str(e.id) for s in self.slides for e in s.elements]
         if len(ids) != len(set(ids)):
             raise ValueError("Slide and element IDs must be unique")
+        if any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
         return self
 
 

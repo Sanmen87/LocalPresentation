@@ -26,12 +26,13 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
     if candidates:
         candidates,measurements,probes,instrumentation=typography_candidates(deck,candidates,plans,policy,extension.adapt if extension else adapt,image_loader,font_loader)
         valid=[]
-        for candidate,measured in zip(candidates,measurements):
+        for candidate,measured,layout_plan in zip(candidates,measurements,plans):
             try:candidate=Slide.model_validate(candidate.model_dump(mode='json'))
             except ValueError as error:
                 reports.append(dict(valid=False,score=0,critical=['geometry_validation'],error=str(error)[:500],spec=candidate.composition.model_dump(mode='json')))
                 continue
-            gate=assess(deck,slide,candidate,profile,measured,spec,policy);quality=score(candidate,measured,policy,deck,preferred_family=spec.layout_family)
+            gate=assess(deck,slide,candidate,profile,measured,spec,policy,image_loader);quality=score(candidate,measured,policy,deck,preferred_family=spec.layout_family)
+            if layout_plan.get('alpha_media_layout'):gate['alpha_media_layout']=layout_plan['alpha_media_layout']
             gate.update(spec=candidate.composition.model_dump(mode='json'),typography=quality,score=quality['score']);gate['critical']+=quality['critical'];gate['valid']=not gate['critical'];reports.append(gate)
             if extension:
                 gate['art_direction']=extension.score(candidate);gate['score']=round(.8*quality['score']+.2*gate['art_direction']['score'],3)

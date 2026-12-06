@@ -70,3 +70,22 @@ Explicit resume skips valid checkpoints and rejects an edited project/different 
 ## Runtime ownership
 
 One active run per project and globally serialized provider groups; one backend worker per storage directory. Cancellation disconnects inference but cannot prove that the external server stopped computation. Cleanup unloads only instances whose ownership was confirmed by the app's load response; user-owned instances remain loaded. An interrupted load without a returned instance ID is marked unverified. Shutdown/startup mark unfinished work interrupted; continuation is explicit. SSE snapshots have active-run polling fallback. Redis/Celery, automatic crash resumption, manual storyboard approval and arbitrary version restoration remain deferred.
+# Image workflow v2 / Phase 4.5.2
+
+Approved storyboard and protected current media -> existing semantic/global plan
+and preliminary native IR -> canonical image-prompt binding -> bounded optional
+visual assignments -> frozen provider-aware AssetPlan 2.0 -> existing sequential
+ImageTasks grouped under the existing GPU lease -> original/normalized PNG and
+preview patches -> measured alpha-aware native composition -> final source-pixel
+QA -> normal publication/export. Legacy visual/image runs retain recorded paths.
+
+The local web default is Qwen by explicit user selection; SDXL is a manual backup.
+The application backend stays running during web generation and resource studies.
+Gemma and image models hand off under the same queue. Provider/model/workflow/
+endpoint, canonical/effective prompts, partial variants and license decisions are
+checkpointed. Native reference editing is explicit and preserves source size.
+
+The CPU/XPU/tile/offload study uses a separate owned Comfy server and hidden typed
+adapter, but the same ImageJobs worker and ResourceManager. It neither changes
+the primary Qwen sampling/configuration nor starts a second inference scheduler.
+See [image engine](IMAGE_ENGINE_V2.md) and [actual review](IMAGE_ENGINE_V2_REVIEW.md).

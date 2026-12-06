@@ -134,7 +134,7 @@ def choose(deck,slide,preferred,profile,image_loader=None,font_loader=None):
     if changed:measured=measure_candidates(deck,candidates,image_loader,font_loader)
     valid=[]
     for candidate,rows in zip(candidates,measured):
-        report=assess(deck,slide,candidate,profile,rows,preferred);report['spec']=candidate.composition.model_dump(mode='json');reports.append(report)
+        report=assess(deck,slide,candidate,profile,rows,preferred,**({'image_loader':image_loader} if image_loader is not None else {}));report['spec']=candidate.composition.model_dump(mode='json');reports.append(report)
         if report['valid']:valid.append((report['score'],len(valid),candidate,report))
     summary=dict(version=VERSION,input_sha256=input_hash(slide,preferred,profile),profile_sha256=profile_hash(profile),candidate_count=len(reports),candidates=reports,
                  seconds=round(time.perf_counter()-start,4),cpu_seconds=round(time.process_time()-cpu,4),browser_passes=2 if changed else 1)

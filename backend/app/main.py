@@ -510,6 +510,7 @@ def create_app(settings: Settings | None = None):
                     'deck_visual_plan':run.artifacts.get('deck_visual'),
                     'deck_quality_report':run.artifacts.get('deck_quality_report'),
                     'asset_plan':run.artifacts.get('asset_plan'),
+                    'asset_assignment_warnings':run.artifacts.get('asset_assignment_warnings',[]),'canonical_image_bindings':run.artifacts.get('canonical_image_bindings',[]),
                     'project_revision':session.get(Project,run.project_id).revision,
                     'asset_quality_report':run.artifacts.get('asset_quality_report'),
                     'asset_performance':run.artifacts.get('asset_performance'),

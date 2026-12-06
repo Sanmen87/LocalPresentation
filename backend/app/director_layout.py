@@ -62,6 +62,9 @@ class DirectorCompiler(Compiler):
         if self.deck.generation.get('visual_assets_version'):
             from app.media_composition import prepare
             s,plan=prepare(s,plan,self.intent,self.deck)
+            from app.alpha_geometry import fit_visible
+            alpha={str(e.id):fit_visible(e,getattr(self,'image_loader',None)) for e in s.elements if e.kind=='image' and e.image_media}
+            if alpha:plan['alpha_media_layout']=alpha
         return s,plan
 
     def adapt(self,slide,plan,probes,policy):

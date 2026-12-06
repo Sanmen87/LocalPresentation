@@ -1,0 +1,208 @@
+{
+  "$defs": {
+    "AlphaAnalysis": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 8192,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 8192,
+          "title": "Height",
+          "type": "integer"
+        },
+        "alpha_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Alpha Sha256",
+          "type": "string"
+        },
+        "minimum": {
+          "maximum": 255,
+          "minimum": 0,
+          "title": "Minimum",
+          "type": "integer"
+        },
+        "maximum": {
+          "maximum": 255,
+          "minimum": 0,
+          "title": "Maximum",
+          "type": "integer"
+        },
+        "transparent_pixels": {
+          "minimum": 0,
+          "title": "Transparent Pixels",
+          "type": "integer"
+        },
+        "partial_pixels": {
+          "minimum": 0,
+          "title": "Partial Pixels",
+          "type": "integer"
+        },
+        "opaque_pixels": {
+          "minimum": 0,
+          "title": "Opaque Pixels",
+          "type": "integer"
+        },
+        "visible_bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible Bbox"
+        },
+        "solid_bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solid Bbox"
+        },
+        "visible_fraction": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Visible Fraction",
+          "type": "number"
+        },
+        "has_transparency": {
+          "title": "Has Transparency",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "alpha_sha256",
+        "minimum",
+        "maximum",
+        "transparent_pixels",
+        "partial_pixels",
+        "opaque_pixels",
+        "visible_fraction",
+        "has_transparency"
+      ],
+      "title": "AlphaAnalysis",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "kind": {
+      "default": "rectangular",
+      "enum": [
+        "rectangular",
+        "full_bleed",
+        "supporting",
+        "isolated_object",
+        "background"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "purpose": {
+      "default": "illustration",
+      "enum": [
+        "illustration",
+        "transparent_cutout",
+        "floating_object",
+        "hero_object",
+        "isolated_concept",
+        "foreground_decoration"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "alpha": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AlphaAnalysis"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "asset_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Asset Sha256"
+    },
+    "overlap_policy": {
+      "default": "no_visible_text_overlap",
+      "enum": [
+        "no_visible_text_overlap",
+        "explicit_background"
+      ],
+      "title": "Overlap Policy",
+      "type": "string"
+    }
+  },
+  "title": "ImageMedia",
+  "type": "object"
+}

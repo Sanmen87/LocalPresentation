@@ -1,5 +1,89 @@
 # Implementation status
 
+## Phase 4.5.2 — technical checkpoint; stability/visual acceptance remains open
+
+- Latest user steering is deployed: **Qwen is the local web default**, SDXL is
+  an explicit fallback. The web backend stays running during generation;
+  Gemma/Qwen serialize through the existing GPU queue. The original maintenance
+  window was closed and all four user projects/40 templates matched their
+  captured fingerprints. A subsequent guarded deployment preserved all ten
+  existing SQLite tables (migration remains 0020).
+- First real running-web Qwen task completed, applied and reloaded through the
+  normal API: **49/49 backend-health polls returned HTTP 200**. The initial
+  security-vault control prompt was transmitted unchanged. Minimum sampled host
+  available RAM was **3,836,633,088 bytes**; this is a measured free-memory sample,
+  not a promised minimum or a total VRAM measurement. The 24-image web-queue
+  series completed after one native ComfyUI crash/resume; it is not an
+  uninterrupted stability pass. All 1,175 retained single/series health samples
+  returned HTTP 200. No backend stop or second scheduler was used.
+- Actual browser checks passed for Qwen default selection, visible research
+  license, absence of incompatible SDXL controls, rendered image preview,
+  390px mobile layout and no JavaScript errors. The exact owned browser fixture
+  was removed; all live QA projects are separate from user projects. The final
+  browser recheck also confirms an existing cutout retains its transparent purpose.
+- The real educational deck has **12 slides/six Qwen images/one native-alpha
+  object**. All final measured QA/render checkpoints and the full source text
+  survived, but Windows refused one atomic JSON mirror replacement before
+  ordinary publication. Offline export from authoritative QA SQLite produced
+  PDF/HTML/IR/individual PNG/contact sheet/originals without another backend.
+  The exact owned final checkpoint has since been published by a guarded offline
+  recovery with a full QA database backup; original failure/QA are retained in
+  `publication-recovery.json`. No model was rerun and no application backend was
+  started or stopped by this recovery. The shared final design checker/scoped
+  preview now also use actual alpha masks, eliminating two rectangular-field
+  false-positive overlap warnings without changing pixels or text.
+- The same-pixel alpha comparison measured **42,696 → 85,065 visible pixels**
+  after bounded alpha-aware composition, with identical source pixels/text.
+  All 12 exported pages have been visually inspected. Some layouts remain too
+  sparse, the intended slide-7 thesis is underemphasized and the safe has a
+  rectangular door rather than the requested circular door. No commercial-tier
+  quality or perfect prompt fidelity is claimed.
+- Checks: complete Windows backend run **364 passed** in 500.80 seconds;
+  subsequent final provider/alpha checks **18 passed**. All **61 frontend tests**,
+  production build and **27 schema snapshots** passed. One focused orchestration
+  render timed out under simultaneous resource stress; its isolated rerun passed.
+  The hidden reviewed study adapter on a separate Comfy server uses the same
+  running web queue, keeping the primary Qwen workflow/configuration unchanged.
+  CPU-full/CPU-encoder completed in 108.43 seconds, XPU-full/CPU-encoder in 94.30,
+  XPU-tiled/CPU-encoder in 172.77. Encoder-loader crashes and a CPU-tiled WanVAE
+  failure remain recorded. During CPU-tiled testing/concurrent image building,
+  Docker restarted and the web port temporarily failed; only frontend recreation
+  restored the port, and all original project/template fingerprints still match.
+  No claim of uninterrupted availability across that failed resource experiment.
+- Live native-alpha insertion/reload/PDF, native reference editing and a separate
+  explicit transparent reference edit all completed. Scene-mode reference editing
+  lost alpha; retaining transparent purpose produced genuine alpha with the
+  requested amber accent/key. The editor now preserves that purpose by default.
+  Gemma handoff completed in a 51.04-second observation window. Full browser smoke
+  with actual Gemma passed editing/reload/regeneration and a three-page PDF,
+  390px mobile layout, no JavaScript errors; its exact owned fixture was removed.
+- Final architecture/limitations and actual per-slide/resource inspection:
+  [IMAGE_ENGINE_V2_REVIEW.md](IMAGE_ENGINE_V2_REVIEW.md). Local evidence lives in
+  `test-results/image-engine-v2/` (12-page PDF/contact/originals/IR/plans/QA,
+  24-variant contact, actual prompt/workflow traces and web/resource measurements).
+  Qwen remains experimental: native runtime stability and human visual acceptance
+  are open; passing unit tests or completed resumed images do not close them.
+
+- Working branch: `feature/image-provider-engine-v1`, retaining the accepted
+  Phase 4.5 checkpoint and later Qwen pilot/image-library fixes. Implementation
+  plan and actual pipeline map: [IMAGE_ENGINE_V2.md](IMAGE_ENGINE_V2.md).
+- Added opt-in provider registry, separate SDXL/Qwen parameter contracts, frozen
+  provider/model/workflow endpoints, Qwen Research License gates and the proven
+  fixed eight-step Turbo graph. Legacy/default configuration remains compatible;
+  this workstation explicitly uses Qwen as its web default. No new downloads.
+- Added evidence-bound prompt compilation, original output/workflow provenance,
+  native-alpha validation, lossless transparent normalization, optional IR 1.16
+  media roles/alpha metadata, actual-pixel collision checks and bounded visible
+  silhouette sizing. Legacy IR remains 1.15 unless the new fields are used.
+- New asset workflow v2 freezes semantic assignments and Fast/Quality/Hybrid
+  routing, then executes provider groups under the existing GPU lease. Existing
+  v1 runs keep their recorded contract. UI separates native reference editing
+  from SDXL denoise, exposes research acknowledgement and transparent purposes.
+- The initial owned-deck pilot used a recorded maintenance window before the
+  latest steering; that window is closed. Every subsequent web image/resource
+  test keeps the backend running. Final acceptance must consider actual pixels
+  and native-runtime failures as well as passing automated checks.
+
 ## Existing image reuse and manual prompt context — 2026-12-06
 
 - Image-library and generation buttons now share a wrapping toolbar row, with the

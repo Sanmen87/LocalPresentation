@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react'
 import { ImageGenerationPanel } from './ImageGenerationPanel'
 import { api } from '../api'
 import { useStudio } from '../store'
@@ -13,6 +13,34 @@ const element: Element = { id: 'image', kind: 'image', role: 'decoration', text:
 const deck: Presentation = { schema_version: '1.9', project_id: 'p', title: 'Title', language: 'ru', width: 1280, height: 720, theme: { name: 'Theme', background: '#FFFFFF', foreground: '#000000', accent: '#006600', surface: '#EEEEEE', font: 'Arial' }, generation: {}, slides: [{ id: 's', title: 'Title', layout: 'hero', notes: '', source_ids: [], elements: [element] }] }
 const task = { id: 'job', project_id: 'p', project_revision: 3, status: 'completed', stage: 'completed', progress: 100, provider: 'mock', error: null, created_at: '2026-12-04T00:00:00Z', result: { asset: { id: 'generated', width: 768, height: 448 }, slide_id: 's', element_id: 'image', baseline_element: element, patch: { asset_id: 'generated' }, mock: true } } as ImageTask
 afterEach(() => { cleanup(); vi.clearAllMocks() })
+
+it.each([false,true])('sends a licensed Qwen contract and preserves an existing cutout purpose: %s', async(existingCutout)=>{
+  useStudio.setState({language:'ru'})
+  const status={connected:true,mock:false,checkpoints:['MOCK.safetensors'],workflows:['txt2img.v1']}
+  vi.mocked(api).mockImplementation((path,_method,payload)=>{
+    if(path==='/image-providers')return Promise.resolve({default:'qwen-image21-turbo',providers:[{id:'qwen-image21-turbo',label:'Qwen Turbo',enabled:true,experimental:true,status,license:{url:'https://example.test/license'}}]})
+    if(_method==='POST')return Promise.resolve({...task,id:'qwen-job',status:'queued',result:null})
+    return Promise.resolve(path.includes('image-tasks')?[]:status)
+  })
+  const source:Element=existingCutout?{...element,asset_id:'cutout',image_media:{version:'1.0',kind:'isolated_object',purpose:'transparent_cutout',alpha:null,overlap_policy:'no_visible_text_overlap'}}:element
+  render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><ImageGenerationPanel projectId="p" revision={3} deck={deck} slide={deck.slides[0]} element={source} disabled={false} onApply={vi.fn()} onError={vi.fn()} onPending={vi.fn()} onFocus={vi.fn()}/></QueryClientProvider>)
+  fireEvent.click(screen.getByRole('button',{name:'Создать изображение'}))
+  const dialog=within(screen.getByRole('dialog'))
+  await dialog.findByRole('option',{name:'Qwen Turbo · Experimental'})
+  await waitFor(()=>expect(dialog.getByLabelText('Генератор изображений')).toHaveValue('qwen-image21-turbo'))
+  expect(dialog.queryByLabelText('CFG')).toBeNull()
+  expect(dialog.queryByText('Семейство модели')).toBeNull()
+  const generate=dialog.getByRole('button',{name:'Создать изображение'})
+  expect(generate).toBeDisabled()
+  fireEvent.click(dialog.getByLabelText('Использую экспериментальный Qwen для некоммерческого исследования'))
+  if(existingCutout)expect(dialog.getByLabelText('Назначение изображения')).toHaveValue('transparent_cutout')
+  else fireEvent.change(dialog.getByLabelText('Назначение изображения'),{target:{value:'transparent_cutout'}})
+  expect(generate).toBeEnabled();fireEvent.click(generate)
+  await waitFor(()=>expect(vi.mocked(api).mock.calls.some(([,method])=>method==='POST')).toBe(true))
+  const request=vi.mocked(api).mock.calls.find(([,method])=>method==='POST')?.[2] as {parameters:Record<string,unknown>}
+  expect(request.parameters).toMatchObject({provider_id:'qwen-image21-turbo',research_acknowledged:true,usage_mode:'research',visual_assignment:{purpose:'transparent_cutout',background:'transparent'}})
+  expect(request.parameters).not.toHaveProperty('cfg');expect(request.parameters).not.toHaveProperty('negative_prompt');expect(request.parameters).not.toHaveProperty('denoise')
+})
 
 it.each([false, true])('keeps proposals unapplied and rejects stale blocks: %s', async stale => {
   useStudio.setState({ language: 'ru' })

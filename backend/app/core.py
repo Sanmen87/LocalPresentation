@@ -31,6 +31,14 @@ class Settings(BaseSettings):
     image_provider:Literal['mock','comfyui']='comfyui'
     comfyui_url:str='http://127.0.0.1:8188'
     comfyui_owner_token:SecretStr=SecretStr('')
+    qwen_comfyui_url:str='http://127.0.0.1:8189'
+    qwen_owner_token:SecretStr=SecretStr('')
+    experimental_images:bool=False
+    image_default_provider:Literal['sdxl','qwen-image21-turbo']='sdxl'
+    qwen_commercial_licensed:bool=False
+    image_study_enabled:bool=False
+    image_study_url:str='http://127.0.0.1:8190'
+    image_study_owner_token:SecretStr=SecretStr('')
     image_timeout:float=Field(default=900,ge=15,le=3600)
     api_token: str = ""
     allowed_origins: list[str] = [
@@ -49,7 +57,7 @@ class Settings(BaseSettings):
             raise ValueError("provider must be mock, lmstudio or ollama")
         return value
 
-    @field_validator("ollama_url", "lmstudio_url",'comfyui_url')
+    @field_validator("ollama_url", "lmstudio_url",'comfyui_url','qwen_comfyui_url','image_study_url')
     @classmethod
     def local_provider(cls, value):
         parsed = urlparse(value)

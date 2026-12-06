@@ -175,3 +175,41 @@ Portable Phase 2 templates: GET /templates/{id}/package exports typed JSON with 
 Photo frames: ordinary presentation updates accept IR 1.11 typed `Element.effects` with authored frame IDs, bounded caption/rotation and color parameters. Scoped `/projects/{id}/regenerate` accepts its existing request contract and returns a preview slide; providers receive only the selected block kind's permitted patch properties. `photo_*` fields exist only in model proposals and resolve into authoritative `Element.effects`, never raw HTML/CSS. New semantic design runs record visual_version 2 and expose optional `image_frame`/`image_caption` in their visual report; v1 runs retain their wire/checkpoint contract. See PHOTO_FRAMES.md.
 
 Design/tool extension (IR 1.12): new semantic runs record visual_version 3, a frozen design profile, independent media choices and shared source-bullet indices. Design selection accepts `image_policy` and per-position `slide_image_policies` (auto/required/off). `/regenerate` accepts `method=tools` for a whole slide and returns the ordinary candidate slide plus `tool_trace` and `design_checks`; default method remains rewrite for existing clients. The tool session never saves the deck. `/image-prompt` optionally accepts current `presentation`/`slide_id`; the server derives/overwrites style_context from owned IR. Image starts optionally accept current presentation and `parameters.palette_mode=template|natural`; only the derived profile snapshot is persisted, not a repeated full deck. New results record effective_prompt/profile hash; old image jobs without palette_version continue their original prompt. See DESIGN_SYSTEM_TOOLS.md.
+
+## Phase 4.5.2 image providers
+
+- `GET /image-providers?refresh=true` returns version 1.0, configured `default`
+  and reviewed provider descriptors/status. It performs discovery only. This
+  workstation uses `qwen-image21-turbo` as the web default by explicit user choice;
+  SDXL stays selectable. The older `/images/status` remains SDXL/mock discovery
+  for compatibility, not the new default-selection contract.
+- The existing image-task POST accepts separate registered parameter schemas.
+  Qwen uses `provider_id=qwen-image21-turbo`, prompt, bounded dimensions/seed,
+  variant_count, palette mode, optional visual_assignment, usage_mode and explicit
+  research_acknowledged. It has no client steps/CFG/negative/denoise/checkpoint
+  controls. Native `mode=reference_edit` requires an owned source_asset_id and its
+  actual supported dimensions; it is distinct from SDXL img2img strength.
+- SDXL requests without provider_id retain their original contract. New editor
+  requests explicitly select prompt_policy=v1; legacy/resumed requests without
+  it keep the original prompt transformation. New jobs freeze provider/model/
+  authored workflow/endpoint for resume. No executable workflow is accepted.
+- Qwen requires enabled experimental images and research acknowledgement.
+  Commercial use additionally requires separate server-side license authorization.
+  Research acknowledgement does not confer commercial rights.
+- Asset-library/upload responses include actual alpha analysis for PNG and the
+  immutable normalized SHA256. Source task provenance can include image_media.
+  Applied metadata is normal editable IR; optimistic save/undo behavior is unchanged.
+- Asset workflow engine=v2 accepts Fast/Quality/Hybrid routing settings, freezes
+  AssetPlan 2.0/resource 1.2 and executes provider groups via existing ImageJobs.
+  Existing engine=v1 runs are not rerouted. Protected assets are reused; native
+  reference editing remains explicit rather than automatic rewriting of images.
+- Transport disconnects retain partial variants and unknown remote work, mark
+  tasks interrupted and require server recovery/resume. They do not stop the
+  application backend. A native Comfy process crash was observed in the real
+  stress test; this remains a documented experimental-runtime limitation.
+
+The hidden `qwen-image21-study` adapter is available only with the explicit
+internal study flag and a separate owned local server. It is absent from public
+provider choices and cannot be selected by presentation planning. Its closed
+CPU/XPU/tile/offload inputs still use the same image-task API/GPU queue; no second
+scheduler or backend shutdown is needed. See [Image engine v2](IMAGE_ENGINE_V2.md).

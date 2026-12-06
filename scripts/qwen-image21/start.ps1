@@ -12,7 +12,12 @@ $text = "qwen_pilot:`n  base_path: '$($modelRoot.Replace('\','/'))'`n  diffusion
 $env:HF_HUB_OFFLINE = '1'
 $env:TRANSFORMERS_OFFLINE = '1'
 $env:PYTHONUTF8 = '1'
-$arguments = @('main.py','--listen','127.0.0.1','--port','8189','--offline','--disable-all-custom-nodes','--whitelist-custom-nodes','ComfyUI-GGUF','--disable-auto-launch','--cache-none','--preview-method','none','--reserve-vram','2.0','--cpu-vae','--extra-model-paths-config',"`"$config`"")
+$tokenFile = Join-Path $runtime 'owner-token.txt'
+if (Test-Path -LiteralPath $tokenFile) { $token = (Get-Content -LiteralPath $tokenFile -Raw).Trim() } else { $token = [Guid]::NewGuid().ToString('N'); [IO.File]::WriteAllText($tokenFile,$token) }
+if ($token -notmatch '^[a-f0-9]{32}$') { throw 'Invalid runtime ownership token' }
+$userDirectory = Join-Path $runtime "lps-owned-$token"
+[IO.Directory]::CreateDirectory($userDirectory) | Out-Null
+$arguments = @('main.py','--listen','127.0.0.1','--port','8189','--offline','--disable-all-custom-nodes','--whitelist-custom-nodes','ComfyUI-GGUF','--disable-auto-launch','--cache-none','--preview-method','none','--reserve-vram','2.0','--cpu-vae','--user-directory',"`"$userDirectory`"",'--extra-model-paths-config',"`"$config`"")
 $process = Start-Process -FilePath $python -ArgumentList $arguments -WorkingDirectory $repo -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtime 'server.out.log') -RedirectStandardError (Join-Path $runtime 'server.err.log')
 @{pid=$process.Id;created=$process.StartTime.ToUniversalTime().ToString('o');port=8189;repo=$repo;arguments=$arguments} | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $runtime 'server.json')
 Write-Output "Owned isolated Qwen pilot starting on loopback 8189, PID $($process.Id). Production configuration is unchanged."

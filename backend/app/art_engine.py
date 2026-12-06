@@ -21,6 +21,7 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
     if director:spec,preflight=prepare_spec(deck,slide,spec)
     source,representation=augment(slide,spec,art,design=profile)
     compiler=DirectorCompiler(art,representation,deck,slide,local(deck,slide.id)) if director else Compiler(art,representation)
+    compiler.image_loader=image_loader
     result,report=typography_choose(deck,source,spec,profile,image_loader,font_loader,policy,capture,extension=compiler)
     report.update(version='2.2',art_direction_version='1.0',input_sha256=original_hash,art_direction_sha256=digest(art),grammar=representation,grammar_request=spec.grammar.model_dump(mode='json'))
     if director:

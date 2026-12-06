@@ -6,6 +6,14 @@ from fastapi.testclient import TestClient
 from app.core import Settings
 from app.main import create_app
 
+@pytest.fixture(autouse=True)
+def isolate_optional_image_services(monkeypatch):
+    # Local deployment may use Qwen by default. Unit tests must not inspect or
+    # release a real workstation service unless the test explicitly opts in.
+    monkeypatch.setenv('LPS_EXPERIMENTAL_IMAGES','false')
+    monkeypatch.setenv('LPS_IMAGE_DEFAULT_PROVIDER','sdxl')
+    monkeypatch.setenv('LPS_IMAGE_STUDY_ENABLED','false')
+
 
 @pytest.fixture
 def settings(tmp_path):

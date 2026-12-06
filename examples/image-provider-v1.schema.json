@@ -1,0 +1,109 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "experimental": {
+      "default": false,
+      "title": "Experimental",
+      "type": "boolean"
+    },
+    "model_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Model Ids",
+      "type": "array"
+    },
+    "workflow_versions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Workflow Versions",
+      "type": "array"
+    },
+    "formats": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Formats",
+      "type": "array"
+    },
+    "text_to_image": {
+      "title": "Text To Image",
+      "type": "boolean"
+    },
+    "image_to_image": {
+      "title": "Image To Image",
+      "type": "boolean"
+    },
+    "reference_editing": {
+      "title": "Reference Editing",
+      "type": "boolean"
+    },
+    "native_alpha": {
+      "title": "Native Alpha",
+      "type": "boolean"
+    },
+    "negative_prompt": {
+      "title": "Negative Prompt",
+      "type": "boolean"
+    },
+    "resolutions": {
+      "additionalProperties": true,
+      "title": "Resolutions",
+      "type": "object"
+    },
+    "parameters": {
+      "additionalProperties": true,
+      "title": "Parameters",
+      "type": "object"
+    },
+    "resources": {
+      "additionalProperties": true,
+      "title": "Resources",
+      "type": "object"
+    },
+    "license": {
+      "additionalProperties": true,
+      "title": "License",
+      "type": "object"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "model_ids",
+    "workflow_versions",
+    "formats",
+    "text_to_image",
+    "image_to_image",
+    "reference_editing",
+    "native_alpha",
+    "negative_prompt",
+    "resolutions",
+    "parameters",
+    "resources",
+    "license"
+  ],
+  "title": "ImageProviderDescriptor",
+  "type": "object"
+}

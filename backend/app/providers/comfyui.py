@@ -25,6 +25,9 @@ class ComfyExecutionError(ComfyError):
 
 class ComfyUI:
     name = 'comfyui'
+    output_node='7'
+    release_reserved_limit=0
+    release_live_limit=0
 
     def __init__(self, settings, resources):
         self.settings, self.resources = settings, resources
@@ -35,7 +38,7 @@ class ComfyUI:
         self.release_report = None
 
     async def request(self, method, path, **kwargs):
-        async with httpx.AsyncClient(base_url=self.url, timeout=8, trust_env=False, follow_redirects=False) as client:
+        async with httpx.AsyncClient(base_url=self.url, timeout=getattr(self,'request_timeout',8), trust_env=False, follow_redirects=False) as client:
             async with client.stream(method, path, **kwargs) as response:
                 data = bytearray()
                 async for part in response.aiter_bytes():
@@ -131,7 +134,7 @@ class ComfyUI:
             listener.cancel(); await asyncio.gather(listener, return_exceptions=True)
 
     async def output(self, history):
-        images = history.get('outputs', {}).get('7', {}).get('images', [])
+        images = history.get('outputs', {}).get(self.output_node, {}).get('images', [])
         if len(images) != 1: raise ComfyError('Ожидалось одно изображение из узла SaveImage')
         item = images[0]
         if item.get('type') != 'output' or not safe_path(item.get('filename', ''), item.get('subfolder', '')): raise ComfyError('Недопустимый путь результата ComfyUI')
@@ -160,9 +163,11 @@ class ComfyUI:
             for _ in range(5):
                 await asyncio.sleep(.5)
                 after = (await self.stats())['devices']
-                if after and all(int(device.get('torch_vram_total', -1)) == 0 for device in after):
+                if after and all(0<=int(d.get('torch_vram_total',-1))<=self.release_reserved_limit and 0<=int(d.get('torch_vram_total',-1))-int(d.get('torch_vram_free',0))<=self.release_live_limit for d in after):
                     self.unload_verified = True; break
-            self.release_report = {'requested': True, 'verified': self.unload_verified, 'before': before, 'after': after}
+            self.release_report = {'requested': True, 'verified': self.unload_verified, 'before': before, 'after': after,
+                'residency_interpretation':'PyTorch allocator/model residency only; not full device utilization or driver memory',
+                'context_tolerance':{'reserved_bytes':self.release_reserved_limit,'live_bytes':self.release_live_limit}}
         except (httpx.HTTPError, ComfyError, TypeError, KeyError):
             self.release_report = {'requested': False, 'verified': False, 'reason': 'Telemetry or release request failed'}
 

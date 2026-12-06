@@ -117,3 +117,28 @@ extended visual emphasis and an exact emphasis quote. Native text/geometry/font
 IDs remain authoritative. Global policies and embedded face manifests are
 frozen in generation/run metadata. Old 1.0–1.13 documents and old workflows
 remain valid. See [Adaptive typography](ADAPTIVE_TYPOGRAPHY_V2.md).
+
+## Optional image-provider/alpha extension, IR 1.16
+
+An edited presentation using image_media, a Qwen trace or the standard future
+provider trace uses schema_version 1.16. Old documents remain readable and legacy
+decks without these fields stay 1.15; no stored row/template is automatically
+rewritten at startup. Existing SQL migration remains 0020 because these are
+optional typed JSON fields. A current reader is required for new 1.16 content.
+
+Image-only `image_media` version 1.0 stores kind (rectangular/full_bleed/supporting/
+isolated_object/background), purpose, normalized asset SHA256, optional measured
+AlphaAnalysis and explicit overlap policy. Alpha includes extrema/counts, actual
+visible/solid pixel bounds, visible fraction and decoded-alpha SHA256. Geometry
+checks read verified source pixels rather than trusting editable IR bounds.
+
+Legacy SDXL image_generation remains valid. Qwen has a separate fixed-workflow
+trace with provider/model IDs, canonical/effective prompt/compiler provenance,
+exact Turbo sigmas, fixed eight steps/CFG1/Euler/CPU-VAE, source/variant/license
+metadata and measured alpha. Future registered local adapters can use the bounded
+passive image-provider.v1 trace with their own validated parameter snapshot.
+None of these metadata fields can provide executable code or arbitrary graphs.
+
+Original raster alpha remains in immutable PNG assets and all existing render/
+export paths. Frames/shadows/rotation retain conservative geometry; explicit
+background text overlap is a separate manual permission and contrast review.

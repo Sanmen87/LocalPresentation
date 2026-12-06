@@ -69,7 +69,7 @@ class Pipeline:
                     raise Conflict('Adaptive typography requires Composition Engine v2 and semantic design')
                 if selected.art_direction_engine=='v1' and selected.typography_engine!='v2':raise Conflict('Art direction requires adaptive typography')
                 if selected.deck_director=='v1' and selected.art_direction_engine!='v1':raise Conflict('Deck visual planning requires art direction v1')
-                if selected.asset_settings.engine=='v1' and selected.deck_director!='v1':raise Conflict('Visual asset orchestration requires Deck Visual Director v1')
+                if selected.asset_settings.engine in ('v1','v2') and selected.deck_director!='v1':raise Conflict('Visual asset orchestration requires Deck Visual Director v1')
                 if any(i<1 or i>len(storyboard.outline.slides) for i in selected.director_locks):raise Conflict('Visual lock refers to an absent slide')
                 if selected.director_locks and selected.deck_director!='v1':raise Conflict('Enable deck visual planning to use family locks')
                 if any(i<1 or i>len(storyboard.outline.slides) for i in selected.slide_image_policies):raise Conflict('Номер слайда в настройках изображений отсутствует')
@@ -102,6 +102,7 @@ class Pipeline:
                     if project.brief.get('art_direction_engine')=='v1':run.artifacts.update(composition_version='2.2',art_direction_version='1.0')
                     if project.brief.get('deck_director')=='v1':run.artifacts['deck_director_version']='1.0'
                     if project.brief.get('asset_settings',{}).get('engine')=='v1':run.artifacts['visual_assets_version']='1.0'
+                    if project.brief.get('asset_settings',{}).get('engine')=='v2':run.artifacts['visual_assets_version']='2.0'
                     if project.brief['style'] != 'custom': run.stage = 'visual'
                 run.artifacts = {**run.artifacts, 'outline': storyboard.outline.model_dump(mode='json'), 'storyboard': storyboard.model_dump(mode='json'),
                                  'content_provider': 'mock' if 'mock' in storyboard.rewritten.values() else storyboard.provider,
@@ -164,6 +165,10 @@ class Pipeline:
                 self.update(run_id, artifacts=dict(artifacts))
             if artifacts.get('visual_assets_version') and brief.asset_settings.mode!='manual':
                 frozen=artifacts.get('asset_preflight')
+                if artifacts['visual_assets_version']=='2.0':
+                    from app.asset_engine_v2 import preflight
+                    artifacts['asset_preflight']=await preflight(self.images,brief.asset_settings,frozen);checkpoint()
+                    frozen=artifacts['asset_preflight']
                 if frozen and frozen['provider']!=self.images.provider.name:raise ValueError('Restore the original image provider before resuming visual asset orchestration')
                 if not frozen:
                     caps=await self.images.status()
@@ -393,7 +398,7 @@ class Pipeline:
                                 from app.deck_director import snapshot as snapshot_deck
                                 snapshot_deck(deck,artifacts['deck_visual'],brief.director_locks)
                                 deck.generation['deck_visual_input_sha256']=artifacts['deck_visual_telemetry']['input_sha256']
-                            if artifacts.get('visual_assets_version'):deck.generation['visual_assets_version']='1.0'
+                            if artifacts.get('visual_assets_version'):deck.generation['visual_assets_version']=artifacts['visual_assets_version']
                             if artifacts.get('composition_version') in ('2.0','2.1','2.2'):
                                 if profile:deck=apply_profile(deck,profile)
                                 from app.composition import choose,input_hash
@@ -491,9 +496,17 @@ class Pipeline:
                     artifact = deck.model_dump(mode="json")
                 elif stage=='asset_plan':
                     from app.asset_orchestration import build
+                    if artifacts['visual_assets_version']=='2.0':
+                        from app.asset_engine_v2 import bind_canonical_prompts
+                        artifacts['compose']=bind_canonical_prompts(Presentation.model_validate(artifacts['compose']),Outline.model_validate(artifacts['outline']),artifacts).model_dump(mode='json')
                     artifacts['preliminary_compose']=artifacts['compose']
                     artifacts['preliminary_composition_report']=artifacts['composition_report']
                     artifact=build(Presentation.model_validate(artifacts['compose']),Outline.model_validate(artifacts['outline']),brief,artifacts,self.images.provider.name).model_dump(mode='json')
+                    if artifacts['visual_assets_version']=='2.0':
+                        from app.asset_contracts import AssetPlan
+                        from app.asset_engine_v2 import upgrade
+                        async with self.resources.lease(provider,run_id):
+                            artifact=(await upgrade(self,run_id,AssetPlan.model_validate(artifact),brief,provider,artifacts,checkpoint)).model_dump(mode='json')
                 elif stage=='assets':
                     from app.asset_orchestration import execute as execute_assets
                     ready=await execute_assets(self,run_id,Presentation.model_validate(artifacts['preliminary_compose']),brief,artifacts,checkpoint)
@@ -524,7 +537,7 @@ class Pipeline:
                         partial = {'adjustments': adjustments, 'overflows': overflows, 'slides': []}
                         if artifacts.get('visual_version')==3:
                             from app.design_system import DesignProfile,check_design as check_design_system
-                            partial['design_checks']=check_design_system(deck,DesignProfile.model_validate(artifacts['design_profile']))
+                            partial['design_checks']=check_design_system(deck,DesignProfile.model_validate(artifacts['design_profile']),images)
                             partial['design_checks']['shared_coverage_repairs']=[i+1 for i,s in enumerate(artifacts['visual']) if s.get('coverage_repaired')]
                         artifacts['compose'] = deck.model_dump(mode='json')
                         artifacts['qa_partial'] = partial; checkpoint()
@@ -550,7 +563,7 @@ class Pipeline:
                     artifact = {**partial, 'vision_enabled': brief.vision_review, 'mock': provider_name == 'mock',
                                 'needs_review': bool(partial['overflows'] or partial.get('design_checks',{}).get('solid_color_issues') or partial.get('design_checks',{}).get('overlaps') or partial.get('design_checks',{}).get('shared_coverage_repairs') or any(s['issues'] for s in partial['slides']))}
                     artifacts.pop('qa_partial', None)
-                    if artifacts.get('visual_assets_version') and deck.generation.get('asset_completion')=='manual_pending':artifact['needs_review']=True
+                    if artifacts.get('visual_assets_version') and (deck.generation.get('asset_completion')=='manual_pending' or artifacts.get('asset_assignment_warnings')):artifact['needs_review']=True
                     deck.generation['visual_needs_review'] = str(artifact['needs_review']).lower()
                     artifacts['compose'] = deck.model_dump(mode='json')
                 else:

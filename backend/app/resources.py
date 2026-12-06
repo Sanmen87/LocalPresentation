@@ -47,6 +47,7 @@ class ResourceManager:
                 finally:
                     self.active_provider = None
                     self.observations.append(dict(lease_id=str(uuid4()),provider=provider.name,owner_job=owner_job,seconds=round(time.perf_counter()-started,3),
+                        image_provider_id=getattr(provider,'provider_id',None),endpoint=getattr(provider,'url',None),
                         unload_verified=getattr(provider,'unload_verified',None),release_report=getattr(provider,'release_report',None),
                         model_management={k:v-management.get(k,0) for k,v in getattr(provider,'management',{}).items()} or None,
                         ram_available_bytes=psutil.virtual_memory().available))

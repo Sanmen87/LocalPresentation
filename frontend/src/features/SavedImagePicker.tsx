@@ -6,6 +6,7 @@ import { AssetImage } from '../components/AssetImage'
 import { SlideCanvas } from '../components/SlideCanvas'
 import { useStudio } from '../store'
 import { imageBaseline } from './imageChoices'
+import { mediaPatch } from './imageMedia'
 import type { Element, ImageAsset, Presentation, Slide } from '../types'
 
 export const imageTarget = (revision: number, slide: Slide, element: Element) => `${revision}:${slide.id}:${imageBaseline(element)}`
@@ -19,7 +20,7 @@ export function SavedImagePicker({ open, onOpenChange, projectId, revision, deck
   const [search, setSearch] = useState('')
   const assets = useQuery({ queryKey: ['image-library', projectId], queryFn: () => api<ImageAsset[]>(`/projects/${projectId}/assets/images`), enabled: open, staleTime: 0 })
   const current = assets.data?.find(a => a.id === selected)
-  const patch: Partial<Element> | null = current ? { asset_id: current.id, image_generation: current.source?.image_generation || null, ai: current.source?.ai || null } : null
+  const patch: Partial<Element> | null = current ? { asset_id: current.id, ...mediaPatch(current,element), image_generation: current.source?.image_generation || null, ai: current.source?.ai || null } : null
   const candidate = patch ? { ...slide, elements: slide.elements.map(e => e.id === element.id ? { ...e, ...patch } : e) } : null
   const stale = expected !== imageTarget(revision, slide, element)
   const sourceTitle = (asset: ImageAsset) => deck.slides.find(s => s.id === asset.source?.slide_id)?.title || ''
