@@ -28,10 +28,11 @@ def main():
     from stabilization_fixture import frozen_case
     from app.art_engine import choose
     from app.experimental_engine import choose_slide
-    try:
+    import inspect
+    if 'measurement_session' in inspect.signature(choose).parameters:
         from app.composition_measurement import MeasurementSession
         session=MeasurementSession()
-    except ImportError:session=None
+    else:session=None
     stop=Event();samples=[];process=psutil.Process()
     def sample():
         while not stop.is_set():
@@ -74,7 +75,8 @@ def main():
     for kind,values in reports.items():
         summary[kind]={'seconds':round(sum(v['seconds'] for v in values),4),'cpu_seconds':round(sum(v['cpu_seconds'] for v in values),4),
             'candidate_count':sum(v['candidate_count'] for v in values),'browser_sessions':sum(v['browser_sessions'] for v in values),
-            'measurement_rounds':sum(v['measurement_rounds'] for v in values),'actual_font_probes':sum(v.get('actual_font_probes',0) for v in values),
+            'measurement_rounds':sum(v['measurement_rounds'] for v in values),'requested_font_probes':sum(v['font_probes'] for v in values),
+            'actual_font_probes':sum(v['actual_font_probes'] for v in values) if all('actual_font_probes' in v for v in values) else None,
             'probe_cache_hits':sum(v.get('probe_cache_hits',0) for v in values),'reports_compact_bytes':len(json.dumps(values,ensure_ascii=False,separators=(',',':')).encode('utf-8'))}
     (args.output/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
     print(json.dumps(summary,indent=2))

@@ -1,5 +1,42 @@
 # Implementation status
 
+## Phase 4.7 - shared measured core final acceptance - 2026-12-07
+
+- Application checkpoint **633b6a0**, branch `feature/shared-composition-core-v1`
+  from accepted **95d4e0f**. Main `f110c30` and source Kimi `5791f9d` unchanged.
+  Classic remains default; Editorial opt-in; production original margin 1.5.
+- Shared immutable context, functional strategies, measured candidate mechanics,
+  minimum-font floors, bounded execution cache, protected final measurements and
+  versioned run/checkpoint/resource identities implemented. Independent quality
+  policies retained; global mixed-score/budget selector and automatic fallback
+  deferred with reasons. No Rich/Flow/CanvasSpec migration or Alternatives UI.
+- **424 backend passed** (520.41 s); **65 frontend passed**; build passed;
+  **27 schemas** checked. Fresh-clone migrations: four authored inputs match SHA,
+  0020 / 40 templates / zero projects, idempotent and no workaround files.
+- **45/45 PNG bytes**, six complete native decks, scores/decisions/alternatives
+  exact. All 272 baseline files preserved. Six frozen Classic + six Editorial
+  PNGs exact; dense technical and protected user/Qwen RGBA PNGs exact.
+- Native editor/protection/undo/redo/reload, alpha and React/Chromium connectors,
+  PNG/HTML/PDF/mobile pass. Generic browser smoke passes with three-page PDF and
+  zero JS errors. One backend stays running after guarded backup/deployment;
+  existing ten tables, ten projects and 40 templates preserved before QA.
+- Actual installed **Gemma 4 12B**: new four-slide topic, text 56.36 s / design
+  121.92 s including actual partial cancellation/resume without prefix rebuild.
+  Ten provider calls, one bounded schema retry, no extra composition inference
+  or image generation. 130 health samples all 200; container peak 414,397,235 B,
+  host minimum available 3,139,309,568 B. No heavy tests ran alongside this AI study.
+- Actual 45-slide work: 147 candidates / 45 browsers / 90 rounds unchanged;
+  canvas widths 310 -> 131; probe rects 2,461 -> 2,025; final rects 1,635 unchanged.
+  Six-case Editorial time 29.9808 -> 30.1660 s: no demonstrated latency gain.
+  Separate frozen Classic/Editorial timings, CPU/RSS and cache bytes are reported.
+- Same-input checkpoint payload study: 2,643,996 -> 2,989,323 bytes (+13.06%).
+  Visual inspection confirms preservation; fresh Gemma still repeats two-column
+  scenes. No commercial-generator quality, statistically proven acceleration or
+  long-duration leak-free claim. Models/fonts/providers/GPU policies unchanged.
+- Full architecture, actual metrics, scope/limits and CanvasSpec recommendations:
+  [Shared Core report](research/SHARED_COMPOSITION_CORE_REPORT.md). Local evidence:
+  `test-results/shared-composition-core-v1/`. No automatic merge to main.
+
 ## Phase 4.7 - versioned run/checkpoint acceptance checkpoint - 2026-12-07
 
 - Both adapters use the shared measured core. New design runs freeze engine,

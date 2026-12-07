@@ -22,6 +22,18 @@ def main():
     phase='4.7' if args.phase47 else '4.6.3'
     out=ROOT/('test-results/shared-composition-core-v1' if args.phase47 else 'test-results/integration-stabilization')/('live-'+case);out.mkdir(parents=True,exist_ok=True)
     def write(name,value):(out/name).write_text(json.dumps(value,ensure_ascii=False,indent=2),encoding='utf-8')
+    if args.phase47:
+        from threading import Thread
+        def sample_container():
+            samples=[]
+            while True:
+                try:
+                    raw=subprocess.check_output(['docker','stats','--no-stream','--format','{{json .}}','prezentations-backend-1'],cwd=ROOT,timeout=10)
+                    samples.append({'unix':time.time(),'docker_stats':json.loads(raw),'host_available_bytes':psutil.virtual_memory().available})
+                except Exception as error:samples.append({'unix':time.time(),'error':str(error)[:300]})
+                write('container-samples.json',samples)
+                time.sleep(2)
+        Thread(target=sample_container,daemon=True).start()
     statepath=out/'state.json';state=json.loads(statepath.read_text(encoding='utf-8')) if statepath.exists() else {}
     def save():write('state.json',state)
     def snapshot(rid):
