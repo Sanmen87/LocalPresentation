@@ -69,10 +69,12 @@ def evaluate(context, strategy, *, session=None):
     return CandidateBatch(candidates,failures,optimized,rows,instrumentation)
 
 
-def compose(context: CompositionContext, strategy: LayoutStrategy, *, capture=None):
-    # Phase 4.7.1 delegates the unchanged execution mechanics. Proposals and
-    # adaptation hooks are functional adapters, not a second geometry engine.
-    return strategy.execute_legacy(context, capture)
+def compose(context: CompositionContext, strategy: LayoutStrategy, *, capture=None, session=None):
+    import time
+    started=time.perf_counter();cpu=time.process_time()
+    context=strategy.normalize_context(context)
+    batch=evaluate(context,strategy,session=session)
+    return strategy.select(context,batch,started,cpu,capture)
 
 
 def editorial_deck(deck, image_loader=None, font_loader=None, capture=None):

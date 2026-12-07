@@ -21,8 +21,8 @@ def assess(deck,original,candidate,profile,measurements,preferred,typography_pol
     masks=masks_for(candidate,image_loader)
     collision=lambda a,b:alpha_overlap(a,b,masks)
     for e in texts:
-        floor=16 if e.role in ('footer','eyebrow') else 32 if e.role=='title' else 22
-        if typography_policy and e.text_style:floor=typography_policy.roles[e.text_style.role].minimum
+        from app.typography_policy import minimum_readable_size
+        floor=minimum_readable_size(e,typography_policy)
         if e.font_size<floor:critical.append('small_text:'+str(e.id))
     for i,a in enumerate(texts+media):
         for b in (texts+media)[i+1:]:

@@ -20,11 +20,15 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
     if policy is None:policy=TypographyPolicy.model_validate_json(deck.generation['typography_policy']) if deck.generation.get('typography_policy') else make_policy()
     from app.composition_context import build_context
     from app.layout_strategies import ClassicStrategy
-    from app.measured_composition import evaluate, CORE_REVISION
-    start=time.perf_counter();cpu=time.process_time()
-    strategy=ClassicStrategy(extension)
+    from app.measured_composition import compose
     context=build_context(deck,slide,preferred=spec,design=profile,policy=policy,image_loader=image_loader,font_loader=font_loader)
-    batch=evaluate(context,strategy,session=measurement_session)
+    return compose(context,ClassicStrategy(extension),capture=capture,session=measurement_session)
+
+
+def select_classic(context,strategy,batch,start,cpu,capture=None):
+    from app.measured_composition import CORE_REVISION
+    deck,slide,spec,profile,policy=context.deck.copy(),context.source.copy(),context.preferred(),context.design.copy(),context.typography.copy()
+    extension=strategy.extension
     reports=[dict(valid=False,score=0,critical=['geometry_validation'],error=error,spec=proposal.spec().model_dump(mode='json')) for proposal,error in batch.failures]
     summary=dict(version='2.1',typography_version='2.0',layout_revision='measured-timeline-rows.v1',input_sha256=checkpoint_hash(slide,spec,profile,policy),candidates=reports)
     valid=[]

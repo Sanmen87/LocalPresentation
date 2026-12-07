@@ -1,5 +1,19 @@
 # Implementation status
 
+## Phase 4.7.2 ? both strategies share measured mechanics ? 2026-12-07
+
+- Editorial now uses the same preparation/measurement/native-validation/hard-QA
+  service as Classic. Strategies own geometry/adaptation and independent quality/
+  selection policies; common source-media facts and minimum-font floors reused.
+- Full six-case replay after extraction: **45/45 PNG bytes and all six canonical
+  native decks exact**, no fallback/overflow. Actual work remains 45 browsers,
+  131 canvas widths, 2,025 probe rects and 1,635 uncached final element rects.
+- Targeted context/cache/Editorial suite: **24 passed**, actual Chromium.
+  Existing original-margin/tie/alternatives/async cancellation behavior retained.
+- Run/checkpoint fingerprints, strict independent failure handling and final
+  full/clean-clone/editor/real-Gemma acceptance remain pending. No global mixed
+  score ranker or global six-candidate budget introduced.
+
 ## Phase 4.7.2 ? measurement / Classic mechanics checkpoint ? 2026-12-07
 
 - Extracted the actual Chromium probe implementation into a shared service with

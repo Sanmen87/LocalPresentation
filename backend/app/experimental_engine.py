@@ -48,63 +48,40 @@ async def choose_slide_async(*args, **kwargs):
         raise
 
 
-def choose_slide(deck, source, position, image_loader=None, font_loader=None, policy=None, previous=None, capture=None):
+def choose_slide(deck, source, position, image_loader=None, font_loader=None, policy=None, previous=None, capture=None,*,measurement_session=None):
     policy = effective_policy(policy or (TypographyPolicy.model_validate_json(deck.generation['typography_policy'])
         if deck.generation.get('typography_policy') else default_policy()))
-    started = time.perf_counter()
-    cpu = time.process_time()
-    from app.alpha_geometry import masks_for
-    baseline_masks=masks_for(source,image_loader)
-    baseline_media_area=sum(baseline_masks[str(e.id)].histogram()[255] if str(e.id) in baseline_masks else e.width*e.height for e in source.elements if e.kind=='image')/(deck.width*deck.height)
-    candidates, plans, reports, failures = [], [], [], []
-    for strategy in strategies(source, position, len(deck.slides)):
-        try:
-            candidate, plan = prepare(source, strategy, position, len(deck.slides), policy, previous)
-            plan['original_media_area']=baseline_media_area
-            plan['narrative_role']='cover' if position==0 else 'closing' if position==len(deck.slides)-1 else 'content'
-            if image_loader and strategy != 'original':
-                from app.alpha_geometry import fit_visible
-                for image in [e for e in candidate.elements if e.kind == 'image']:
-                    if image.object_fit == 'contain' and image.focal_x == image.focal_y == 50:
-                        fit_visible(image, image_loader)
-            candidate = Slide.model_validate(candidate.model_dump(mode='json'))
-            candidates.append(candidate)
-            plans.append(plan)
-            reports.append({'strategy': strategy, 'valid': False, 'critical': ['not_measured'], 'spec': candidate.composition.model_dump(mode='json') if candidate.composition else None})
-        except ValueError as error:
-            failures.append({'strategy': strategy, 'valid': False, 'critical': ['geometry_validation'], 'error': str(error)[:500]})
-    summary = {'version': VERSION, 'input_sha256': input_hash(source, policy), 'slide_id': str(source.id),
-        'slide_position': position + 1, 'model_calls': 0, 'gpu_calls': 0}
-    valid = []
-    if candidates:
-        from app.renderers.engine import typography_candidates
-        def guarded_adapt(candidate, plan, probes, rules):
-            return preserve_user_objects(source, adapt(candidate, plan, probes, rules))
-        optimized, measurements, probes, instrumentation = typography_candidates(deck, candidates, plans, policy, guarded_adapt, image_loader, font_loader)
-        measured_reports = []
-        for candidate, rows, plan, original_report in zip(optimized, measurements, plans, reports):
-            try:
-                candidate = Slide.model_validate(candidate.model_dump(mode='json'))
-                from app.schemas import ArtisticCompositionSpec
-                preferred = source.composition or candidate.composition or ArtisticCompositionSpec()
-                # Gates need a spatial contract; the native original must not be
-                # rewritten merely to supply that temporary assessment context.
-                checked = candidate if candidate.composition else candidate.model_copy(update={'composition': preferred})
-                gate = hard_assess(deck, source, checked, _profile(deck), rows, preferred, policy, image_loader)
-                quality = quality_assess(candidate, rows, plan, gate, previous)
-                original_report.update(valid=not gate['critical'], critical=gate['critical'], warnings=gate['warnings'],
-                    spec=candidate.composition.model_dump(mode='json') if candidate.composition else None, quality=quality, score=quality['score'],
-                    hard_checks={'occupancy': gate['occupancy'], 'minimum_body_font': gate['minimum_body_font']})
-                if original_report['valid']: valid.append((quality['score'], len(valid), candidate, original_report))
-                measured_reports.append(original_report)
-            except ValueError as error:
-                original_report.update(valid=False, critical=['geometry_validation'], error=str(error)[:500])
-                measured_reports.append(original_report)
-        reports = measured_reports + failures
-        if capture: capture(optimized, reports, measurements)
-        summary.update(instrumentation, browser_passes=instrumentation['measurement_rounds'])
-    else:
-        summary.update(browser_sessions=0, browser_passes=0, measurement_rounds=0, font_probes=0)
+    from app.composition_context import build_context
+    from app.layout_strategies import EditorialStrategy
+    from app.measured_composition import compose
+    context=build_context(deck,source,policy=policy,position=position,previous=previous,image_loader=image_loader,font_loader=font_loader)
+    return compose(context,EditorialStrategy(),capture=capture,session=measurement_session)
+
+
+def select_editorial(context,strategy,batch,started,cpu,capture=None):
+    from app.measured_composition import CORE_REVISION
+    deck,source,position,policy,previous=context.deck.copy(),context.source.copy(),context.position,context.typography.copy(),context.neighbor()
+    summary={'version':VERSION,'input_sha256':input_hash(source,policy),'slide_id':str(source.id),
+        'slide_position':position+1,'model_calls':0,'gpu_calls':0}
+    valid=[];reports=[]
+    for item in batch.candidates:
+        candidate,rows,plan=item.slide,item.rows,item.plan
+        report={'strategy':item.proposal.label,'valid':False,'critical':['not_measured'],
+            'spec':candidate.composition.model_dump(mode='json') if candidate.composition else None}
+        if item.error:
+            report.update(critical=['geometry_validation'],error=item.error)
+        else:
+            gate=item.gate;quality=quality_assess(candidate,rows,plan,gate,previous)
+            report.update(valid=not gate['critical'],critical=gate['critical'],warnings=gate['warnings'],quality=quality,score=quality['score'],
+                hard_checks={'occupancy':gate['occupancy'],'minimum_body_font':gate['minimum_body_font']})
+            if report['valid']:valid.append((quality['score'],len(valid),candidate,report))
+        reports.append(report)
+    reports += [{'strategy':proposal.label,'valid':False,'critical':['geometry_validation'],'error':error} for proposal,error in batch.failures]
+    if capture and batch.optimized:capture(batch.optimized,reports,batch.measurements)
+    summary.update(batch.instrumentation)
+    summary['shared_core']={'version':CORE_REVISION,**strategy.diagnostics(context),
+        'measurements':[{'candidate':item.proposal.label,'rows':item.rows} for item in batch.candidates]}
+    margin=strategy.quality.original_margin
     for strategy, pareto in pareto_flags(reports).items():
         next(r for r in reports if r['strategy'] == strategy)['pareto'] = pareto
     summary.update(candidates=reports, candidate_count=len(reports),
@@ -118,7 +95,7 @@ def choose_slide(deck, source, position, image_loader=None, font_loader=None, po
     selection_reason = 'highest_measured_editorial_score'
     if selected_report['strategy'] == 'original':
         selection_reason = 'original_highest_score'
-    elif original and selected_report['score'] < original[3]['score'] + ORIGINAL_MARGIN:
+    elif original and selected_report['score'] < original[3]['score'] + margin:
         _, _, selected, selected_report = original
         selection_reason = 'original_preserved_without_meaningful_score_improvement'
     # Keep the selected and the original native option even when three other
@@ -133,7 +110,7 @@ def choose_slide(deck, source, position, image_loader=None, font_loader=None, po
     summary.update(fallback=False, selected_strategy=selected_report['strategy'], selected=selected.composition.model_dump(mode='json') if selected.composition else None,
         score=selected_report['score'], quality=selected_report['quality'], selection_reason=selection_reason,
         source_intent=selected_report['quality']['intent'], alternatives=alternatives)
-    summary['original_comparison']={'margin':ORIGINAL_MARGIN,'original_score':original[0] if original else None,'best_valid_score':max(v[0] for v in valid)}
+    summary['original_comparison']={'margin':margin,'original_score':original[0] if original else None,'best_valid_score':max(v[0] for v in valid)}
     return Slide.model_validate(selected.model_dump(mode='json')), summary
 
 

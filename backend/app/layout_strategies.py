@@ -1,7 +1,7 @@
 """Functional Classic/Editorial adapters; quality policies stay incomparable."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from typing import Protocol
 from app.composition_context import CompositionContext, canonical
@@ -44,7 +44,8 @@ class LayoutStrategy(Protocol):
     def initial_geometry(self, context: CompositionContext, proposal: CandidateProposal) -> PreparedCandidate: ...
     def adapt(self, context: CompositionContext, candidate: Slide, plan: dict, probes: dict) -> Slide: ...
     def diagnostics(self, context: CompositionContext) -> dict: ...
-    def execute_legacy(self, context: CompositionContext, capture=None) -> tuple[Slide, dict]: ...
+    def normalize_context(self, context: CompositionContext) -> CompositionContext: ...
+    def select(self, context: CompositionContext, batch, started: float, cpu: float, capture=None) -> tuple[Slide, dict]: ...
 
 
 class ClassicStrategy:
@@ -77,17 +78,28 @@ class ClassicStrategy:
     def diagnostics(self, context):
         return {'strategy': self.name, **context.manifest(strategy_version=self.version, quality_revision=self.quality.revision)}
 
-    def execute_legacy(self, context, capture=None):
-        from app.typography_engine import choose
-        resources = context.resources
-        return choose(context.deck.copy(), context.source.copy(), context.preferred(), context.design.copy(),
-            resources.image_loader, resources.font_loader, context.typography.copy(), capture, self.extension)
+    def normalize_context(self, context): return context
+
+    def select(self, context, batch, started, cpu, capture=None):
+        from app.typography_engine import select_classic
+        return select_classic(context,self,batch,started,cpu,capture)
 
 
 class EditorialStrategy:
     name = 'editorial'
     version = 'editorial-adapter.v1'
     quality = QualityPolicy('editorial-intent', 'kimi-editorial-v1.1-stable.1/quality.v1', 1.5)
+
+    def __init__(self, *, original_margin=1.5):
+        import math
+        if not math.isfinite(original_margin) or not 0<=original_margin<=100:
+            raise ValueError('Original margin must be finite and bounded')
+        self.quality=replace(type(self).quality,original_margin=original_margin)
+
+    def normalize_context(self, context):
+        from app.experimental_engine import effective_policy
+        from app.composition_context import ModelSnapshot
+        return replace(context,typography=ModelSnapshot.of(effective_policy(context.typography.copy())))
 
     def eligible(self, context):
         return any(e.kind == 'text' and e.role == 'title' for e in context.source.copy().elements)
@@ -98,21 +110,25 @@ class EditorialStrategy:
         return [CandidateProposal(s, s, s == 'original') for s in strategies(context.source.copy(), context.position, context.total)]
 
     def initial_geometry(self, context, proposal):
-        from app.experimental_layout import prepare
+        from app.experimental_engine import prepare
+        from app.alpha_geometry import fit_visible
         slide, plan = prepare(context.source.copy(), proposal.label, context.position, context.total,
                               context.typography.copy(), context.neighbor())
-        return PreparedCandidate(slide, plan, proposal)
+        plan['original_media_area']=context.source_media_area
+        plan['narrative_role']='cover' if context.position==0 else 'closing' if context.position==context.total-1 else 'content'
+        if not proposal.original:
+            for image in [e for e in slide.elements if e.kind=='image']:
+                if image.object_fit=='contain' and image.focal_x==image.focal_y==50:fit_visible(image,context.resources.image_loader)
+        return PreparedCandidate(Slide.model_validate(slide.model_dump(mode='json')), plan, proposal)
 
     def adapt(self, context, candidate, plan, probes):
-        from app.experimental_layout import adapt, preserve_user_objects
+        from app.experimental_engine import adapt, preserve_user_objects
         return preserve_user_objects(context.source.copy(), adapt(candidate, plan, probes, context.typography.copy()))
 
     def diagnostics(self, context):
         return {'strategy': self.name, 'original_margin': self.quality.original_margin,
                 **context.manifest(strategy_version=self.version, quality_revision=self.quality.revision)}
 
-    def execute_legacy(self, context, capture=None):
-        from app.experimental_engine import choose_slide
-        resources = context.resources
-        return choose_slide(context.deck.copy(), context.source.copy(), context.position,
-            resources.image_loader, resources.font_loader, context.typography.copy(), context.neighbor(), capture)
+    def select(self, context, batch, started, cpu, capture=None):
+        from app.experimental_engine import select_editorial
+        return select_editorial(context,self,batch,started,cpu,capture)
