@@ -1,6 +1,26 @@
 # Implementation status
 
-## Phase 4.7.2 ? both strategies share measured mechanics ? 2026-12-07
+## Phase 4.7 - versioned run/checkpoint acceptance checkpoint - 2026-12-07
+
+- Both adapters use the shared measured core. New design runs freeze engine,
+  implementation, policy, source, resource and relevant neighbor identities;
+  mismatched partial results are rejected. Legacy run hashes remain readable.
+- Strict new-run Editorial composition reports all-invalid failure explicitly;
+  recorded legacy fallback remains compatible. New Classic browser workers drain
+  before cancellation acknowledgement. Cache stays execution-scoped and bounded.
+- Final actual measurement facts use a compact columnar report without another
+  source/native-IR copy. No global mixed-score ranker or automatic independent
+  production fallback; production original margin remains 1.5.
+- Full backend: **424 passed, 2 warnings, 520.41 s**. Targeted legacy Classic and
+  Editorial resume: **2 passed**; new context/checkpoint/strict-failure/worker-drain
+  checks: **14 passed**. Full final visual/native, frontend/build/schema, clean-
+  clone migrations, editor/export and actual Gemma acceptance still pending.
+- Frozen sensitivity: original selected 4/7/8 slides at 0/1.5/3 points; changing
+  from production would alter 3/0/1 selections. No production margin change.
+- Docker was found stopped before web acceptance. LM Studio listens on 1234;
+  no providers, model instances, weights or GPU policies have been changed.
+
+## Phase 4.7.2 — both strategies share measured mechanics — 2026-12-07
 
 - Editorial now uses the same preparation/measurement/native-validation/hard-QA
   service as Classic. Strategies own geometry/adaptation and independent quality/
@@ -14,14 +34,14 @@
   full/clean-clone/editor/real-Gemma acceptance remain pending. No global mixed
   score ranker or global six-candidate budget introduced.
 
-## Phase 4.7.2 ? measurement / Classic mechanics checkpoint ? 2026-12-07
+## Phase 4.7.2 — measurement / Classic mechanics checkpoint — 2026-12-07
 
 - Extracted the actual Chromium probe implementation into a shared service with
   an execution-scoped, bounded intrinsic-facts cache. Final geometry, overflow
   and physical-font audit remain real and uncached. Same-ID changed font bytes,
   text/style/width/theme/revision invalidation and fresh final clipping tested.
 - Measurement-only replay: 45 PNGs and all six canonical native decks exactly
-  match acceptance. Actual calls: canvas widths 310 ? 131; probe rects 2,461 ?
+  match acceptance. Actual calls: canvas widths 310 → 131; probe rects 2,461 →
   2,025; final element rects unchanged at 1,635; still 45 browser sessions.
 - Classic now uses shared preparation/measurement/hard-validation mechanics,
   retaining its own quality policy. Frozen real-Gemma replay preserves all six

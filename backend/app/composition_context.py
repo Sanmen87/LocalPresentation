@@ -37,14 +37,16 @@ class ModelSnapshot(Generic[T]):
 
     @classmethod
     def of(cls, value: T) -> ModelSnapshot[T]:
-        return cls(type(value), canonical(value.model_dump(mode='json')))
+        # Preserve ordered token dictionaries: legacy checkpoint hashes serialize
+        # policies in authored role order. Fingerprints below remain canonical.
+        return cls(type(value), value.model_dump_json())
 
     def copy(self) -> T:
         return self.model.model_validate_json(self.payload)
 
     @property
     def sha256(self) -> str:
-        return digest(self.payload)
+        return digest(canonical(json.loads(self.payload)))
 
 
 @dataclass(frozen=True)

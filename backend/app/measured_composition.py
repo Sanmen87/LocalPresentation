@@ -8,6 +8,23 @@ from dataclasses import dataclass
 CORE_REVISION = 'shared-measured-composition.v1'
 
 
+class CompositionFailure(ValueError):
+    def __init__(self, message, report):
+        super().__init__(message)
+        self.report=report
+
+
+async def bounded_call(function, *args, **kwargs):
+    """Drain the one in-flight CPU/browser call before cancellation is acknowledged."""
+    import asyncio
+    worker=asyncio.create_task(asyncio.to_thread(function,*args,**kwargs))
+    try:return await asyncio.shield(worker)
+    except asyncio.CancelledError:
+        try:await worker
+        except Exception:pass
+        raise
+
+
 @dataclass
 class MeasuredCandidate:
     slide: object
@@ -25,6 +42,15 @@ class CandidateBatch:
     optimized: list
     measurements: list
     instrumentation: dict
+
+
+def measurement_facts(batch):
+    """One compact columnar copy of actual final measurements, no native IR copy."""
+    columns=('id','caption','kind','x','y','width','height','scroll_height','scroll_width',
+             'client_height','client_width','painted_area','line_count','max_line_width','characters')
+    return {'version':'final-geometry-facts.v1','columns':list(columns),
+        'candidates':[{'candidate':item.proposal.label,'rows':[[row.get(key) for key in columns] for row in item.rows]}
+                      for item in batch.candidates]}
 
 
 def evaluate(context, strategy, *, session=None):
@@ -69,12 +95,17 @@ def evaluate(context, strategy, *, session=None):
     return CandidateBatch(candidates,failures,optimized,rows,instrumentation)
 
 
-def compose(context: CompositionContext, strategy: LayoutStrategy, *, capture=None, session=None):
+def compose(context: CompositionContext, strategy: LayoutStrategy, *, capture=None, session=None, strict=True):
     import time
     started=time.perf_counter();cpu=time.process_time()
     context=strategy.normalize_context(context)
+    if strict and not strategy.eligible(context):
+        raise CompositionFailure('Layout strategy is ineligible for this immutable semantic source',strategy.diagnostics(context))
     batch=evaluate(context,strategy,session=session)
-    return strategy.select(context,batch,started,cpu,capture)
+    result,report=strategy.select(context,batch,started,cpu,capture)
+    if strict and report.get('fallback'):
+        raise CompositionFailure('No measured candidate passed mandatory hard gates; source was not published as a valid fallback',report)
+    return result,report
 
 
 def editorial_deck(deck, image_loader=None, font_loader=None, capture=None):
@@ -85,11 +116,13 @@ def editorial_deck(deck, image_loader=None, font_loader=None, capture=None):
     original = Presentation.model_validate(deck.model_dump(mode='json'))
     result = original.model_copy(deep=True)
     policy = TypographyPolicy.model_validate_json(original.generation['typography_policy']) if original.generation.get('typography_policy') else default_policy()
+    from app.composition_measurement import MeasurementSession
+    session=MeasurementSession()
     reports = []; previous = None; start = time.perf_counter(); cpu = time.process_time()
     for index, source in enumerate(original.slides):
         context = build_context(result, source, policy=policy, position=index, previous=previous,
                                 image_loader=image_loader, font_loader=font_loader)
-        selected, report = compose(context, EditorialStrategy(), capture=capture)
+        selected, report = compose(context, EditorialStrategy(), capture=capture, session=session)
         result.slides[index] = selected
         previous = {'strategy': report['selected_strategy'], 'intent': report.get('source_intent'),
                     'icons': [e.icon_id for e in selected.elements if e.kind == 'icon']}

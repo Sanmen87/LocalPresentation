@@ -9,7 +9,7 @@ def checkpoint_hash(slide,spec,profile,policy,art,director=None):
     if director:value+=json.dumps(director,sort_keys=True)
     return hashlib.sha256(value.encode()).hexdigest()
 
-def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=None,capture=None):
+def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=None,capture=None,*,measurement_session=None):
     from app.typography_contracts import TypographyPolicy
     policy=policy or TypographyPolicy.model_validate_json(deck.generation['typography_policy'])
     art=for_slide(deck,slide.id)
@@ -22,7 +22,8 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
     source,representation=augment(slide,spec,art,design=profile)
     compiler=DirectorCompiler(art,representation,deck,slide,local(deck,slide.id)) if director else Compiler(art,representation)
     compiler.image_loader=image_loader
-    result,report=typography_choose(deck,source,spec,profile,image_loader,font_loader,policy,capture,extension=compiler)
+    kwargs={'measurement_session':measurement_session} if measurement_session is not None else {}
+    result,report=typography_choose(deck,source,spec,profile,image_loader,font_loader,policy,capture,extension=compiler,**kwargs)
     report.update(version='2.2',art_direction_version='1.0',input_sha256=original_hash,art_direction_sha256=digest(art),grammar=representation,grammar_request=spec.grammar.model_dump(mode='json'))
     if director:
         from app.visual_grammar import resolve

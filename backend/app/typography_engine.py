@@ -26,7 +26,7 @@ def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=Non
 
 
 def select_classic(context,strategy,batch,start,cpu,capture=None):
-    from app.measured_composition import CORE_REVISION
+    from app.measured_composition import CORE_REVISION, measurement_facts
     deck,slide,spec,profile,policy=context.deck.copy(),context.source.copy(),context.preferred(),context.design.copy(),context.typography.copy()
     extension=strategy.extension
     reports=[dict(valid=False,score=0,critical=['geometry_validation'],error=error,spec=proposal.spec().model_dump(mode='json')) for proposal,error in batch.failures]
@@ -46,8 +46,8 @@ def select_classic(context,strategy,batch,start,cpu,capture=None):
         if gate['valid']:valid.append((gate['score'],len(valid),candidate,gate))
     if capture and batch.optimized:capture(batch.optimized,reports,batch.measurements)
     summary.update(batch.instrumentation)
-    summary['shared_core']={'version':CORE_REVISION,**strategy.diagnostics(context),
-        'measurements':[{'candidate':item.proposal.label,'rows':item.rows} for item in batch.candidates]}
+    summary['shared_core']={'version':CORE_REVISION,'context':strategy.diagnostics(context),
+        'measurements':measurement_facts(batch)}
     summary.update(candidate_count=len(reports),seconds=round(time.perf_counter()-start,4),cpu_seconds=round(time.process_time()-cpu,4))
     if not valid:
         error=ValueError('No valid adaptive typography candidate; approved text, groups and saved presentation are preserved. Review density/media or font diagnostics.');error.report=summary;raise error

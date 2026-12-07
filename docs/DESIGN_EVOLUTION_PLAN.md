@@ -181,3 +181,28 @@ components and CanvasSpec can proceed behind adapters after contracts stabilize;
 Flow follows both. Every step records algorithm/preservation/canvas versions in
 new checkpoints. Keep old completed native IR readable and reject incompatible
 partial policies rather than silently mixing results.
+
+## Phase 4.7 implementation boundary
+
+The authorized feature branch now implements passive CompositionContext and
+functional Classic/Editorial adapters over shared measured candidate mechanics.
+It reuses the existing hard gates/renderers/resource ownership, introduces bounded
+execution-scoped intrinsic probe reuse and additive checkpoint identities, and
+retains independent quality policies and production Classic → optional Editorial.
+The staged plan and current acceptance state are in
+[Shared Composition Core plan](research/SHARED_COMPOSITION_CORE_PLAN.md) and
+[implementation report](research/SHARED_COMPOSITION_CORE_REPORT.md).
+
+The unified global score/budget selector remains deferred: Classic and Editorial
+scores are not interchangeable, and reducing the accepted sequential 6+6/2+2
+search has not been justified by visual evidence. No automatic independent
+strategy fallback is enabled in production. Internal strict composition can
+explore a strategy from complete immutable semantic/font/protection input and
+must reject all-invalid results. New runs reject incompatible partial dependency
+fingerprints; recorded legacy runs keep their previous resume contract.
+
+CanvasSpec Foundation remains a separate future migration. Current context
+dimensions are an adapter to the fixed IR; bounds, CSS/PDF viewport, alpha masks,
+typography units and editor transforms still require coordinated migration.
+Rich components, Document Flow, Alternatives UI/API and Auto Repair remain
+proposals. No new fixed canvas geometry or placeholder Rich strategy is added.

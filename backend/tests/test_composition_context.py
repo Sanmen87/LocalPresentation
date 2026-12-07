@@ -28,6 +28,8 @@ def test_functional_classic_adapter_keeps_exact_native_choice(tmp_path):
     try:
         fonts = FontStore(store).loader(str(deck.project_id)); source = deck.slides[0]
         expected, report = choose(deck, source, spec, profile, font_loader=fonts, policy=policy)
+        from app.typography_engine import checkpoint_hash
+        assert report['input_sha256']==checkpoint_hash(source,spec,profile,policy)
         context = build_context(deck, source, preferred=spec, policy=policy, design=profile, font_loader=fonts)
         strategy = ClassicStrategy(); proposals = strategy.propose(context)
         assert strategy.eligible(context) and 1 <= len(proposals) <= 6

@@ -48,18 +48,20 @@ async def choose_slide_async(*args, **kwargs):
         raise
 
 
-def choose_slide(deck, source, position, image_loader=None, font_loader=None, policy=None, previous=None, capture=None,*,measurement_session=None):
+def choose_slide(deck, source, position, image_loader=None, font_loader=None, policy=None, previous=None, capture=None,*,measurement_session=None,strict_core=False):
     policy = effective_policy(policy or (TypographyPolicy.model_validate_json(deck.generation['typography_policy'])
         if deck.generation.get('typography_policy') else default_policy()))
     from app.composition_context import build_context
     from app.layout_strategies import EditorialStrategy
     from app.measured_composition import compose
     context=build_context(deck,source,policy=policy,position=position,previous=previous,image_loader=image_loader,font_loader=font_loader)
-    return compose(context,EditorialStrategy(),capture=capture,session=measurement_session)
+    # Old recorded runs retain the accepted post-Classic fallback contract.
+    # New versioned runs request strict_core and never publish an unvalidated source.
+    return compose(context,EditorialStrategy(),capture=capture,session=measurement_session,strict=strict_core)
 
 
 def select_editorial(context,strategy,batch,started,cpu,capture=None):
-    from app.measured_composition import CORE_REVISION
+    from app.measured_composition import CORE_REVISION, measurement_facts
     deck,source,position,policy,previous=context.deck.copy(),context.source.copy(),context.position,context.typography.copy(),context.neighbor()
     summary={'version':VERSION,'input_sha256':input_hash(source,policy),'slide_id':str(source.id),
         'slide_position':position+1,'model_calls':0,'gpu_calls':0}
@@ -71,16 +73,19 @@ def select_editorial(context,strategy,batch,started,cpu,capture=None):
         if item.error:
             report.update(critical=['geometry_validation'],error=item.error)
         else:
-            gate=item.gate;quality=quality_assess(candidate,rows,plan,gate,previous)
-            report.update(valid=not gate['critical'],critical=gate['critical'],warnings=gate['warnings'],quality=quality,score=quality['score'],
-                hard_checks={'occupancy':gate['occupancy'],'minimum_body_font':gate['minimum_body_font']})
-            if report['valid']:valid.append((quality['score'],len(valid),candidate,report))
+            try:
+                gate=item.gate;quality=quality_assess(candidate,rows,plan,gate,previous)
+                report.update(valid=not gate['critical'],critical=gate['critical'],warnings=gate['warnings'],quality=quality,score=quality['score'],
+                    hard_checks={'occupancy':gate['occupancy'],'minimum_body_font':gate['minimum_body_font']})
+                if report['valid']:valid.append((quality['score'],len(valid),candidate,report))
+            except ValueError as error:
+                report.update(valid=False,critical=['geometry_validation'],error=str(error)[:500])
         reports.append(report)
     reports += [{'strategy':proposal.label,'valid':False,'critical':['geometry_validation'],'error':error} for proposal,error in batch.failures]
     if capture and batch.optimized:capture(batch.optimized,reports,batch.measurements)
     summary.update(batch.instrumentation)
-    summary['shared_core']={'version':CORE_REVISION,**strategy.diagnostics(context),
-        'measurements':[{'candidate':item.proposal.label,'rows':item.rows} for item in batch.candidates]}
+    summary['shared_core']={'version':CORE_REVISION,'context':strategy.diagnostics(context),
+        'measurements':measurement_facts(batch)}
     margin=strategy.quality.original_margin
     for strategy, pareto in pareto_flags(reports).items():
         next(r for r in reports if r['strategy'] == strategy)['pareto'] = pareto

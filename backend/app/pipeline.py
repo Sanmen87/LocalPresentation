@@ -101,6 +101,8 @@ class Pipeline:
                         if project.brief.get('typography_engine')=='v2':
                             from app.typography_policy import policy
                             run.artifacts.update(composition_version='2.1',typography_version='2.0',typography_policy=policy(project.brief.get('typography_profile','educational')).model_dump(mode='json'))
+                            from app.composition_checkpoints import run_contract
+                            run.artifacts['shared_composition_contract']=run_contract()
                     if project.brief.get('art_direction_engine')=='v1':run.artifacts.update(composition_version='2.2',art_direction_version='1.0')
                     if project.brief.get('deck_director')=='v1':run.artifacts['deck_director_version']='1.0'
                     if project.brief.get('experimental_design')=='kimi-editorial-v1':
@@ -163,6 +165,12 @@ class Pipeline:
                 run = session.get(Run, run_id)
                 project_id, brief = run.project_id, Brief.model_validate(run.input)
                 artifacts, provider_name, model = dict(run.artifacts), run.provider, run.model
+            measurement_session=None
+            if artifacts.get('shared_composition_contract'):
+                from app.composition_checkpoints import verify_run
+                from app.composition_measurement import MeasurementSession
+                verify_run(artifacts['shared_composition_contract'])
+                measurement_session=MeasurementSession()
             profile = StyleProfile.model_validate(artifacts['style_profile']) if artifacts.get('style_profile') else None
             workflow = artifacts.get('workflow', 'legacy')
             if workflow == 'text': brief = brief.model_copy(update={'include_images': True})
@@ -450,20 +458,30 @@ class Pipeline:
                                     if index < len(saved):
                                         entry=saved[index];slide=Slide.model_validate(entry['input'])
                                     spec=spec_type.model_validate(artifacts['composition'][index])
+                                    contract=None
+                                    if measurement_session is not None:
+                                        from app.composition_checkpoints import identity,verify_identity
+                                        contract=identity(deck,slide,policy=typography_policy,phase='classic',position=index,preferred=spec,design=design_profile,
+                                            image_loader=AssetStore(self.store).loader(project_id),font_loader=FontStore(self.store).loader(project_id))
                                     if index<len(saved):
+                                        if contract is not None:verify_identity(saved[index].get('shared_core_checkpoint'),contract)
                                         if saved[index]['report']['input_sha256'] != input_hash(saved[index]['input'],spec,design_profile):raise ValueError('Composition checkpoint input changed')
                                         deck.slides[index]=Slide.model_validate(saved[index]['slide']);continue
                                     try:
-                                        result,report=await asyncio.to_thread(choose,deck,slide,spec,design_profile,AssetStore(self.store).loader(project_id),FontStore(self.store).loader(project_id))
+                                        kwargs={'measurement_session':measurement_session} if measurement_session is not None else {}
+                                        from app.measured_composition import bounded_call
+                                        call=bounded_call if measurement_session is not None else asyncio.to_thread
+                                        result,report=await call(choose,deck,slide,spec,design_profile,AssetStore(self.store).loader(project_id),FontStore(self.store).loader(project_id),**kwargs)
                                     except ValueError as error:
                                         if hasattr(error,'report'):artifacts['composition_failure']=error.report;checkpoint()
                                         raise
                                     deck.slides[index]=result
-                                    saved.append({'input':slide.model_dump(mode='json'),'slide':result.model_dump(mode='json'),'report':report})
+                                    saved.append({'input':slide.model_dump(mode='json'),'slide':result.model_dump(mode='json'),'report':report,**({'shared_core_checkpoint':contract} if contract is not None else {})})
                                     self.update(run_id, artifacts=dict(artifacts), progress=int((stage_index+(index+1)/len(deck.slides))*100/len(stages)))
                                 artifacts['composition_report']=[entry['report'] for entry in saved]
                                 artifacts.pop('composition_layout_partial',None);artifacts.pop('composition_failure',None)
                                 deck.generation['composition_version']=artifacts['composition_version']
+                                if measurement_session is not None:deck.generation['shared_composition_core_version']=artifacts['shared_composition_contract']['engine_revision']
                                 if artifacts.get('art_direction_version'):
                                     import json
                                     snapshot(deck,ArtDirectionProfile.model_validate(artifacts['art_direction_profile']))
@@ -535,17 +553,31 @@ class Pipeline:
                     saved=artifacts.setdefault('experimental_design_partial',[])
                     validate_partial(deck,saved,typography_policy,artifacts['experimental_design_version'])
                     previous=None
+                    if measurement_session is not None:
+                        from app.composition_checkpoints import identity,verify_identity
+                        for index,entry in enumerate(saved):
+                            contract=identity(deck,deck.slides[index],policy=typography_policy,phase='editorial',position=index,previous=previous,
+                                image_loader=AssetStore(self.store).loader(project_id),font_loader=FontStore(self.store).loader(project_id))
+                            verify_identity(entry.get('shared_core_checkpoint'),contract)
+                            selected=Slide.model_validate(entry['slide'])
+                            previous={'strategy':entry['report']['selected_strategy'],'intent':entry['report'].get('source_intent'),
+                                'icons':[e.icon_id for e in selected.elements if e.kind=='icon']}
                     if saved:
                         last=saved[-1];last_slide=Slide.model_validate(last['slide'])
                         previous={'strategy':last['report']['selected_strategy'],'intent':last['report'].get('source_intent'),
                             'icons':[e.icon_id for e in last_slide.elements if e.kind=='icon']}
                     for index in range(len(saved),len(deck.slides)):
                         source=deck.slides[index]
+                        contract=None;kwargs={}
+                        if measurement_session is not None:
+                            contract=identity(deck,source,policy=typography_policy,phase='editorial',position=index,previous=previous,
+                                image_loader=AssetStore(self.store).loader(project_id),font_loader=FontStore(self.store).loader(project_id))
+                            kwargs={'measurement_session':measurement_session,'strict_core':True}
                         result,layout_report=await choose_slide_async(deck,source,index,
-                            AssetStore(self.store).loader(project_id),FontStore(self.store).loader(project_id),typography_policy,previous)
+                            AssetStore(self.store).loader(project_id),FontStore(self.store).loader(project_id),typography_policy,previous,**kwargs)
                         deck.slides[index]=result
                         saved.append({'input':source.model_dump(mode='json'),'input_sha256':input_hash(source,typography_policy),
-                            'slide':result.model_dump(mode='json'),'report':layout_report})
+                            'slide':result.model_dump(mode='json'),'report':layout_report,**({'shared_core_checkpoint':contract} if contract is not None else {})})
                         previous={'strategy':layout_report['selected_strategy'],'intent':layout_report.get('source_intent'),
                             'icons':[e.icon_id for e in result.elements if e.kind=='icon']};checkpoint()
                     for index,entry in enumerate(saved):

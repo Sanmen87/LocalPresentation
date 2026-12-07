@@ -83,7 +83,7 @@ def measure(deck,candidates,plans,policy,adapt,image_loader=None,font_loader=Non
     cacheable=cacheable and session.max_bytes>0
     implementation=implementation_signature()
     render_signature=digest(canonical({'revision':MEASUREMENT_REVISION,'implementation':implementation,
-        'resources':resource_hash,'theme':deck.theme.model_dump(mode='json'),'canvas':[deck.width,deck.height]}))
+        'resources':resource_hash,'theme':deck.theme.model_dump(mode='json'),'language':deck.language,'canvas':[deck.width,deck.height]}))
     requests=[]
     for candidate, plan in zip(candidates, plans):
         entries={}
