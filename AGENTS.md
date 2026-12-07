@@ -1,5 +1,15 @@
 # Local Presentation Studio
 
+- Phase 4.7 is authorized on `feature/shared-composition-core-v1` from accepted
+  `95d4e0f`: passive immutable CompositionContext, Classic/Editorial strategy
+  adapters, shared bounded Chromium measurements/cache and preservation gates,
+  versioned checkpoints and equivalence/performance/regression acceptance.
+  Preserve all 45 accepted PNGs/native IR, measured timeline rows, object locks,
+  legacy defaults, providers/GPU ownership and installed models. Stage 4.7.3
+  global orchestration/fallback is conditional on proven contracts/parity;
+  scores/margin must not silently change. No main/source-Kimi edits or merge,
+  Rich/Flow/CanvasSpec migration, Alternatives UI/API, image generation or repair.
+
 - Phase 4.6.3 stabilization is authorized on the integration branch: deterministic
   replay/regression and generic Classic timeline fix without weaker hard gates;
   optional explicit per-object provenance/layout/style/content protection,

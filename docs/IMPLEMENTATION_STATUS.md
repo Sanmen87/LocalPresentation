@@ -1,5 +1,23 @@
 # Implementation status
 
+## Phase 4.7.1 — context/adapter parity checkpoint — 2026-12-07
+
+- Branch `feature/shared-composition-core-v1` starts exactly at accepted `95d4e0f`;
+  main remains release merge `f110c30`, source Kimi worktree untouched.
+- Added frozen canonical CompositionContext, existing-canvas adapter, semantic/
+  protection views, verified font/image snapshots, bounded budgets/revisions and
+  functional Classic/Editorial LayoutStrategy adapters. Existing execution and
+  scoring/selection mechanics are still delegated unchanged in this checkpoint.
+- Preserved 272 baseline files. Actual instrumented replay: **45/45 accepted PNG
+  files and all six canonical native decks identical** through Editorial adapter.
+  Frozen telemetry Classic + Editorial: **12/12 PNG files identical**. Two
+  context/Classic exact-native parity tests pass with actual Chromium.
+- Before and adapters both use 45 measured browser sessions; actual instrumented
+  counts match: 310 canvas widths, 2,461 probe rect reads, 1,635 final element rect
+  reads. No load-reduction claim yet. Evidence: local ignored
+  `test-results/shared-composition-core-v1/`. Shared measurement extraction follows
+  only after this parity checkpoint; no providers/models/GPU/runtime changes.
+
 ## Phase 4.6.3 — stabilized experimental integration — 2026-12-06
 
 - The actual Gemma Classic blocker is fixed: vertical timeline rows now reserve
