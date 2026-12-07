@@ -63,14 +63,14 @@ class ClassicStrategy:
         return [CandidateProposal(str(i), canonical(s.model_dump(mode='json'))) for i, s in enumerate(values)]
 
     def initial_geometry(self, context, proposal):
-        from app.typography_layout import prepare
+        from app.typography_engine import prepare
         from app.preservation import restore
         source = context.source.copy()
         slide, plan = (self.extension.prepare if self.extension else prepare)(source, proposal.spec(), context.design.copy(), context.typography.copy())
         return PreparedCandidate(restore(source, slide), plan, proposal)
 
     def adapt(self, context, candidate, plan, probes):
-        from app.typography_layout import adapt
+        from app.typography_engine import adapt
         from app.preservation import restore
         return restore(context.source.copy(), (self.extension.adapt if self.extension else adapt)(candidate, plan, probes, context.typography.copy()))
 

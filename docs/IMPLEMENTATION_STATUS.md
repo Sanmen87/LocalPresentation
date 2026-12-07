@@ -1,5 +1,24 @@
 # Implementation status
 
+## Phase 4.7.2 ? measurement / Classic mechanics checkpoint ? 2026-12-07
+
+- Extracted the actual Chromium probe implementation into a shared service with
+  an execution-scoped, bounded intrinsic-facts cache. Final geometry, overflow
+  and physical-font audit remain real and uncached. Same-ID changed font bytes,
+  text/style/width/theme/revision invalidation and fresh final clipping tested.
+- Measurement-only replay: 45 PNGs and all six canonical native decks exactly
+  match acceptance. Actual calls: canvas widths 310 ? 131; probe rects 2,461 ?
+  2,025; final element rects unchanged at 1,635; still 45 browser sessions.
+- Classic now uses shared preparation/measurement/hard-validation mechanics,
+  retaining its own quality policy. Frozen real-Gemma replay preserves all six
+  Classic and six Editorial PNG bytes. Provisional Classic drafts must remain
+  measurable before final geometry validation; this ordering was regression
+  checked. Editorial mechanics extraction and full acceptance are still pending.
+- Targeted suite: 32 passed initially; a preserved monkeypatch hook regression
+  was corrected and its test passed. Cache invalidation tests passed (the LRU
+  test budget was corrected to force eviction and now passes). Full suite pending.
+- No production deployment, provider/model/GPU changes or main merge.
+
 ## Phase 4.7.1 — context/adapter parity checkpoint — 2026-12-07
 
 - Branch `feature/shared-composition-core-v1` starts exactly at accepted `95d4e0f`;

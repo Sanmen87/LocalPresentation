@@ -3,6 +3,70 @@ from __future__ import annotations
 from app.composition_context import CompositionContext, build_context
 from app.layout_strategies import LayoutStrategy, EditorialStrategy
 from app.schemas import Presentation
+from dataclasses import dataclass
+
+CORE_REVISION = 'shared-measured-composition.v1'
+
+
+@dataclass
+class MeasuredCandidate:
+    slide: object
+    plan: dict
+    proposal: object
+    rows: list
+    gate: dict | None
+    error: str | None = None
+
+
+@dataclass
+class CandidateBatch:
+    candidates: list
+    failures: list
+    optimized: list
+    measurements: list
+    instrumentation: dict
+
+
+def evaluate(context, strategy, *, session=None):
+    """Shared mechanics only: bounded preparation, measurement and mandatory QA.
+
+    Strategy quality scores are deliberately absent. Restoration happens inside
+    the adapters before both probe and final geometry measurements, never after QA.
+    """
+    from app.composition_measurement import measure, MeasurementSession
+    from app.composition_qa import assess
+    from app.schemas import Slide, ArtisticCompositionSpec
+    prepared, failures = [], []
+    for proposal in strategy.propose(context)[:context.budgets.candidates]:
+        try:
+            item = strategy.initial_geometry(context, proposal)
+            # Classic's intrinsic draft may extend beyond the canvas until the
+            # measured adaptation packs variable-height groups. It is never a
+            # trusted original or output; validate the adapted native IR below.
+            prepared.append(item)
+        except ValueError as error:
+            failures.append((proposal, str(error)[:500]))
+    if not prepared:
+        return CandidateBatch([], failures, [], [], dict(browser_sessions=0, browser_passes=0, measurement_rounds=0, font_probes=0))
+    if context.budgets.measurement_rounds < 2 or context.budgets.font_probes < 6:
+        raise ValueError('This measurement revision requires two rounds and six size probes')
+    resources=context.resources
+    optimized, rows, _, instrumentation = measure(context.deck.copy(), [p.slide for p in prepared], [p.plan for p in prepared],
+        context.typography.copy(), lambda s,p,m,r: strategy.adapt(context,s,p,m),
+        resources.image_loader, resources.font_loader,
+        session=session or MeasurementSession(context.budgets.cache_bytes), context=context)
+    candidates=[]
+    for slide, measured, item in zip(optimized, rows, prepared):
+        try:
+            slide=Slide.model_validate(slide.model_dump(mode='json'))
+            preferred=context.preferred() or context.source.copy().composition or slide.composition or ArtisticCompositionSpec()
+            checked=slide if slide.composition else slide.model_copy(update={'composition':preferred})
+            gate=assess(context.deck.copy(),context.source.copy(),checked,context.design.copy(),measured,preferred,context.typography.copy(),resources.image_loader)
+            candidates.append(MeasuredCandidate(slide,item.plan,item.proposal,measured,gate))
+        except ValueError as error:
+            candidates.append(MeasuredCandidate(slide,item.plan,item.proposal,measured,None,str(error)[:500]))
+    instrumentation['browser_passes']=instrumentation['measurement_rounds']
+    return CandidateBatch(candidates,failures,optimized,rows,instrumentation)
 
 
 def compose(context: CompositionContext, strategy: LayoutStrategy, *, capture=None):

@@ -116,71 +116,9 @@ def measure_candidates(deck, candidates, image_loader=None, font_loader=None):
 
 
 def typography_candidates(deck,candidates,plans,policy,adapt,image_loader=None,font_loader=None):
-    """Six candidates, six size probes/text, two batched measurement rounds; one browser.
-
-    Probe nodes are trusted clones of escaped text, removed before final QA.
-    Font-face bytes are verified before rendering; CDP checks actual custom faces.
-    """
-    if not 1<=len(candidates)<=6:raise ValueError('Typography candidate budget exceeded')
-    from app.typography_layout import preferred_size
-    requests=[]
-    for candidate, plan in zip(candidates, plans):
-        entries={}
-        if plan.get('original'):
-            requests.append(entries)
-            continue
-        for e in candidate.elements:
-            if e.kind!='text':continue
-            r=policy.roles[e.text_style.role if e.text_style else e.role if e.role in ('footer','eyebrow') else 'body'];target=preferred_size(e,policy) if e.text_style else e.font_size
-            sizes=sorted({r.minimum,*[round(r.minimum+(target-r.minimum)*i/5) for i in range(1,6)]})
-            entries[str(e.id)]={'sizes':sizes,'target':target}
-        requests.append(entries)
-    with rendered_page(render_html(deck.model_copy(update={'slides':candidates}),image_loader,font_loader)) as page:
-        probes=page.evaluate("""({requests,plans}) => {
-          const slides=[...document.querySelectorAll('.slide')];
-          const probeRoot=document.createElement('div'); probeRoot.id='typography-probes';document.body.append(probeRoot);
-          const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');const batches=[];
-          for(let index=0;index<slides.length;index++) {
-            const slide=slides[index],nodes=new Map([...slide.querySelectorAll('[data-kind=text]')].map(e=>[e.dataset.elementId,e]));
-            const widths={},itemRequests=requests[index],groups=plans[index].groups;
-            if(plans[index].original){batches.push({jobs:[],widths});continue;}
-            for(const g of groups) {
-              let natural=0;
-              for(const [id,e] of nodes) if(e.dataset.groupId===g.id) {
-                const css=getComputedStyle(e);ctx.font=`${css.fontWeight} ${itemRequests[id].target}px ${css.fontFamily}`;
-                natural=Math.max(natural,...e.textContent.split('\\n').map(s=>ctx.measureText(s).width));
-              }
-              widths[g.id]=plans[index].process||plans[index].fixed_group_widths?g.width:Math.min(g.width,Math.max(Math.min(220,g.width),Math.ceil(natural)+2*g.padding+(g.leading||0)+8));
-            }
-            const jobs=[];
-            for(const [id,e] of nodes) for(const size of itemRequests[id].sizes) {
-              const copy=e.cloneNode(true),group=groups.find(g=>g.id===e.dataset.groupId);let width=e.clientWidth;
-              if(group)width=widths[group.id]-2*group.padding-(group.leading||0);
-              Object.assign(copy.style,{position:'absolute',left:'-20000px',top:'0px',height:'auto',maxHeight:'none',width:width+'px',fontSize:size+'px',overflow:'visible',transform:'none'});
-              probeRoot.append(copy);jobs.push({id,size,copy});
-            }
-            batches.push({jobs,widths});
-          }
-          const result=batches.map(batch=>{const output={group_widths:batch.widths};for(const job of batch.jobs){const e=job.copy;const range=document.createRange();range.selectNodeContents(e);const rects=[...range.getClientRects()].filter(r=>r.width>0);const height=Math.max(e.getBoundingClientRect().height,e.scrollHeight);
-            (output[job.id] ||= {variants:[]}).variants.push({size:job.size,height,line_count:Math.max(1,new Set(rects.map(r=>Math.round(r.y))).size),width:e.clientWidth});}return output;});
-          probeRoot.remove();return result;
-        }""",{'requests':requests,'plans':plans})
-        optimized=[adapt(s,plan,probe,policy) for s,plan,probe in zip(candidates,plans,probes)]
-        updates=[[dict(id=str(e.id),x=e.x,y=e.y,width=e.width,height=e.height,size=e.font_size) for e in s.elements if e.kind!='connector'] for s in optimized]
-        page.evaluate("""updates=>{[...document.querySelectorAll('.slide')].forEach((slide,i)=>{for(const u of updates[i]){const e=slide.querySelector(`[data-element-id="${u.id}"]`);Object.assign(e.style,{left:u.x+'px',top:u.y+'px',width:u.width+'px',height:u.height+'px',fontSize:u.size+'px'});}})}""",updates)
-        measured=page.locator('.slide').evaluate_all("""slides=>slides.map(slide=>{const outer=slide.getBoundingClientRect();return [...slide.querySelectorAll('.element,.effect-caption')].map(e=>{
-          const r=e.getBoundingClientRect(),lines=new Map();if(e.dataset.kind==='text'){const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const range=document.createRange();range.selectNodeContents(walker.currentNode);for(const q of range.getClientRects()){if(q.width<=0)continue;const key=Math.round(q.y);const previous=lines.get(key);lines.set(key,previous?{x:Math.min(previous.x,q.x),right:Math.max(previous.right,q.right),height:Math.max(previous.height,q.height)}:{x:q.x,right:q.right,height:q.height});}}}
-          return {id:e.dataset.elementId||e.closest('[data-element-id]').dataset.elementId,caption:e.classList.contains('effect-caption'),kind:e.dataset.kind||'caption',x:r.x-outer.x,y:r.y-outer.y,width:r.width,height:r.height,scroll_height:e.scrollHeight,scroll_width:e.scrollWidth,client_height:e.clientHeight,client_width:e.clientWidth,
-            painted_area:[...lines.values()].reduce((s,l)=>s+(l.right-l.x)*l.height,0),line_count:lines.size,max_line_width:Math.max(0,...[...lines.values()].map(l=>l.right-l.x)),characters:Array.from(e.textContent||'').length};});})""")
-        cdp=page.context.new_cdp_session(page);cdp.send('DOM.enable');cdp.send('CSS.enable');document=cdp.send('DOM.getDocument')['root']['nodeId'];audit={}
-        for s in optimized:
-            for e in s.elements:
-                if e.kind!='text' or not e.font_asset_id or str(e.font_asset_id) in audit:continue
-                node=cdp.send('DOM.querySelector',{'nodeId':document,'selector':f'.slide [data-element-id="{e.id}"]'})['nodeId']
-                used=cdp.send('CSS.getPlatformFontsForNode',{'nodeId':node})['fonts'];audit[str(e.font_asset_id)]=used
-                if any(not f['isCustomFont'] and f['glyphCount'] for f in used):raise ValueError('Actual typography rendering used an unembedded fallback font')
-        cdp.detach()
-        return optimized,measured,probes,{'browser_sessions':1,'measurement_rounds':2,'font_probes':sum(len(v['variants']) for p in probes for k,v in p.items() if k!='group_widths'),'font_audit':audit}
+    """Compatibility entry point; all strategies use the shared service."""
+    from app.composition_measurement import measure
+    return measure(deck,candidates,plans,policy,adapt,image_loader,font_loader)
 
 
 def fit_scene_text(deck, image_loader=None, font_loader=None):

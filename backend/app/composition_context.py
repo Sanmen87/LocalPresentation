@@ -6,7 +6,6 @@ immutable for the lifetime of one composition invocation.
 """
 from __future__ import annotations
 
-import base64
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -19,7 +18,7 @@ from app.typography_contracts import TypographyPolicy
 
 CONTEXT_REVISION = 'composition-context.v1'
 PRESERVATION_REVISION = 'native-preservation.ir1.18.v1'
-MEASUREMENT_REVISION = 'chromium-typography-probes.v1'
+MEASUREMENT_REVISION = 'chromium-typography-probes.v2-cache1'
 T = TypeVar('T', bound=BaseModel)
 
 
