@@ -134,7 +134,6 @@ class Pipeline:
                     for key in ('plan', 'source_material'):
                         if key in source_run.artifacts: run.artifacts[key] = source_run.artifacts[key]
             if resolved_brief.canvas and workflow!='text':
-                from app.canvas import CanvasContext
                 from app.page_composition import page_policy,PAGE_VERSION
                 from app.composition_checkpoints import run_contract
                 canvas=CanvasContext.resolve(resolved_brief.canvas)
@@ -192,7 +191,6 @@ class Pipeline:
                 verify_run(artifacts['shared_composition_contract'])
                 measurement_session=MeasurementSession()
             if artifacts.get('canvas_geometry_version'):
-                from app.canvas import CanvasContext
                 if artifacts['canvas_sha256']!=CanvasContext.resolve(brief.canvas).sha256:
                     raise ValueError('Canvas checkpoint geometry changed; partial results cannot be reused')
             profile = StyleProfile.model_validate(artifacts['style_profile']) if artifacts.get('style_profile') else None
