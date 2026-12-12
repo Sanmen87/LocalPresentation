@@ -1,0 +1,18 @@
+{
+  "baseline_backup": "/studio/data/backups/before-workflow-6609df3074dc48608cc9bc11ec08539a.sqlite3",
+  "original_rows_unchanged": {
+    "projects": 13,
+    "runs": 20,
+    "image_assets": 34,
+    "font_assets": 22,
+    "pending_purges": 0,
+    "design_templates": 40,
+    "pending_template_purges": 0,
+    "project_files": 1,
+    "pending_file_purges": 0,
+    "image_tasks": 11
+  },
+  "original_projects": 13,
+  "templates": 40,
+  "comparison": "All columns, including JSON and BLOB values; no normalization. QA rows excluded by original primary keys."
+}

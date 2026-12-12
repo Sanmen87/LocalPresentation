@@ -86,10 +86,12 @@ def profile_guidance(profile):
 
 
 def check_design(deck,profile,image_loader=None):
+    from app.canvas import CanvasContext
+    canvas=CanvasContext.from_presentation(deck)
     issues=[];overlaps=[]
     for slide in deck.slides:
         from app.alpha_geometry import masks_for,overlap as alpha_overlap
-        masks=masks_for(slide,image_loader)
+        masks=masks_for(slide,image_loader,canvas)
         readable=[e for e in slide.elements if e.kind in ('text','image')]
         for i,a in enumerate(readable):
             for b in readable[i+1:]:

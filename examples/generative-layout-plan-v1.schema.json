@@ -1,0 +1,325 @@
+{
+  "$defs": {
+    "LayoutNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "binding": {
+          "enum": [
+            "title",
+            "loose",
+            "group",
+            "image",
+            "footer",
+            "decoration"
+          ],
+          "title": "Binding",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "frame": {
+          "$ref": "#/$defs/RelativeFrame"
+        },
+        "space": {
+          "default": "safe",
+          "enum": [
+            "safe",
+            "canvas"
+          ],
+          "title": "Space",
+          "type": "string"
+        },
+        "anchor": {
+          "default": "top_left",
+          "enum": [
+            "top_left",
+            "center",
+            "bottom_left"
+          ],
+          "title": "Anchor",
+          "type": "string"
+        },
+        "priority": {
+          "default": 3,
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "layer": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer"
+        },
+        "treatment": {
+          "default": "plain",
+          "enum": [
+            "plain",
+            "panel",
+            "surface",
+            "accent"
+          ],
+          "title": "Treatment",
+          "type": "string"
+        },
+        "flow": {
+          "default": "stack",
+          "enum": [
+            "stack",
+            "center"
+          ],
+          "title": "Flow",
+          "type": "string"
+        },
+        "padding": {
+          "default": 16,
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Padding",
+          "type": "number"
+        },
+        "gap": {
+          "default": 12,
+          "maximum": 60,
+          "minimum": 0,
+          "title": "Gap",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "binding",
+        "frame"
+      ],
+      "title": "LayoutNode",
+      "type": "object"
+    },
+    "RelativeFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Width",
+          "type": "number"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Height",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "title": "RelativeFrame",
+      "type": "object"
+    },
+    "SpatialRelation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "left_of",
+            "above",
+            "aligned_left",
+            "same_baseline",
+            "contains"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "target"
+      ],
+      "title": "SpatialRelation",
+      "type": "object"
+    },
+    "VisualGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent"
+        },
+        "children": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "minItems": 1,
+          "title": "Children",
+          "type": "array"
+        },
+        "purpose": {
+          "enum": [
+            "semantic",
+            "visual",
+            "layer"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "children",
+        "purpose"
+      ],
+      "title": "VisualGroup",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "generative-layout-plan.v1",
+      "default": "generative-layout-plan.v1",
+      "title": "Version",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9-]{0,47}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "intent": {
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Intent",
+      "type": "string"
+    },
+    "eligible_canvas": {
+      "items": {
+        "enum": [
+          "presentation",
+          "physical",
+          "portrait",
+          "landscape",
+          "square"
+        ],
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Eligible Canvas",
+      "type": "array"
+    },
+    "asymmetry": {
+      "default": 0,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Asymmetry",
+      "type": "number"
+    },
+    "component_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Component Ids",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/LayoutNode"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Nodes",
+      "type": "array"
+    },
+    "visual_groups": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/VisualGroup"
+      },
+      "maxItems": 12,
+      "title": "Visual Groups",
+      "type": "array"
+    },
+    "relations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SpatialRelation"
+      },
+      "maxItems": 40,
+      "title": "Relations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "intent",
+    "eligible_canvas",
+    "nodes"
+  ],
+  "title": "GenerativeLayoutPlan",
+  "type": "object"
+}

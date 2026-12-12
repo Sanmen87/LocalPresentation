@@ -18,7 +18,7 @@ export function typographySettings(deck:Presentation):Record<string,{preferred:n
   try{
     const roles=JSON.parse(deck.generation.typography_policy||'{}').roles
     if(!roles||typeof roles!=='object')return undefined
-    return Object.fromEntries(Object.entries(roles).filter(([,v])=>{const r=v as {preferred:number;line_height:number};return Number.isFinite(r?.preferred)&&r.preferred>=16&&r.preferred<=100&&Number.isFinite(r.line_height)&&r.line_height>=.8&&r.line_height<=2.5})) as Record<string,{preferred:number;line_height:number}>
+    return Object.fromEntries(Object.entries(roles).filter(([,v])=>{const r=v as {preferred:number;line_height:number};return Number.isFinite(r?.preferred)&&r.preferred>=(deck.canvas?8:16)&&r.preferred<=(deck.canvas?200:100)&&Number.isFinite(r.line_height)&&r.line_height>=.8&&r.line_height<=2.5})) as Record<string,{preferred:number;line_height:number}>
   }catch{return undefined}
 }
 export function physicalWeight(asset:Partial<FontAsset>,wanted:number) {

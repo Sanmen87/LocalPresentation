@@ -10,6 +10,9 @@ THEMES = {
 
 
 def compose(project_id: str, brief: Brief, outline: Outline, provider: str, model: str, design: DesignPlan | None = None) -> Presentation:
+    if brief.canvas:
+        from app.page_seed import seed
+        return seed(project_id,brief,outline,provider,model)
     if brief.style == "custom":
         if design is None:
             raise ValueError("Custom design must be generated before composition")

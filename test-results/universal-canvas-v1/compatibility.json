@@ -1,0 +1,54 @@
+{
+  "version": "canvas-compatibility.v1",
+  "frozen_files_verified": 550,
+  "original_272_verified": 272,
+  "legacy_cases": [
+    {
+      "case": "artistic",
+      "png_exact": 7,
+      "native_exact": true,
+      "decisions_alternatives_exact": true
+    },
+    {
+      "case": "corporate",
+      "png_exact": 7,
+      "native_exact": true,
+      "decisions_alternatives_exact": true
+    },
+    {
+      "case": "educational",
+      "png_exact": 7,
+      "native_exact": true,
+      "decisions_alternatives_exact": true
+    },
+    {
+      "case": "heldout",
+      "png_exact": 5,
+      "native_exact": true,
+      "decisions_alternatives_exact": true
+    },
+    {
+      "case": "media",
+      "png_exact": 12,
+      "native_exact": true,
+      "decisions_alternatives_exact": true
+    },
+    {
+      "case": "technical",
+      "png_exact": 7,
+      "native_exact": true,
+      "decisions_alternatives_exact": true
+    }
+  ],
+  "extra": {
+    "frozen": {
+      "png_exact": 13,
+      "native_exact_after_font_sha_and_owned_timestamp_normalization": true
+    },
+    "additional": {
+      "png_exact": 12,
+      "native_exact_after_font_sha_and_owned_timestamp_normalization": true
+    }
+  },
+  "normalization_note": "Only newly allocated owned font row IDs (mapped to verified SHA256) and fixture creation timestamps differ. Main six-case native IR and all 45 PNGs compare without normalization."
+}

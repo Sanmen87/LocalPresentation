@@ -21,8 +21,8 @@ export function ProjectCover({ project }: { project: Project }) {
     setUrl(next)
     return () => URL.revokeObjectURL(next)
   }, [query.data])
-  return <div className={`project-cover cover-${project.brief.style}`} data-project-preview={url ? 'first-slide' : 'placeholder'}>
-    {url ? <img className="project-cover-image" src={url} alt={project.brief.name}/> : <>
+  return <div className={`project-cover cover-${project.brief.style}`} style={project.brief.canvas ? {aspectRatio:`${project.brief.canvas.width} / ${project.brief.canvas.height}`} : undefined} data-project-preview={url ? 'first-slide' : 'placeholder'}>
+    {url ? <img className="project-cover-image" style={project.brief.canvas?{objectFit:'contain'}:undefined} src={url} alt={project.brief.name}/> : <>
       <span className="cover-kicker">PRESENTATION / {project.brief.language.toUpperCase()}</span>
       <strong>{project.brief.name}</strong><span className="cover-shape"/>
       <span className="cover-bottom">LOCAL PRESENTATION STUDIO</span>

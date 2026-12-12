@@ -11,6 +11,11 @@ BOUNDS={
     'quote':(36,52,64,400,1.18),'metric':(64,96,100,700,1.0),'call_to_action':(40,60,76,700,1.12),'footer':(16,16,18,400,1.2)}
 
 
+def minimum_readable_size(element, policy=None):
+    if policy and element.text_style:return policy.roles[element.text_style.role].minimum
+    return 16 if element.role in ('footer','eyebrow') else 32 if element.role=='title' else 22
+
+
 def policy(profile='educational'):
     roles={}
     for name,(minimum,preferred,maximum,weight,line) in BOUNDS.items():

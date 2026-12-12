@@ -11,15 +11,20 @@ import { ImageIcon } from 'lucide-react'
 import { textFont } from '../features/fonts'
 import { slideBackground } from '../features/backgrounds'
 import { Connector } from './Connector'
+import { canvasGeometry } from '../features/canvas'
+import type { CanvasOwner } from '../features/canvas'
 
 interface Props {
+  canvas?: CanvasOwner;
+  zoom?:number;
   slide: Slide; theme: Theme; label?: string; projectId?: string; interactive?: boolean; selectedId?: string;
   onSelect?: (id: string) => void; onBeginChange?: () => void;
   onElementChange?: (id: string, patch: Partial<Element>, record?: boolean) => void; onDelete?: (id: string) => void;
 }
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 
-export function SlideCanvas({ slide, theme, label, projectId, interactive = false, selectedId, onSelect, onBeginChange, onElementChange, onDelete }: Props) {
+export function SlideCanvas({ slide, theme, label, projectId, interactive = false, selectedId, onSelect, onBeginChange, onElementChange, onDelete, canvas, zoom=1 }: Props) {
+  const { width, height } = canvasGeometry(canvas)
   const t = useText()
   const container = useRef<HTMLDivElement>(null)
   const gesture = useRef<{ element: Element; x: number; y: number; resize: boolean; started: boolean } | null>(null)
@@ -27,11 +32,11 @@ export function SlideCanvas({ slide, theme, label, projectId, interactive = fals
   useLayoutEffect(() => {
     const node = container.current
     if (!node) return
-    const resize = () => setScale(node.clientWidth / 1280)
+    const resize = () => setScale(node.clientWidth / width)
     resize()
     const observer = new ResizeObserver(resize); observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [width, height])
   const selected = slide.elements.find(el => el.id === selectedId)
   function start(event: PointerEvent<HTMLElement>, element: Element, resize = false) {
     if (!interactive || event.button !== 0) return
@@ -52,12 +57,12 @@ export function SlideCanvas({ slide, theme, label, projectId, interactive = fals
       dy = -dx * Math.sin(angle) + dy * Math.cos(angle); dx = localX
     }
     if (state.resize && el.effects?.frame === 'circle') {
-      const size = clamp(snap(el.width + (Math.abs(dx) >= Math.abs(dy) ? dx : dy)), 1, Math.min(1280 - el.x, 720 - el.y))
+      const size = clamp(snap(el.width + (Math.abs(dx) >= Math.abs(dy) ? dx : dy)), 1, Math.min(width - el.x, height - el.y))
       onElementChange?.(el.id, { width: size, height: size }, false); return
     }
     onElementChange?.(el.id, state.resize
-      ? { width: clamp(snap(el.width + dx), 1, 1280 - el.x), height: clamp(snap(el.height + dy), 1, 720 - el.y) }
-      : { x: clamp(snap(el.x + dx), 0, 1280 - el.width), y: clamp(snap(el.y + dy), 0, 720 - el.height) }, false)
+      ? { width: clamp(snap(el.width + dx), 1, width - el.x), height: clamp(snap(el.height + dy), 1, height - el.y) }
+      : { x: clamp(snap(el.x + dx), 0, width - el.width), y: clamp(snap(el.y + dy), 0, height - el.height) }, false)
   }
   function keyboard(event: KeyboardEvent<HTMLElement>, el: Element, resize = false) {
     if (!interactive) return
@@ -67,15 +72,15 @@ export function SlideCanvas({ slide, theme, label, projectId, interactive = fals
     const dx = event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0
     const dy = event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0
     if (resize && el.effects?.frame === 'circle') {
-      const size = clamp(el.width + (dx || dy), 1, Math.min(1280 - el.x, 720 - el.y))
+      const size = clamp(el.width + (dx || dy), 1, Math.min(width - el.x, height - el.y))
       onElementChange?.(el.id, { width: size, height: size }); return
     }
     onElementChange?.(el.id, resize
-      ? { width: clamp(el.width + dx, 1, 1280 - el.x), height: clamp(el.height + dy, 1, 720 - el.y) }
-      : { x: clamp(el.x + dx, 0, 1280 - el.width), y: clamp(el.y + dy, 0, 720 - el.height) })
+      ? { width: clamp(el.width + dx, 1, width - el.x), height: clamp(el.height + dy, 1, height - el.y) }
+      : { x: clamp(el.x + dx, 0, width - el.width), y: clamp(el.y + dy, 0, height - el.height) })
   }
-  return <div ref={container} className={`slide-viewport ${interactive ? 'editable-canvas' : ''}`} role={interactive ? 'group' : 'img'} aria-label={label || slide.title}>
-    <div className="slide-artboard" style={{ background: slideBackground(slide, theme), fontFamily: textFont(theme), transform: `scale(${scale})` }}>
+  return <div ref={container} className={`slide-viewport ${interactive ? 'editable-canvas' : ''}`} role={interactive ? 'group' : 'img'} aria-label={label || slide.title} style={{ aspectRatio: `${width} / ${height}`, width: zoom===1?undefined:`${zoom*100}%`, '--canvas-aspect': width / height } as import('react').CSSProperties}>
+    <div className="slide-artboard" style={{ width, height, background: slideBackground(slide, theme), fontFamily: textFont(theme), transform: `scale(${scale})` }}>
       {slide.elements.map(el => el.kind === 'connector' ? <Connector key={el.id} element={el} elements={slide.elements} interactive={interactive} selected={selectedId === el.id} onSelect={onSelect} onDelete={onDelete}/> : <div key={el.id} data-element-id={el.id} data-kind={el.kind} data-asset-id={el.asset_id || undefined}
         className={`slide-element text-${el.role} ${interactive ? 'editable-element' : ''}`} role={interactive ? 'button' : undefined} tabIndex={interactive ? 0 : undefined}
         aria-label={interactive ? `${el.kind === 'image' ? t.image : el.kind === 'shape' ? t.shape : t.text}: ${el.alt || el.text.slice(0, 50)}` : undefined} aria-pressed={interactive ? el.id === selectedId : undefined}

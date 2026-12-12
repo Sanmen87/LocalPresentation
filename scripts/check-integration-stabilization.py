@@ -20,7 +20,19 @@ paired = importlib.util.module_from_spec(spec); spec.loader.exec_module(paired)
 def main():
     parser = argparse.ArgumentParser(); parser.add_argument('--phase', choices=['before', 'after'], required=True)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--context-adapters', action='store_true')
     args = parser.parse_args(); phase = args.phase
+    if args.context_adapters:
+        from app import art_engine
+        from app.composition_context import build_context
+        from app.layout_strategies import ClassicStrategy
+        from app.measured_composition import compose as shared_compose, editorial_deck
+        def contextual_choose(deck,source,spec,profile,image_loader=None,font_loader=None,policy=None,capture=None,extension=None):
+            context=build_context(deck,source,preferred=spec,design=profile,policy=policy,image_loader=image_loader,font_loader=font_loader)
+            return shared_compose(context,ClassicStrategy(extension),capture=capture)
+        art_engine.typography_choose=contextual_choose
+        global redesign
+        redesign=editorial_deck
     out = args.output or ROOT / 'test-results/integration-stabilization' / ('frozen-' + phase)
     out.mkdir(parents=True, exist_ok=True)
     assert not (out / 'store').exists(), 'Archive this owned output before a fresh replay'

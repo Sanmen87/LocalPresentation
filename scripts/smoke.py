@@ -22,8 +22,10 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:5173")
     parser.add_argument("--slides", type=int, choices=range(3, 13), default=6)
     parser.add_argument("--generation-timeout-ms", type=int, default=20000)
+    parser.add_argument('--canvas',choices=('legacy','a4-portrait','a4-landscape'),default='legacy')
+    parser.add_argument('--output',type=Path)
     args = parser.parse_args()
-    artifacts = ROOT / "test-results"
+    artifacts = args.output or ROOT / "test-results"
     artifacts.mkdir(exist_ok=True)
     errors = []
     name = f"Smoke · {uuid4().hex[:6]}"
@@ -41,12 +43,13 @@ def main():
         dialog.get_by_label("О чём презентация?").fill("Локальные AI-инструменты для команды продукта")
         dialog.get_by_label("Для кого?").fill("Команда продукта")
         dialog.get_by_label("Количество слайдов").fill(str(args.slides))
+        if args.canvas!='legacy':dialog.get_by_label('Формат страницы').select_option(args.canvas)
         dialog.get_by_role("button", name="Создать презентацию", exact=True).click()
         expect(page.get_by_role("heading", name=name, exact=True)).to_be_visible()
         page.get_by_role("button", name="Подготовить текст", exact=True).first.click()
         expect(page.get_by_role('button', name='Подтвердить текст → дизайн', exact=True)).to_be_visible(timeout=args.generation_timeout_ms)
         page.get_by_role('button', name='Подтвердить текст → дизайн', exact=True).click()
-        page.get_by_role('button', name='Создать дизайн', exact=True).click()
+        page.get_by_role('button', name='Создать страницы' if args.canvas!='legacy' else 'Создать дизайн', exact=True).click()
         expect(page.get_by_role('button', name='Добавить блок', exact=True)).to_be_visible(timeout=args.generation_timeout_ms)
         page.screenshot(path=str(artifacts / "generated.png"), full_page=True)
         title = page.get_by_role("textbox", name="Заголовок", exact=True)
@@ -76,7 +79,7 @@ def main():
         page.get_by_role("dialog").get_by_role("button", name="Создать текст заново", exact=True).click()
         expect(page.get_by_role('button', name='Подтвердить текст → дизайн', exact=True)).to_be_enabled(timeout=args.generation_timeout_ms)
         page.get_by_role('button', name='Подтвердить текст → дизайн', exact=True).click()
-        page.get_by_role('button', name='Создать дизайн', exact=True).click()
+        page.get_by_role('button', name='Создать страницы' if args.canvas!='legacy' else 'Создать дизайн', exact=True).click()
         expect(page.get_by_role('button', name='Добавить блок', exact=True)).to_be_visible(timeout=args.generation_timeout_ms)
         expect(page.get_by_role("textbox", name="Заголовок", exact=True)).not_to_have_value("Проверено в браузере")
         page.get_by_role("button", name="Сменить тему").click()

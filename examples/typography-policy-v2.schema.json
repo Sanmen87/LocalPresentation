@@ -4,20 +4,20 @@
       "additionalProperties": false,
       "properties": {
         "minimum": {
-          "maximum": 100,
-          "minimum": 16,
+          "maximum": 200,
+          "minimum": 8,
           "title": "Minimum",
           "type": "integer"
         },
         "preferred": {
-          "maximum": 100,
-          "minimum": 16,
+          "maximum": 200,
+          "minimum": 8,
           "title": "Preferred",
           "type": "integer"
         },
         "maximum": {
-          "maximum": 100,
-          "minimum": 16,
+          "maximum": 200,
+          "minimum": 8,
           "title": "Maximum",
           "type": "integer"
         },
@@ -95,8 +95,11 @@
   "additionalProperties": false,
   "properties": {
     "version": {
-      "const": "2.0",
       "default": "2.0",
+      "enum": [
+        "2.0",
+        "page-typography.v1"
+      ],
       "title": "Version",
       "type": "string"
     },

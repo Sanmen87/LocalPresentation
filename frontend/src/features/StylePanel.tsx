@@ -22,7 +22,7 @@ export function StylePanel({ projectId, revision, value, disabled, index, onAppl
       catch (error) { onError((error as Error).message) } finally { setPending(false); onPending(false) }
     }}>{w.restyle}</button>
     <Modal open={!!proposal} onOpenChange={open => { if (!open) setProposal(null) }} title={w.restyle} className="style-preview-modal">
-      {proposal && <><div className="style-comparison"><div><h3>{w.before}</h3><SlideCanvas slide={value.slides[index]} theme={value.theme}/></div><div><h3>{w.after}</h3><SlideCanvas slide={proposal.slides[index]} theme={proposal.theme}/></div></div><p>{w.restyleHelp}</p><div className="confirm-actions"><button className="button secondary" onClick={() => setProposal(null)}>{w.discard}</button><button className="button primary" disabled={disabled} onClick={() => { onApply(proposal); setProposal(null) }}>{w.apply}</button></div></>}
+      {proposal && <><div className="style-comparison"><div><h3>{w.before}</h3><SlideCanvas canvas={value} slide={value.slides[index]} theme={value.theme}/></div><div><h3>{w.after}</h3><SlideCanvas canvas={proposal} slide={proposal.slides[index]} theme={proposal.theme}/></div></div><p>{w.restyleHelp}</p><div className="confirm-actions"><button className="button secondary" onClick={() => setProposal(null)}>{w.discard}</button><button className="button primary" disabled={disabled} onClick={() => { onApply(proposal); setProposal(null) }}>{w.apply}</button></div></>}
     </Modal>
   </div>
 }

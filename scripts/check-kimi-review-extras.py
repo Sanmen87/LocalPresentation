@@ -15,8 +15,9 @@ spec=importlib.util.spec_from_file_location('paired',ROOT/'scripts/check-kimi-de
 
 def uid(name):return uuid5(NAMESPACE_URL,'localpresentation:phase4.6.2:'+name)
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--phase463',action='store_true');args=parser.parse_args()
-    out=ROOT/('test-results/integration-stabilization/additional' if args.phase463 else 'test-results/kimi-independent-review/additional');out.mkdir(parents=True,exist_ok=True)
+    parser=argparse.ArgumentParser();parser.add_argument('--phase463',action='store_true');parser.add_argument('--phase47',action='store_true');parser.add_argument('--output',type=Path);args=parser.parse_args()
+    out=args.output or ROOT/('test-results/shared-composition-core-v1/additional' if args.phase47 else 'test-results/integration-stabilization/additional' if args.phase463 else 'test-results/kimi-independent-review/additional');out.mkdir(parents=True,exist_ok=True)
+    if args.output:assert not (out/'inputs').exists(),'Preserve earlier acceptance outputs'
     base,_,fonts,_,_=paired.load_case('technical',ROOT/'test-results',out/'inputs')
     title=next(e for s in base.slides for e in s.elements if e.kind=='text' and e.role=='title')
     body=next(e for s in base.slides for e in s.elements if e.kind=='text' and e.role=='body' and e.weight==400)
@@ -35,7 +36,7 @@ def main():
     media,_,media_fonts,images,_=paired.load_case('media',ROOT/'test-results',out/'inputs')
     media.slides=[media.slides[2].model_copy(deep=True)]
     sticker=Element(id=uid('user-sticker'),kind='shape',x=80,y=650,width=120,height=38,shape_purpose='decoration',fill='#FF8844',radius=14,effects=BlockEffects(shadow='soft'))
-    if args.phase463:
+    if args.phase463 or args.phase47:
         sticker.shape_purpose='semantic_container';sticker.group_id='user-panel'
         sticker.effects=BlockEffects(frame='line',border_width=2,border_color='#C95700')
         sticker.protection=ObjectProtection(provenance='user',layout=True,style=True,content=True)
