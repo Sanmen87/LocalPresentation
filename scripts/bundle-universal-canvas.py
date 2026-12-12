@@ -28,7 +28,7 @@ def main():
         'backend':459,'frontend':70,'schemas':28,'legacy_pngs_exact':45,'baseline_files_verified':550,'files':files,
         'limitations':['Page geometry foundation; no flowing/paginated documents or Gamma-level quality claim.','Large binary evidence is local and Git-ignored; this index does not publish it.']}
     assert bundle['main_unchanged']
-    (OUT/'review-bundle.json').write_text(json.dumps(bundle,ensure_ascii=False,indent=2),encoding='utf-8')
+    (OUT/'review-bundle.json').write_text(json.dumps(bundle,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n')
     print(json.dumps({'indexed_files':len(files),'bytes':sum(v['bytes'] for v in files.values()),'main_unchanged':True}))
 
 

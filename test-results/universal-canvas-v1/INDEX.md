@@ -5,7 +5,7 @@ Branch: `feature/universal-canvas-v1`, base accepted review `906589d`.
 No merge or push; main remains `f110c30`.
 
 - [Architecture, acceptance and limitations](../../docs/research/UNIVERSAL_CANVAS_REPORT.md)
-- [454-file SHA256 review index](review-bundle.json) — 57,313,508 bytes of local evidence.
+- [454-file SHA256 review index](review-bundle.json) — 57,311,151 bytes of local evidence.
 - [Frozen 550-file / original 272 manifest](baseline-manifest.json)
 - [Legacy PNG/native/candidate compatibility](compatibility.json)
 - [Real Gemma runs and measured timings](real-provider.json)

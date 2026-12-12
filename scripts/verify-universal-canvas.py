@@ -50,7 +50,7 @@ def main():
         extra[name]={'png_exact':count,'native_exact_after_font_sha_and_owned_timestamp_normalization':True}
     value={'version':'canvas-compatibility.v1','frozen_files_verified':len(manifest['files']),'original_272_verified':manifest['accepted_272'],
         'legacy_cases':cases,'extra':extra,'normalization_note':'Only newly allocated owned font row IDs (mapped to verified SHA256) and fixture creation timestamps differ. Main six-case native IR and all 45 PNGs compare without normalization.'}
-    (OUT/'compatibility.json').write_text(json.dumps(value,indent=2),encoding='utf-8');print(json.dumps(value))
+    (OUT/'compatibility.json').write_text(json.dumps(value,indent=2),encoding='utf-8',newline='\n');print(json.dumps(value))
 
 
 if __name__=='__main__':main()

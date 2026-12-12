@@ -86,16 +86,16 @@
       "sha256": "88143d7339df356f2c42d7a8fadffd060fafdaf6665755a374619bd6718a3256"
     },
     "baseline-manifest.json": {
-      "bytes": 104371,
-      "sha256": "dc020d691b894334c5097d1cf07f7daf29341c7a4de0a55bdc3893011ce7cf5d"
+      "bytes": 102163,
+      "sha256": "ea00009ce21384cc0bb067146f059aa98420d91aae308667033dc45d4a813033"
     },
     "clean-migrations-final.json": {
       "bytes": 947,
       "sha256": "3de0ad72145f40bb6ee9b1eee843743ea201924070ec7685c3d5889a1b76242a"
     },
     "compatibility.json": {
-      "bytes": 1448,
-      "sha256": "54231f9736be13563a516cd48cf07beb9280c5eeda10c279c848c835a1fc457a"
+      "bytes": 1395,
+      "sha256": "35afd7229f990ecb99a701ab39a42150430f92dfc88295182bcfe990504564cd"
     },
     "composition/artistic/baseline-contact-sheet.png": {
       "bytes": 237185,
@@ -1610,12 +1610,12 @@
       "sha256": "e621cf002b599eb286469cee14d7abff018a7a0ee54b660536ffce5308515df3"
     },
     "real-provider.json": {
-      "bytes": 1632,
-      "sha256": "47fca74c7d21651ae1fc319836280532af3e1e3271fab302f110d3a3374ff79c"
+      "bytes": 1553,
+      "sha256": "2e30c79fbdf166a6debbe0dec64e7cabdda6c6ed95606bddb6934e7bbcefd17a"
     },
     "user-data-preservation.json": {
-      "bytes": 574,
-      "sha256": "1f14bdfc96a5f0be14c770da0f047681c79ec96fe33d825d103d5af7f208924c"
+      "bytes": 557,
+      "sha256": "aebfb1b5f04b31c4999b18b004f82d0db26d7f9c0afef8a3e122d72bf36e0d15"
     },
     "web-a4-gemma/approved-storyboard.json": {
       "bytes": 3874,
