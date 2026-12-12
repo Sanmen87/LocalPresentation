@@ -52,6 +52,19 @@ def test_page_workflow_finishes_in_existing_pipeline(client,brief):
     assert result['generation']['experimental_design_version']=='canvas-editorial.v1'
 
 
+@pytest.mark.parametrize('citations',[[[],[]],[[0],[0]]])
+def test_process_citations_never_drop_or_duplicate_approved_bullets(citations):
+    pid=str(uuid4());spec=CanvasSpec(width=210,height=297,unit='mm')
+    brief=Brief(name='Owned process',topic='Exact approved process',canvas=spec)
+    outline=Outline(slides=[{'title':'Process','purpose':'Preservation','bullets':['First exact paragraph','Second exact paragraph','Third exact paragraph']}])
+    scene={'kind':'process','nodes':[{'label':'Input','bullet_indices':citations[0]},{'label':'Result','bullet_indices':citations[1]}],
+        'edges':[{'source':0,'target':1}],'shared_bullet_indices':[]}
+    deck=seed(pid,brief,outline,'authored-fixture','none',scenes=[scene])
+    texts=Counter(e.text for e in deck.slides[0].elements if e.kind=='text')
+    assert all(texts[text]==1 for text in outline.slides[0].bullets)
+    assert len([e for e in deck.slides[0].elements if e.kind=='connector'])==1
+
+
 def test_page_measurement_cache_is_scoped_to_density_and_final_geometry_is_fresh(tmp_path):
     from app.composition_context import build_context
     from app.composition_measurement import MeasurementSession

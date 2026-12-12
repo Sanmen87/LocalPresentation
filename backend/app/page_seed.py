@@ -25,12 +25,15 @@ def seed(project_id,brief,outline,provider,model,*,theme=None,scenes=None,create
             text_style={'role':'cover_title' if i==0 and kind=='text' else 'slide_title','dominant':True})
         shared=list(range(len(item.bullets)))
         if scene and scene.get('nodes') and kind in ('cards','comparison','process'):
-            shared=list(scene.get('shared_bullet_indices',[]))
+            # Process indices are citations, not an exhaustive partition. The
+            # existing semantic contract permits empty/repeated citations and
+            # renders every approved bullet once, separately from node labels.
+            shared=list(range(len(item.bullets))) if kind=='process' else list(scene.get('shared_bullet_indices',[]))
             for n,node in enumerate(scene['nodes']):
                 gid=f'g{n}'
                 add(f'panel-{n}','shape','decoration',group_id=gid,shape_purpose='diagram_node' if kind=='process' else 'semantic_container',container_style='panel',z_index=0,radius=8)
                 add(f'label-{n}','text',text=node['label'],group_id=gid,font_size=22,weight=700,color=theme.accent,text_style={'role':'card_title'})
-                text='\n'.join(item.bullets[j] for j in node['bullet_indices'])
+                text='\n'.join(item.bullets[j] for j in node['bullet_indices']) if kind!='process' else ''
                 if text:add(f'body-{n}','text',text=text,group_id=gid,font_size=policy.roles['body'].preferred,text_style={'role':'body'})
             if kind=='process':
                 for n,edge in enumerate(scene.get('edges',[])):
