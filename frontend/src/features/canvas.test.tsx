@@ -46,7 +46,7 @@ it('submits the supported page workflow and preserves explicit Editorial opt-in'
   const start=vi.fn()
   const project={id:'owned',brief:{canvas:owner.canvas,style:'editorial',include_images:false}} as Project
   render(<CanvasDesignStep project={project} disabled={false} onStart={start} onBack={vi.fn()}/>)
-  fireEvent.click(screen.getByLabelText('Попробовать дополнительные варианты Editorial'))
+  fireEvent.change(screen.getByLabelText('Композиция страниц'),{target:{value:'kimi-editorial-v1'}})
   fireEvent.click(screen.getByText('Создать страницы'))
   expect(start).toHaveBeenCalledWith(expect.objectContaining({semantic_design:false,composition_engine:'v2',
     typography_engine:'v2',experimental_design:'kimi-editorial-v1',deck_director:'legacy'}))

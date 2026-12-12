@@ -1,5 +1,15 @@
 # Local Presentation Studio
 
+- Phase 4.9 is authorized on `experiment/kimi-rich-design-v1` from saved
+  `feature/universal-canvas-v1` `dd91c74`: an independent design audit, typed Rich
+  Visual Component Registry and opt-in Rich LayoutStrategy over the existing Shared
+  Measured Composition Core/CanvasSpec, native editable components and paired visual
+  acceptance including fixed A4 commercial pages. Preserve Classic/Editorial contracts,
+  45 PNG/native decisions, 272 baseline hashes, protected assets/objects, margin 1.5,
+  legacy defaults and recorded runs. No main/source-branch edits/merge, Document Flow,
+  pagination, new providers/GPU/model/font downloads, image generation, Auto Repair,
+  full Alternatives API/UI or generated executable markup.
+
 - Phase 4.8 is authorized on `feature/universal-canvas-v1` from accepted Phase
   4.7 review `906589d` (application `633b6a0`): versioned CanvasSpec/CanvasContext,
   legacy adapter, owning bounds, unit conversion, one React/Chromium renderer,

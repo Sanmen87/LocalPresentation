@@ -141,6 +141,7 @@ class Pipeline:
                     canvas_policy_version=PAGE_VERSION,typography_policy=page_policy(canvas,resolved_brief.typography_profile).model_dump(mode='json'),
                     shared_composition_contract=run_contract())
                 if resolved_brief.experimental_design=='kimi-editorial-v1':run.artifacts['experimental_design_version']='canvas-editorial.v1'
+                if resolved_brief.experimental_design=='kimi-rich-v1':run.artifacts['experimental_design_version']='canvas-rich.v1'
             if workflow != 'text' and project.style_profile and project.style_profile.get('enabled', True):
                 run.artifacts = {**(run.artifacts or {}), 'style_profile': StyleProfile.model_validate(project.style_profile).model_dump(mode='json')}
             if workflow != 'text' and project.brief.get("style") == "template":
@@ -595,11 +596,12 @@ class Pipeline:
                     typography_policy=TypographyPolicy.model_validate(artifacts['typography_policy'])
                     saved=artifacts.setdefault('experimental_design_partial',[])
                     validate_partial(deck,saved,typography_policy,artifacts['experimental_design_version'])
+                    phase='rich' if artifacts['experimental_design_version']=='canvas-rich.v1' else 'editorial'
                     previous=None
                     if measurement_session is not None:
                         from app.composition_checkpoints import identity,verify_identity
                         for index,entry in enumerate(saved):
-                            contract=identity(deck,deck.slides[index],policy=typography_policy,phase='editorial',position=index,previous=previous,
+                            contract=identity(deck,deck.slides[index],policy=typography_policy,phase=phase,position=index,previous=previous,
                                 image_loader=AssetStore(self.store).loader(project_id),font_loader=FontStore(self.store).loader(project_id))
                             verify_identity(entry.get('shared_core_checkpoint'),contract)
                             selected=Slide.model_validate(entry['slide'],context={'canvas':CanvasContext.from_presentation(deck)})
@@ -613,9 +615,9 @@ class Pipeline:
                         source=deck.slides[index]
                         contract=None;kwargs={}
                         if measurement_session is not None:
-                            contract=identity(deck,source,policy=typography_policy,phase='editorial',position=index,previous=previous,
+                            contract=identity(deck,source,policy=typography_policy,phase=phase,position=index,previous=previous,
                                 image_loader=AssetStore(self.store).loader(project_id),font_loader=FontStore(self.store).loader(project_id))
-                            kwargs={'measurement_session':measurement_session,'strict_core':True}
+                            kwargs={'measurement_session':measurement_session,'strict_core':True,'design_mode':'rich' if phase=='rich' else 'editorial'}
                         result,layout_report=await choose_slide_async(deck,source,index,
                             AssetStore(self.store).loader(project_id),FontStore(self.store).loader(project_id),typography_policy,previous,**kwargs)
                         deck.slides[index]=result

@@ -1,4 +1,4 @@
-"""Opt-in measured editorial composition without LLM, GPU or raster-only output."""
+"""Opt-in measured Editorial/Rich composition without direct LLM, GPU or raster-only output."""
 from __future__ import annotations
 import hashlib
 import json
@@ -26,7 +26,7 @@ def input_hash(slide, policy):
 
 
 def validate_partial(deck, saved, policy, recorded_version):
-    expected_engine='canvas-editorial.v1' if deck.canvas else VERSION
+    expected_engine=recorded_version if deck.canvas and recorded_version in ('canvas-editorial.v1','canvas-rich.v1') else VERSION
     if recorded_version != expected_engine:raise ValueError('Experimental engine version changed; restore the recorded implementation before resume')
     if len(saved)>len(deck.slides):raise ValueError('Experimental checkpoint has more slides than its authoritative input')
     for index,entry in enumerate(saved):
@@ -35,7 +35,7 @@ def validate_partial(deck, saved, policy, recorded_version):
             raise ValueError('Experimental checkpoint differs from the authoritative compose input')
         from app.canvas import CanvasContext
         selected=Slide.model_validate(entry['slide'],context={'canvas':CanvasContext.from_presentation(deck)})
-        expected='canvas-editorial.v1' if deck.canvas else VERSION
+        expected=expected_engine
         if selected.id!=source.id or entry['report'].get('version')!=expected:
             raise ValueError('Experimental checkpoint identity/version changed')
 
@@ -51,15 +51,17 @@ async def choose_slide_async(*args, **kwargs):
         raise
 
 
-def choose_slide(deck, source, position, image_loader=None, font_loader=None, policy=None, previous=None, capture=None,*,measurement_session=None,strict_core=False):
+def choose_slide(deck, source, position, image_loader=None, font_loader=None, policy=None, previous=None, capture=None,*,measurement_session=None,strict_core=False,design_mode='editorial'):
     if deck.canvas:
         from app.canvas import CanvasContext
         from app.page_composition import CanvasStrategy,page_policy
+        from app.rich_strategy import RichStrategy
         from app.composition_context import build_context
         from app.measured_composition import compose
         rules=page_policy(CanvasContext.from_presentation(deck),policy.profile if policy else 'educational')
         context=build_context(deck,source,policy=rules,position=position,previous=previous,image_loader=image_loader,font_loader=font_loader)
-        return compose(context,CanvasStrategy('editorial'),capture=capture,session=measurement_session)
+        strategy=RichStrategy() if design_mode=='rich' else CanvasStrategy('editorial')
+        return compose(context,strategy,capture=capture,session=measurement_session)
     policy = effective_policy(policy or (TypographyPolicy.model_validate_json(deck.generation['typography_policy'])
         if deck.generation.get('typography_policy') else default_policy()))
     from app.composition_context import build_context

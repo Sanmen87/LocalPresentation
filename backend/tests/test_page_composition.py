@@ -86,7 +86,7 @@ def test_page_measurement_cache_is_scoped_to_density_and_final_geometry_is_fresh
     finally:store.engine.dispose()
 
 
-@pytest.mark.parametrize('phase',['compose','experimental_design'])
+@pytest.mark.parametrize('phase',['compose','experimental_design','rich'])
 def test_page_actual_cancel_drain_and_resume_reuses_completed_native_prefix(client,app,brief,monkeypatch,phase):
     import time
     from threading import Event,Timer
@@ -105,7 +105,7 @@ def test_page_actual_cancel_drain_and_resume_reuses_completed_native_prefix(clie
     spec=CanvasSpec(width=210,height=297,unit='mm',raster_dpi=96)
     project=approved(client,{**brief,'canvas':spec.model_dump(mode='json')});pid=project['id']
     r=client.post(f'/api/projects/{pid}/design',json={'revision':project['revision'],'design':{'include_images':False,
-        'experimental_design':'kimi-editorial-v1' if phase=='experimental_design' else 'legacy'}})
+        'experimental_design':'kimi-rich-v1' if phase=='rich' else 'kimi-editorial-v1' if phase=='experimental_design' else 'legacy'}})
     assert r.status_code==202,r.text
     assert entered.wait(30),'Real measured pipeline did not reach its second page'
     run=client.get(f'/api/projects/{pid}/runs').json()[0];rid=run['id']
@@ -121,3 +121,53 @@ def test_page_actual_cancel_drain_and_resume_reuses_completed_native_prefix(clie
     current=client.get(f'/api/projects/{pid}').json()['presentation']
     assert current['slides'][0]==saved and seen.count(seen[0])==1
     assert {f['id'] for f in client.get(f'/api/projects/{pid}/assets/fonts').json()}==fonts_before
+
+
+@pytest.mark.parametrize('case,component',[
+    ('a4-text','hero-statement.v1'),('a4-diagram','rich-process.v1'),
+    ('a4-comparison','rich-comparison.v1'),('a4-groups','adaptive-bento.v1'),
+    ('landscape-media','image-and-caption.v1')])
+def test_rich_components_real_chromium_preserve_native_source(tmp_path,case,component):
+    from canvas_acceptance_fixture import source as fixture
+    from app.assets import AssetStore
+    from app.composition_context import build_context
+    from app.measured_composition import compose
+    from app.rich_strategy import RichStrategy,RICH_VERSION
+    from app.preservation import violations
+    from uuid import UUID
+    pid=str(uuid4());brief,deck=fixture(case,pid);store=Store(tmp_path/case);store.migrate()
+    with store.session.begin() as s:s.add(Project(id=pid,brief=brief.model_dump(mode='json')))
+    try:
+        rules=page_policy(CanvasContext.from_presentation(deck));Registry(store,pid).bind(deck,rules,brief)
+        context=build_context(deck,deck.slides[0],policy=rules,font_loader=FontStore(store).loader(pid),image_loader=AssetStore(store).loader(pid))
+        selected,report=compose(context,RichStrategy())
+        assert report['version']==RICH_VERSION and report['candidate_count']<=6
+        assert any(r.get('component')==component for r in report['candidates'])
+        assert not violations(deck.slides[0],selected)
+        assert Counter(e.text for e in deck.slides[0].elements if e.kind=='text')==Counter(e.text for e in selected.elements if e.kind=='text')
+        assert {e.id for e in deck.slides[0].elements}=={e.id for e in selected.elements}
+        assert report['shared_core']['version']=='shared-measured-composition.v1'
+        assert report['model_calls']==report['gpu_calls']==0
+    finally:store.engine.dispose()
+
+
+def test_rich_registry_is_typed_and_source_bound():
+    from app.rich_components import REGISTRY,manifest
+    assert len(REGISTRY)==5 and len(manifest())==5
+    assert all(c.child_ids=='stable-source-element-ids' for c in REGISTRY.values())
+    assert all(c.native_compilation.endswith('ir1.19') for c in REGISTRY.values())
+    assert all('object_protection' in c.preservation for c in REGISTRY.values())
+
+
+def test_rich_page_workflow_uses_existing_checkpointed_pipeline(client,brief):
+    from test_visual import approved
+    spec=CanvasSpec(width=210,height=297,unit='mm',preset='a4',raster_dpi=96)
+    p=approved(client,{**brief,'canvas':spec.model_dump(mode='json')})
+    response=client.post(f"/api/projects/{p['id']}/design",json={'revision':p['revision'],'design':{'style':'editorial','include_images':False,'experimental_design':'kimi-rich-v1',
+        'semantic_design':False,'composition_engine':'v2','typography_engine':'v2','art_direction_engine':'legacy','deck_director':'legacy'}})
+    assert response.status_code==202,response.text
+    run=wait_run(client,p['id'],90);assert run['status']=='completed',run
+    result=client.get(f"/api/projects/{p['id']}").json()['presentation']
+    assert result['generation']['experimental_design_version']=='canvas-rich.v1'
+    report=client.get(f"/api/runs/{run['id']}/visual").json()['experimental_design_report']
+    assert report['version']=='canvas-rich.v1' and report['model_calls']==0

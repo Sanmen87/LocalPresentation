@@ -13,7 +13,7 @@ def implementation_sha256():
         'typography_engine.py','typography_layout.py','typography_scoring.py','composition_layouts.py','composition.py',
         'composition_qa.py','preservation.py','experimental_engine.py','experimental_layout.py','experimental_quality.py',
         'art_engine.py','art_direction.py','visual_grammar.py','director_layout.py','media_composition.py','alpha_geometry.py',
-        'pipeline.py','schemas.py','typography_contracts.py','design_system.py','art_contracts.py','canvas.py','page_composition.py','page_seed.py','page_pipeline.py')
+        'pipeline.py','schemas.py','typography_contracts.py','design_system.py','art_contracts.py','canvas.py','page_composition.py','page_seed.py','page_pipeline.py','rich_components.py','rich_strategy.py')
     return digest(implementation_signature().encode()+b''.join((root/name).read_bytes() for name in files))
 
 
@@ -30,7 +30,8 @@ def identity(deck, source, *, policy, phase, position, preferred=None, design=No
     from app.layout_strategies import ClassicStrategy,EditorialStrategy
     if deck.canvas:
         from app.page_composition import CanvasStrategy
-        strategy=CanvasStrategy('editorial' if phase=='editorial' else 'classic')
+        from app.rich_strategy import RichStrategy
+        strategy=RichStrategy() if phase=='rich' else CanvasStrategy('editorial' if phase=='editorial' else 'classic')
     else:strategy=EditorialStrategy() if phase=='editorial' else ClassicStrategy()
     context=build_context(deck,source,policy=policy,preferred=preferred,design=design,position=position,
         previous=previous,image_loader=image_loader,font_loader=font_loader)

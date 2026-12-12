@@ -1,5 +1,29 @@
 # Implementation status
 
+## Phase 4.9 - Rich Design experiment - 2026-12-12
+
+- Branch `experiment/kimi-rich-design-v1` from saved `dd91c74`; main and source
+  branches untouched. Independent audit: `docs/research/KIMI_RICH_DESIGN_AUDIT.md`.
+- Added frozen `rich-components.v1` (hero, process, comparison, bento, image/caption)
+  and opt-in `canvas-rich.v1` over the existing shared measured core. Presentation IR
+  remains 1.19; no new renderer, scheduler, inference dependency or DB migration.
+- **467 backend passed** (460.58 s), **70 frontend passed**, production build and
+  **28 schemas** passed. Rich targeted real-Chromium/API/cancel-resume: **8 passed**.
+- Frozen verification retains 550 files / 272 original hashes, **45/45 PNG**, six native
+  decks, decisions/candidates and **133 alternatives** exactly. Margin remains 1.5.
+- Paired authored corpus: 50 valid pages for each Classic/Editorial/Rich plus one
+  three-way controlled unfit refusal and four held-out free-art pages. Native IR,
+  individual PNG/PDF, component/candidate/quality/performance reports and contact sheets
+  are in `test-results/kimi-rich-design-v1/accepted-final`; all pages visually reviewed.
+- Rich measured 50 pages / 104 candidates / 50 browser sessions / 100 rounds with zero
+  LLM/GPU/image calls. Commercial values are explicitly demonstration fixtures. Sparse
+  text-only pages and underfilled short-content panels remain documented art limits.
+- Real installed `google/gemma-4-12b` smoke passed three A4 pages with verbatim approved
+  text: four actual outline/scene calls, no retries, 5,705 total tokens and 52.017 s
+  provider latency. Rich added zero layout calls and retained original on all three.
+- See `docs/research/KIMI_RICH_DESIGN_REPORT.md` for measurements, weaker cases and
+  integration recommendations. No Gamma-level quality or Document Flow is claimed.
+
 ## Phase 4.8 - final verification - 2026-12-12
 
 - Application `bc58191` (`b20a933` backend + fractional-input frontend fix),

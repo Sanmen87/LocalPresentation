@@ -8,7 +8,7 @@ export interface CanvasSpec {
 }
 export interface Brief {
   canvas?: CanvasSpec | null;
-  experimental_design?:'legacy'|'kimi-editorial-v1';
+  experimental_design?:'legacy'|'kimi-editorial-v1'|'kimi-rich-v1';
   asset_settings?:AssetSettings;
   deck_director?:'legacy'|'v1';director_locks?:Record<number,{family:CompositionSpec['layout_family']}>;
   name: string; topic: string; audience: string; slide_count: number; language: 'ru' | 'en'; style: 'editorial' | 'midnight' | 'botanical' | 'custom' | 'template'; template_id?: string | null; design_prompt?: string; include_images?: boolean;
