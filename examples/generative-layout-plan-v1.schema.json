@@ -164,7 +164,7 @@
             "left_of",
             "above",
             "aligned_left",
-            "same_baseline",
+            "aligned_bottom",
             "contains"
           ],
           "title": "Kind",

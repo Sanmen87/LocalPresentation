@@ -16,6 +16,7 @@ COMPILER_VERSION='visual-component-compiler.v1'
 class CompiledLayout:
     deck:Presentation
     slide:Slide
+    original:Slide
     runtime:dict
     report:dict
 
@@ -38,9 +39,10 @@ def canvas_kind(canvas):
 
 def _check_relations(plan,rects):
     for relation in plan.relations:
+        if relation.source not in rects or relation.target not in rects:raise ValueError('Spatial relation references an unbound layout node')
         a,b=rects[relation.source],rects[relation.target]
         ok={'left_of':a[0]+a[2]<=b[0]+1,'above':a[1]+a[3]<=b[1]+1,
-            'aligned_left':abs(a[0]-b[0])<=1,'same_baseline':abs(a[1]+a[3]-b[1]-b[3])<=1,
+            'aligned_left':abs(a[0]-b[0])<=1,'aligned_bottom':abs(a[1]+a[3]-b[1]-b[3])<=1,
             'contains':a[0]<=b[0] and a[1]<=b[1] and a[0]+a[2]>=b[0]+b[2] and a[1]+a[3]>=b[1]+b[3]}[relation.kind]
         if not ok:raise ValueError(f'Declarative relation {relation.kind} is not satisfied by authored frames')
 
@@ -61,6 +63,10 @@ def compile_plan(deck,source,plan):
             assigned[str(e.id)]=node.id
             if e.kind=='text':text_nodes[str(e.id)]=node.id
     for node in plan.nodes:
+        allowed_treatments={'group':('plain','panel'),'decoration':('surface','accent')}.get(node.binding,('plain',))
+        if node.treatment not in allowed_treatments:raise ValueError(f'Treatment {node.treatment} is not implemented for binding {node.binding}')
+        if canvas.physical and node.binding in ('title','loose','group','footer') and node.space!='safe':
+            raise ValueError('Text and semantic content require physical safe space')
         rect=rects[node.id]
         if node.binding=='title':members=title
         elif node.binding=='loose':members=loose
@@ -69,6 +75,7 @@ def compile_plan(deck,source,plan):
             if node.ref not in groups:raise ValueError('Declarative semantic group does not exist')
             members=groups[node.ref];group_plans.append({'id':node.ref,'width':rect[2],'padding':node.padding,'leading':0,'node':node.id})
         elif node.binding=='image':
+            if node.ref and node.ref not in by_id:raise ValueError('Unknown image reference in declarative plan')
             members=[by_id[node.ref]] if node.ref else images
             if len(members)!=1 or members[0].kind!='image':raise ValueError('Image node requires one existing image')
         else:members=[]
@@ -78,6 +85,7 @@ def compile_plan(deck,source,plan):
             if node.layer!=0:raise ValueError('Native background decorations must use layer 0')
             if node.treatment not in ('surface','accent'):raise ValueError('Decoration needs a native color treatment')
             identity=uuid5(source.id,'declarative/'+plan.id+'/'+node.id)
+            if str(identity) in by_id:raise ValueError('Generated native ID collision with source content')
             shape=Element.model_validate(dict(id=identity,kind='shape',role='decoration',shape_purpose='background_panel',container_style='panel',
                 x=rect[0],y=rect[1],width=rect[2],height=rect[3],fill=deck.theme.accent if node.treatment=='accent' else deck.theme.surface,
                 z_index=node.layer,radius=0),context={'canvas':canvas})
@@ -109,7 +117,7 @@ def compile_plan(deck,source,plan):
         'compiled_element_count':len(slide.elements),'added_native_elements':[{'id':str(e.id),'kind':e.kind,'purpose':e.shape_purpose} for e in additions],
         'bindings':assigned,'visual_groups':'validated plan hierarchy flattened to native z/group semantics; original semantic group IDs retained',
         'approved_original_is_traceable':True}
-    return CompiledLayout(result_deck,slide,runtime,report)
+    return CompiledLayout(result_deck,slide,source.model_copy(deep=True),runtime,report)
 
 
 def binding_violations(original,candidate,image_loader=None):

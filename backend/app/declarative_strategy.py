@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 import time
 from app.composition_context import ModelSnapshot,canonical,digest
-from app.declarative_compiler import COMPILER_VERSION
+from app.declarative_compiler import COMPILER_VERSION,binding_violations,accent_text_collisions,connector_text_collisions
 from app.layout_strategies import CandidateProposal,PreparedCandidate,QualityPolicy
 from app.page_composition import page_policy,prepare as prepare_page,text_role
 from app.preservation import restore
@@ -80,8 +80,10 @@ class DeclarativeStrategy:
             report={'strategy':item.proposal.label,'valid':False,'critical':['geometry_validation'] if item.error else item.gate['critical'],'error':item.error,
                 'plan_id':self.plan.id}
             if not item.error:
-                quality=_quality(context,item);quality['policy']=DECLARATIVE_QUALITY;score=quality['score']
-                report.update(valid=not item.gate['critical'],score=score,quality=quality,warnings=item.gate['warnings'])
+                original_violations=binding_violations(self.compiled.original,item.slide)
+                original_violations+=accent_text_collisions(context.deck.copy(),item.slide)+connector_text_collisions(item.slide)
+                critical=sorted(set(item.gate['critical']+original_violations));quality=_quality(context,item);quality['policy']=DECLARATIVE_QUALITY;score=quality['score']
+                report.update(valid=not critical,critical=critical,score=score,quality=quality,warnings=item.gate['warnings'])
                 if report['valid']:valid.append((score,item,report))
             reports.append(report)
         reports += [{'strategy':p.label,'valid':False,'critical':['geometry_validation'],'error':error,'plan_id':self.plan.id} for p,error in batch.failures]

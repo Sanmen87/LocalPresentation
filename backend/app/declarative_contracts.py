@@ -49,7 +49,7 @@ class VisualGroup(PlanData):
 
 
 class SpatialRelation(PlanData):
-    kind:Literal['left_of','above','aligned_left','same_baseline','contains']
+    kind:Literal['left_of','above','aligned_left','aligned_bottom','contains']
     source:str
     target:str
 
