@@ -1,5 +1,13 @@
 # Local Presentation Studio
 
+- Main consolidation is authorized on `integration/main-consolidation-v1` from main
+  `f110c30`: independently audit and merge the accepted chain through Kimi `eedb33e`
+  after regression/visual/Gemma acceptance, then tag `checkpoint/pre-creative-visual-toolkit-v1`.
+  Preserve stable defaults, user data/resources, providers/GPU and all hard gates; Rich
+  and Declarative remain experimental, HTML oracle stays research-only. No Creative
+  Visual Toolkit, Document Flow, force push, history rewrite or automatic experiment
+  activation. Record source/main/checkpoint SHAs and origin/main separately.
+
 - On 2026-12-06 the user explicitly accepted the Phase 4.6.3 checkpoint and
   authorized merging `integration/kimi-editorial-v1.1` into main and publishing
   stable source release `v0.1.0`. This satisfies the earlier final-user-acceptance
