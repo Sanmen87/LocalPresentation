@@ -13,6 +13,7 @@ from app.fonts import font_alias, referenced_fonts
 from app.backgrounds import background_css, slide_background
 from app.visual import connector_points
 from app.block_effects import effect_styles
+from app.canvas import CanvasContext,CanvasSpec
 
 environment = Environment(loader=FileSystemLoader(Path(__file__).parent), autoescape=select_autoescape(default=True))
 browser_lock = threading.Lock()
@@ -49,7 +50,7 @@ def render_html(deck: Presentation, image_loader=None, font_loader=None) -> str:
     mock_slides = {str(slide.id) for slide in deck.slides if slide.ai and slide.ai.provider == "mock" or any(el.ai and el.ai.provider == "mock" for el in slide.elements)}
     from app.typography_policy import text_segments
     from app.icons import CATALOG
-    return environment.get_template("deck.html.j2").render(deck=deck, images=images, fonts=fonts, font_weights=font_weights, text_segments=text_segments, icon_paths=CATALOG, family=family, mock_slides=mock_slides, background_css=background_css, slide_background=slide_background, connector_points=connector_points, effect_styles=effect_styles)
+    return environment.get_template("deck.html.j2").render(deck=deck, canvas=CanvasContext.from_presentation(deck), images=images, fonts=fonts, font_weights=font_weights, text_segments=text_segments, icon_paths=CATALOG, family=family, mock_slides=mock_slides, background_css=background_css, slide_background=slide_background, connector_points=connector_points, effect_styles=effect_styles)
 
 
 def browser_available() -> bool:
@@ -60,12 +61,22 @@ def browser_available() -> bool:
 
 
 @contextmanager
-def rendered_page(html: str):
+def rendered_page(html: str, *, raster_dpi=None):
+    from html.parser import HTMLParser
+    import math
+    class Metadata(HTMLParser):
+        spec=None
+        def handle_starttag(self,tag,attrs):
+            data=dict(attrs)
+            if tag=='meta' and data.get('name')=='lps-canvas':
+                self.spec=CanvasSpec.model_validate_json(data.get('content',''))
+    metadata=Metadata();metadata.feed(html);canvas=CanvasContext.resolve(metadata.spec)
+    if raster_dpi is not None:canvas.raster(raster_dpi)
     os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(ROOT / ".cache/ms-playwright"))
     from playwright.sync_api import sync_playwright
     with browser_lock, sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
-        context = browser.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1, java_script_enabled=False)
+        context = browser.new_context(viewport={"width": math.ceil(canvas.width), "height": math.ceil(canvas.height)}, device_scale_factor=raster_dpi/96 if raster_dpi else 1, java_script_enabled=False)
         try:
             context.route("**/*", lambda route: route.abort())
             page = context.new_page()
@@ -79,12 +90,37 @@ def rendered_page(html: str):
 
 def export_pdf(deck: Presentation, image_loader=None, font_loader=None) -> bytes:
     with rendered_page(render_html(deck, image_loader, font_loader)) as page:
-        return page.pdf(prefer_css_page_size=True, print_background=True, tagged=True)
+        raw=page.pdf(prefer_css_page_size=True, print_background=True, tagged=True)
+    canvas=CanvasContext.from_presentation(deck)
+    if canvas.legacy:return raw
+    # Chromium quantizes CSS paper dimensions (~0.3 pt on A4). Set exact owning
+    # physical boxes without scaling/rasterizing content, fonts or structure tags.
+    from io import BytesIO
+    from pypdf import PdfReader,PdfWriter
+    from pypdf.generic import RectangleObject
+    writer=PdfWriter();writer.clone_document_from_reader(PdfReader(BytesIO(raw)))
+    for physical_page in writer.pages:
+        box=RectangleObject([0,0,*canvas.pdf_points])
+        physical_page.mediabox=box
+        if '/CropBox' in physical_page:physical_page.cropbox=RectangleObject(box)
+    output=BytesIO();writer.write(output);return output.getvalue()
 
 
-def export_png(deck: Presentation, slide_index: int, image_loader=None, font_loader=None) -> bytes:
-    with rendered_page(render_html(deck, image_loader, font_loader)) as page:
-        return page.locator(".slide").nth(slide_index).screenshot(type="png")
+def export_png(deck: Presentation, slide_index: int, image_loader=None, font_loader=None, *, dpi=None) -> bytes:
+    canvas=CanvasContext.from_presentation(deck)
+    if canvas.legacy and dpi is None:
+        with rendered_page(render_html(deck,image_loader,font_loader)) as page:
+            return page.locator('.slide').nth(slide_index).screenshot(type='png')
+    density=canvas.dpi if dpi is None else dpi;width,height=canvas.raster(density)
+    with rendered_page(render_html(deck,image_loader,font_loader),raster_dpi=density) as page:
+        box=page.locator('.slide').nth(slide_index).bounding_box()
+        import base64
+        cdp=page.context.new_cdp_session(page)
+        try:
+            capture=cdp.send('Page.captureScreenshot',{'format':'png','captureBeyondViewport':True,
+                'clip':{'x':box['x'],'y':box['y'],'width':width/(density/96),'height':height/(density/96),'scale':density/96}})
+            return base64.b64decode(capture['data'])
+        finally:cdp.detach()
 
 
 def inspect_layout(deck: Presentation, image_loader=None, font_loader=None) -> list[dict]:

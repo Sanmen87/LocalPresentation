@@ -1,7 +1,13 @@
 export interface AssetSettings { engine:'legacy'|'v1'|'v2';quality_mode?:'fast'|'quality'|'hybrid';quality_provider?:string;research_acknowledged?:boolean;usage_mode?:'research'|'commercial';mode:'manual'|'automatic'|'assisted';checkpoint:string;variants:number;steps:number;profile:'conservative'|'balanced'|'quality' }
 export interface AssetResource { provider_id?:string;routing_reason?:string;provider_parameters?:Record<string,unknown>;resource_id:string;slide_position:number;slide_id:string;element_id:string|null;category:string;media_role:string;provider:string;required:boolean;purpose:string;reason:string;status:string;job_id:string|null;selected_variant:number|null;width:number;height:number;positive_prompt:string }
 export interface AssetPlan { version:'1.0'|'2.0';source_hash:string;imagery_style:Record<string,unknown>;resources:AssetResource[] }
+export interface CanvasSpec {
+  version: '1.0'; width: number; height: number; unit: 'px' | 'mm' | 'pt'; preset?: 'custom' | 'legacy' | '16:9' | '4:3' | 'a4' | 'a5' | 'square' | '9:16';
+  orientation?: 'portrait' | 'landscape' | 'square' | null; physical_size?: { width_mm: number; height_mm: number } | null;
+  safe_margins?: { top: number; right: number; bottom: number; left: number } | null; raster_dpi?: number; limits?: 'bounded-v1';
+}
 export interface Brief {
+  canvas?: CanvasSpec | null;
   asset_settings?:AssetSettings;
   deck_director?:'legacy'|'v1';director_locks?:Record<number,{family:CompositionSpec['layout_family']}>;
   name: string; topic: string; audience: string; slide_count: number; language: 'ru' | 'en'; style: 'editorial' | 'midnight' | 'botanical' | 'custom' | 'template'; template_id?: string | null; design_prompt?: string; include_images?: boolean;
@@ -85,7 +91,7 @@ export interface CompositionSpec {
 }
 export interface Theme { name: string; background: string; background_style?: BackgroundStyle | null; foreground: string; accent: string; surface: string; font: FontFamily; font_asset_id?: string | null }
 export interface Presentation {
-  schema_version: '1.7' | '1.8' | '1.9' | '1.10' | '1.11' | '1.12' | '1.13' | '1.14' | '1.15' | '1.16'; project_id: string; title: string; language: 'ru' | 'en'; width: 1280; height: 720;
+  schema_version: '1.7' | '1.8' | '1.9' | '1.10' | '1.11' | '1.12' | '1.13' | '1.14' | '1.15' | '1.16' | '1.17' | '1.18' | '1.19'; project_id: string; title: string; language: 'ru' | 'en'; width: number; height: number; canvas?: CanvasSpec | null;
   theme: Theme; slides: Slide[]; generation: Record<string, string>
 }
 export interface ImageAsset {

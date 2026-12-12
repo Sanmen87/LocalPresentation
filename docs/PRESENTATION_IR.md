@@ -1,5 +1,34 @@
 # Presentation IR
 
+## IR 1.19: explicit canvas ownership
+
+An optional immutable `canvas` stores CanvasSpec 1.0: authoritative width/height
+in px/mm/pt, preset/orientation metadata, optional consistent physical size,
+same-unit safe margins, raster DPI and versioned bounded limits. Native element
+coordinates remain logical CSS px. Width/height on Presentation are validated
+resolved mirrors; contradictory mirrors or unknown versions are rejected.
+
+Missing CanvasSpec keeps the exact previous 1280×720 behavior and omits the new
+field when serialized. Existing IR 1.18 or earlier does not acquire a spec or
+change coordinate meaning. Explicit specs produce IR 1.19 on validated reads;
+no database rewrite is needed. Filled project format changes are rejected until
+an explicit safe-adaptation contract exists. DPI may be selected for a PNG
+request without editing the saved page or changing physical PDF layout.
+
+Contextual Element validation uses the owning page. Detached legacy elements
+retain legacy bounds/font limits; new-page elements must be validated with their
+resolved CanvasContext. Presentation revalidates nested slides/elements against
+ownership, including full-frame connectors and rotated photo bounds. Object
+locks, IDs, groups, endpoints, z-order, spans, asset/font contracts remain intact.
+
+The single renderer uses logical dimensions for CSS/viewport and 72/96 conversion
+for PDF points. Chromium's sub-point paper rounding is corrected only in new
+PDF MediaBox/CropBox, preserving vector content, embedded fonts and structure
+tags. PNG density is 72–300 DPI with a 16M-pixel/256-MiB estimated transient cap;
+the bitmap is captured at the exact resolved dimensions through Chromium CDP.
+Legacy PNG/PDF keep their old export path. This is page geometry support, not
+pagination, flowing documents, Rich Design or a second document editor.
+
 ## IR 1.18: explicit object provenance and composition protection
 
 Optional `Element.protection` version `1.0` has `provenance`

@@ -89,7 +89,7 @@ def resolve_margins(spec,w,h):
     if spec.safe_margins:
         factor=unit_factor(spec.unit)
         return LogicalMargins(**{k:v*factor for k,v in spec.safe_margins.model_dump().items()})
-    margin=12*unit_factor('mm') if spec.unit!='px' else max(16,min(w,h)*.06)
+    margin=12*unit_factor('mm') if spec.unit!='px' or spec.physical_size or spec.preset in ('a4','a5') else max(16,min(w,h)*.06)
     return LogicalMargins(margin,margin,margin,margin)
 
 
@@ -128,7 +128,7 @@ class CanvasContext:
     @property
     def portrait(self):return self.height>self.width
     @property
-    def physical(self):return bool(self.spec and (self.spec.unit!='px' or self.spec.physical_size))
+    def physical(self):return bool(self.spec and (self.spec.unit!='px' or self.spec.physical_size or self.spec.preset in ('a4','a5')))
     @property
     def dpi(self):return self.spec.raster_dpi if self.spec else 96
     @property

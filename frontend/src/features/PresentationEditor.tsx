@@ -29,6 +29,7 @@ import { removeConnected } from './connectors'
 import type { LayerAction } from './layers'
 import { useText } from '../i18n'
 import type { Element, FontAsset, FontFamily, Presentation } from '../types'
+import { canvasGeometry } from './canvas'
 
 interface Props {
   projectId: string; revision: number; value: Presentation; busy: boolean; saving: boolean; dirty: boolean;
@@ -41,9 +42,12 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 export function PresentationEditor(props: Props) {
   const { projectId, revision, value, busy, saving, dirty, onChange, onSave, onDiscard, onExport, exporting, pdfAvailable, onError, onUploading } = props
   const t = useText()
+  const canvas = canvasGeometry(value)
+  const ru=useStudio(s=>s.language)==='ru'
   const w = useWorkflowText()
   const client = useQueryClient()
   const [tab, setTab] = useState('properties')
+  const [zoom,setZoom]=useState(1)
   const [backgroundScope, setBackgroundScope] = useState('theme')
   const [aiPending, setAiPending] = useState(false)
   const [imagePending, setImagePending] = useState(false)
@@ -93,8 +97,8 @@ export function PresentationEditor(props: Props) {
     setFuture(future.slice(1)); setPast([...past, structuredClone(value)].slice(-40)); onChange(next)
   }
   function freshElement(kind: Element['kind']): Element {
-    return { id: crypto.randomUUID(), kind, protection: userProtection(), role: kind === 'text' ? 'body' : 'decoration', x: 72, y: 280, width: 600, height: 120, z_index: 10,
-      text: kind === 'text' ? t.newText : '', font_size: 28, color: value.theme.foreground, fill: value.theme.surface, weight: 400, radius: 0 }
+    return { id: crypto.randomUUID(), kind, protection: userProtection(), role: kind === 'text' ? 'body' : 'decoration', x: value.canvas ? canvas.content.x : 72, y: Math.min(280,canvas.height-130), width: Math.min(600,canvas.content.width), height: Math.min(120,canvas.content.height), z_index: 10,
+      text: kind === 'text' ? t.newText : '', font_size: canvas.physical ? 15 : 28, color: value.theme.foreground, fill: value.theme.surface, weight: 400, radius: 0 }
   }
   function addText() {
     if (slide.elements.length >= 30) return onError(t.elementLimit)
@@ -104,7 +108,7 @@ export function PresentationEditor(props: Props) {
   function addImageBlock() {
     if (slide.elements.length >= 30) return onError(t.elementLimit)
     const next = structuredClone(value)
-    const added = { ...freshElement('image'), x: 800, y: 280, width: 400, height: 300, image_prompt: t.newImagePrompt, alt: slide.title }
+    const added = { ...freshElement('image'), x: value.canvas ? canvas.content.x : 800, y: Math.min(280,canvas.height-200), width: Math.min(400,canvas.content.width), height: Math.min(300,canvas.height-Math.min(280,canvas.height-200)-canvas.margins.bottom), image_prompt: t.newImagePrompt, alt: slide.title }
     next.slides[index].elements.push(added); setSelectedId(added.id); setTab('properties'); commit(next)
   }
   const prompt = useMutation({
@@ -124,7 +128,7 @@ export function PresentationEditor(props: Props) {
   const blockLabels = { heading: t.blockHeading, paragraph: t.paragraph, list: t.list, quote: t.quote, stat: t.stat, columns: t.columns, cards: t.cards, divider: t.divider, rectangle: t.rectangle }
   function addBlock(kind: BlockKind) {
     if (slide.elements.length + blockCost(kind) > 30) return onError(t.elementLimit)
-    const added = createBlock(kind, value.theme, blockLabels, t.newText)
+    const added = createBlock(kind, value.theme, blockLabels, t.newText,value)
     for (const item of added) item.protection = userProtection()
     if(value.generation.typography_version==='2.0'){
       const faces=Object.values(fontManifest(value))
@@ -183,7 +187,7 @@ export function PresentationEditor(props: Props) {
       let id: string
       if (target) { target.asset_id = asset.id; target.alt = asset.name; target.image_generation = null; target.ai = null; Object.assign(target,mediaPatch(asset,target)); target.protection=protectEdit(target,{asset_id:asset.id}); id = target.id }
       else {
-        const added = { ...freshElement('image'), ...mediaPatch(asset), x: 858, y: 300, width: 350, height: Math.round(clamp(350 * asset.height / asset.width, 100, 300)), asset_id: asset.id, alt: asset.name, object_fit: asset.alpha?.has_transparency ? 'contain' as const : 'cover' as const, focal_x: 50, focal_y: 50 }
+        const added = { ...freshElement('image'), ...mediaPatch(asset), x: value.canvas ? canvas.content.x : 858, y: Math.min(300,canvas.height-200), width: Math.min(350,canvas.content.width), height: Math.round(clamp(Math.min(350,canvas.content.width) * asset.height / asset.width, 80, Math.min(300,canvas.height-Math.min(300,canvas.height-200)-canvas.margins.bottom))), asset_id: asset.id, alt: asset.name, object_fit: asset.alpha?.has_transparency ? 'contain' as const : 'cover' as const, focal_x: 50, focal_y: 50 }
         next.slides[targetIndex].elements.push(added); id = added.id
       }
       setSelected(targetIndex); setSelectedId(id); setTab('properties'); commit(next)
@@ -203,10 +207,10 @@ export function PresentationEditor(props: Props) {
   function geometry(key: 'x' | 'y' | 'width' | 'height', raw: string) {
     const n = Number(raw); if (!Number.isFinite(n)) return
     if ((key === 'width' || key === 'height') && element.effects?.frame === 'circle') {
-      const size = clamp(Math.round(n), 1, Math.min(1280 - element.x, 720 - element.y))
+      const size = clamp(Math.round(n), 1, Math.min(canvas.width - element.x, canvas.height - element.y))
       patch(element.id, { width: size, height: size }); return
     }
-    const max = key === 'x' ? 1280 - element.width : key === 'y' ? 720 - element.height : key === 'width' ? 1280 - element.x : 720 - element.y
+    const max = key === 'x' ? canvas.width - element.width : key === 'y' ? canvas.height - element.height : key === 'width' ? canvas.width - element.x : canvas.height - element.y
     patch(element.id, { [key]: clamp(Math.round(n), key === 'width' || key === 'height' ? 1 : 0, max) })
   }
   function layer(action: LayerAction) {
@@ -224,10 +228,11 @@ export function PresentationEditor(props: Props) {
     <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" className="image-file-input" aria-label={t.addImage} disabled={disabled}
       onChange={event => { const file = event.target.files?.[0]; event.currentTarget.value = ''; if (file) upload.mutate({ file, targetId: imageTarget.current, slideId: slide.id }) }}/>
     <aside className="slides-panel"><div className="panel-heading"><h2>{t.storyboard}</h2><span>{value.slides.length}</span></div><div className="slide-list">{value.slides.map((item, n) => <button key={item.id} className={`slide-thumb ${index === n ? 'selected' : ''}`} onClick={() => changeSlide(n)} aria-label={`${t.slide} ${n + 1}: ${item.title}`} aria-pressed={index === n}>
-      <span className="thumb-index">{String(n + 1).padStart(2, '0')}</span><div><SlideCanvas slide={item} theme={value.theme} projectId={projectId}/><span className="thumb-title">{item.title}</span></div>
+      <span className="thumb-index">{String(n + 1).padStart(2, '0')}</span><div><SlideCanvas canvas={value} slide={item} theme={value.theme} projectId={projectId}/><span className="thumb-title">{item.title}</span></div>
     </button>)}</div></aside>
     <section className="canvas-panel"><div className="canvas-toolbar editor-toolbar"><div className="insert-actions"><button className="button primary small" disabled={disabled} onClick={() => setTab('blocks')}>{t.addBlock}</button><button className="button secondary small" disabled={disabled || slide.elements.length >= 30} onClick={addText}><Type size={15}/>{t.addText}</button><button className="button secondary small" disabled={disabled || slide.elements.length >= 30} onClick={() => chooseImage(null)}>{upload.isPending ? <Loader2 className="spin" size={15}/> : <ImagePlus size={15}/>} {t.addImage}</button></div><div>
       <button className="icon-button" aria-label={t.undo} disabled={disabled || !past.length} onClick={undo}><Undo2 size={17}/></button><button className="icon-button" aria-label={t.redo} disabled={disabled || !future.length} onClick={redo}><Redo2 size={17}/></button><button className="icon-button" aria-label={t.fullScreen} onClick={() => preview.current?.requestFullscreen().catch(error => onError(error.message))}><Maximize2 size={16}/></button></div></div>
+      <label className="canvas-zoom">{ru?'\u041c\u0430\u0441\u0448\u0442\u0430\u0431':'Zoom'}<select aria-label="Canvas zoom" value={zoom} onChange={event=>setZoom(Number(event.target.value))}>{[.5,.75,1,1.25,1.5].map(n=><option key={n} value={n}>{n===1?(ru?'\u041f\u043e \u0448\u0438\u0440\u0438\u043d\u0435':'Fit width'):`${n*100}%`}</option>)}</select></label>
       <LayerControls elements={slide.elements} selectedId={element.id} disabled={disabled} onMove={layer} onLayers={() => setTab('layers')}/>
       <ImageGenerationPanel projectId={projectId} revision={revision} deck={value} slide={slide} element={element} disabled={busy || saving || upload.isPending || fontUpload.isPending || fontLoading || resolveFont.isPending || prompt.isPending || aiPending} onPending={setImagePending} onError={onError} onApply={updates => patch(element.id, updates)} onFocus={(slideId, elementId) => { const i = value.slides.findIndex(s => s.id === slideId); if (i >= 0) { setSelected(i); setSelectedId(elementId) } }}/>
       <EditorAIActions projectId={projectId} revision={revision} deck={value} slide={slide} elementId={element.id} disabled={disabled} onError={onError} onPending={setAiPending} onApply={(candidate, targetId) => {
@@ -236,7 +241,7 @@ export function PresentationEditor(props: Props) {
         if (targetId) { const changed = candidate.elements.find(item => item.id === targetId); if (!changed) return; target.elements = target.elements.map(item => item.id === targetId ? changed : item); target.title = candidate.title }
         else next.slides[next.slides.findIndex(item => item.id === candidate.id)] = candidate
         commit(next)
-      }}/><div className="canvas-stage" ref={preview}><SlideCanvas slide={slide} theme={value.theme} projectId={projectId} interactive={!disabled} selectedId={element.id} onSelect={id => { setSelectedId(id); setTab('properties') }} onBeginChange={record} onElementChange={patch} onDelete={remove}/></div>
+      }}/><div className="canvas-stage" ref={preview}><SlideCanvas canvas={value} zoom={zoom} slide={slide} theme={value.theme} projectId={projectId} interactive={!disabled} selectedId={element.id} onSelect={id => { setSelectedId(id); setTab('properties') }} onBeginChange={record} onElementChange={patch} onDelete={remove}/></div>
       <p className="editor-help" role="status">{fontLoading || fontUpload.isPending ? t.fontLoading : upload.isPending ? t.uploadingImage : t.canvasHelp}</p>
       <div className="canvas-pagination"><button className="icon-button" aria-label="Previous slide" disabled={index === 0} onClick={() => changeSlide(index - 1)}><ChevronLeft size={18}/></button><span>{index + 1} / {value.slides.length}</span><button className="icon-button" aria-label="Next slide" disabled={index >= value.slides.length - 1} onClick={() => changeSlide(index + 1)}><ChevronRight size={18}/></button></div>
       <div className="export-panel"><div><Download size={18}/><strong>{t.download}</strong></div><div className="export-buttons"><button className="button secondary small" disabled={dirty || !!exporting || upload.isPending} onClick={() => onExport('html')}>HTML</button><button className="button secondary small" disabled={dirty || !!exporting || upload.isPending} onClick={() => onExport('json')}>JSON</button><button className="button primary small" disabled={dirty || !!exporting || !pdfAvailable || upload.isPending} title={!pdfAvailable ? t.noPdf : t.pdf} onClick={() => onExport('pdf')}>{exporting === 'pdf' ? <Loader2 className="spin" size={15}/> : <FileText size={15}/>}PDF</button></div></div>
@@ -274,7 +279,7 @@ export function PresentationEditor(props: Props) {
         <FontPicker label={t.fontFamily} value={element.font_asset_id ? `asset:${element.font_asset_id}` : element.font_family || ''} disabled={disabled}
           inherit={{ label: t.themeFont, family: textFont(value.theme) }} fonts={fonts.data || []} projectId={projectId} sampleText={element.text}
           onChange={selectFont}/>
-        <p className="form-help" role="status">{fontNotice}</p><div className="property-row"><label>{t.fontSize}<input type="number" min={16} max={100} value={element.font_size} onChange={event => patch(element.id, { font_size: clamp(Number(event.target.value) || 16, 16, 100) })}/></label><label>{t.textColor}<input type="color" value={element.color} onChange={event => patch(element.id, { color: event.target.value })}/></label></div>
+        <p className="form-help" role="status">{fontNotice}</p><div className="property-row"><label>{t.fontSize}<input type="number" min={value.canvas ? 8 : 16} max={value.canvas ? 200 : 100} value={element.font_size} onChange={event => patch(element.id, { font_size: clamp(Number(event.target.value) || 16, value.canvas ? 8 : 16, value.canvas ? 200 : 100) })}/></label><label>{t.textColor}<input type="color" value={element.color} onChange={event => patch(element.id, { color: event.target.value })}/></label></div>
         {value.generation.typography_version==='2.0'&&<TextStyleControls settings={typographySettings(value)} key={element.id} element={element} accent={value.theme.accent} onChange={updates=>patch(element.id,updates)} onError={onError}/>}<label>{t.fontWeight}<select value={element.weight} onChange={event => selectWeight(Number(event.target.value) as Element['weight'])}><option value={400}>{t.regular}</option><option value={600}>600</option><option value={700}>{t.bold}</option></select></label>
         <div className="property-row"><label>{t.alignment}<select value={element.text_align || 'left'} onChange={event => patch(element.id, { text_align: event.target.value as Element['text_align'] })}><option value="left">{t.alignLeft}</option><option value="center">{t.alignCenter}</option><option value="right">{t.alignRight}</option></select></label><label>{t.lineHeight}<input type="number" min={0.8} max={2.5} step={0.05} value={element.line_height ?? (element.role === 'title' ? 1.12 : 1.22)} onChange={event => patch(element.id, { line_height: clamp(Number(event.target.value) || 1.22, 0.8, 2.5) })}/></label></div></>}
       {element.kind === 'icon' && <><label className="checkbox-label"><input type="checkbox" checked={!!element.icon_badge} onChange={e=>patch(element.id,{icon_badge:e.target.checked})}/>{useStudio.getState().language==='ru'?'Круглая метка':'Badge'}</label><label>{useStudio.getState().language==='ru'?'Иконка':'Icon'}<select value={element.icon_id || 'check'} onChange={e=>patch(element.id,{icon_id:e.target.value})}>{Object.keys(iconCatalog).map(id=><option key={id} value={id}>{id}</option>)}</select></label><label>{t.connectionColor}<input type="color" value={element.color} onChange={e=>patch(element.id,{color:e.target.value})}/></label><label>{t.strokeWidth}<input type="number" min={1} max={12} value={element.stroke_width || 2} onChange={e=>patch(element.id,{stroke_width:clamp(Number(e.target.value)||2,1,12)})}/></label></>}
@@ -289,7 +294,7 @@ export function PresentationEditor(props: Props) {
       </>}
       <BlockEffectsPanel element={element} accent={value.theme.accent} disabled={disabled} onChange={updates => patch(element.id, updates)}/>
       <ObjectProtectionControls element={element} onChange={updates => patch(element.id, updates)}/>
-      {element.kind !== 'connector' && <fieldset className="geometry-fields"><legend>{t.positionSize}</legend><div className="property-row"><label>X<input type="number" min={0} max={1280 - element.width} value={element.x} onChange={event => geometry('x', event.target.value)}/></label><label>Y<input type="number" min={0} max={720 - element.height} value={element.y} onChange={event => geometry('y', event.target.value)}/></label></div><div className="property-row"><label>{t.width}<input type="number" min={1} max={1280 - element.x} value={element.width} onChange={event => geometry('width', event.target.value)}/></label><label>{t.height}<input type="number" min={1} max={720 - element.y} value={element.height} onChange={event => geometry('height', event.target.value)}/></label></div></fieldset>}
+      {element.kind !== 'connector' && <fieldset className="geometry-fields"><legend>{t.positionSize}</legend><div className="property-row"><label>X<input type="number" min={0} max={canvas.width - element.width} value={element.x} onChange={event => geometry('x', event.target.value)}/></label><label>Y<input type="number" min={0} max={canvas.height - element.height} value={element.y} onChange={event => geometry('y', event.target.value)}/></label></div><div className="property-row"><label>{t.width}<input type="number" min={1} max={canvas.width - element.x} value={element.width} onChange={event => geometry('width', event.target.value)}/></label><label>{t.height}<input type="number" min={1} max={canvas.height - element.y} value={element.height} onChange={event => geometry('height', event.target.value)}/></label></div></fieldset>}
       <button className="button secondary delete-element" disabled={slide.elements.length <= 1} onClick={() => remove(element.id)}><Trash2 size={15}/>{t.deleteElement}</button>
       <label>{t.notes}<textarea rows={4} maxLength={2000} value={slide.notes} onChange={event => { const next = structuredClone(value); next.slides[index].notes = event.target.value; commit(next) }}/></label>
     </fieldset></Tabs.Content><div className="save-actions"><button className="button primary" disabled={!dirty || disabled || !valid} onClick={onSave}>{saving ? <Loader2 className="spin" size={15}/> : <Check size={15}/>} {t.save}</button>{dirty && <button className="text-button" disabled={disabled} onClick={() => { setPast([]); setFuture([]); onDiscard() }}>{t.discard}</button>}</div></Tabs.Root>

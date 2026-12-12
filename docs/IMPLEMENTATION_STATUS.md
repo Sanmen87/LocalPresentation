@@ -1,5 +1,23 @@
 # Implementation status
 
+## Phase 4.8.2 - renderer/editor foundation checkpoint - 2026-12-12
+
+- One existing Chromium renderer now resolves dynamic CSS/page/viewport geometry.
+  New PNG exports use exact CDP clip dimensions at 96/192/300 DPI; PDF MediaBox
+  is exact A4 points with native selectable text and structure tags retained.
+  DPI changes do not change PDF geometry. Legacy export path remains separate
+  only as a compatibility branch of the same renderer, not a second renderer.
+- Existing React canvas/connector SVG, inspector limits, new manual blocks/images,
+  fit/zoom, thumbnail ratio and preview callers use owning dimensions. Format
+  picker is creation-only; filled format updates return conflict without revision
+  change. Actual integrated browser acceptance follows composition integration.
+- Real export/contract checks **23 passed**; renderer/API/legacy checks **23 passed**.
+  Frontend **69 passed**, production build passes. Full six-case renderer replay
+  again preserves **45/45 PNG bytes**, six canonical native decks, candidate
+  scores/decisions and native alternatives. No known stage regression remains.
+- New-format semantic composition/generation integration and eleven authored
+  acceptance cases are next; this is not a full A4 document/flow implementation.
+
 ## Phase 4.8.1 - Canvas Contract checkpoint - 2026-12-12
 
 - Branch `feature/universal-canvas-v1` from accepted review `906589d` / app

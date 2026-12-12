@@ -379,6 +379,9 @@ def create_app(settings: Settings | None = None):
         with store.session.begin() as session:
             project = editable(session, str(project_id), update.revision)
             brief = Brief.model_validate(update.model_dump(exclude={"revision"}))
+            from app.canvas import CanvasContext
+            if project.presentation and CanvasContext.resolve(brief.canvas).sha256!=CanvasContext.resolve(project.brief.get('canvas')).sha256:
+                raise Conflict('Canvas format is fixed for a filled project; create a new project or an explicit adaptation proposal')
             project.brief = templates.attach(session, project, brief).model_dump(mode="json")
             if project.storyboard: project.storyboard = {**project.storyboard, 'status': 'draft'}
             project.revision += 1
@@ -393,6 +396,11 @@ def create_app(settings: Settings | None = None):
             raise HTTPException(422, "Presentation belongs to another project")
         with store.session.begin() as session:
             project = editable(session, str(project_id), update.revision)
+            from app.canvas import CanvasContext
+            previous=Presentation.model_validate(project.presentation) if project.presentation else None
+            owning=CanvasContext.from_presentation(previous) if previous else CanvasContext.resolve(project.brief.get('canvas'))
+            if owning.sha256!=CanvasContext.from_presentation(update.presentation).sha256:
+                raise Conflict('Canvas format is fixed for this project; geometry adaptation requires a separate proposal')
             assets.validate_references(session, update.presentation)
             fonts.validate_references(session, update.presentation)
             project.presentation = update.presentation.model_dump(mode="json")
@@ -595,14 +603,18 @@ def create_app(settings: Settings | None = None):
         return Response(content, media_type=media, headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
     @app.get("/api/projects/{project_id}/slides/{slide_id}/preview.png")
-    async def png(project_id: UUID, slide_id: UUID):
+    async def png(project_id: UUID, slide_id: UUID, dpi:int|None=Query(default=None,ge=72,le=300)):
         deck, _ = get_deck(project_id)
         if not app.state.browser_available:
             raise HTTPException(503, "Chromium is not installed")
         index = next((i for i, slide in enumerate(deck.slides) if slide.id == slide_id), None)
         if index is None:
             raise KeyError("Slide not found")
-        content = await asyncio.to_thread(export_png, deck, index, assets.loader(str(project_id)), fonts.loader(str(project_id)))
+        from app.canvas import CanvasContext
+        density=dpi if dpi is not None else 96 if deck.canvas else None
+        try:CanvasContext.from_presentation(deck).raster(density)
+        except ValueError as error:raise HTTPException(422,str(error))
+        content = await asyncio.to_thread(export_png, deck, index, assets.loader(str(project_id)), fonts.loader(str(project_id)),**({'dpi':density} if density is not None else {}))
         with store.session() as session:
             get_project(session, str(project_id))
         return Response(content, media_type="image/png")

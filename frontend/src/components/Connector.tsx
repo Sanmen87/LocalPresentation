@@ -6,7 +6,7 @@ export function Connector({ element: el, elements, interactive, selected, onSele
   element: Element; elements: Element[]; interactive: boolean; selected: boolean; onSelect?: (id: string) => void; onDelete?: (id: string) => void
 }) {
   const t = useText()
-  return <svg className="slide-connector" data-element-id={el.id} data-kind="connector" width={1280} height={720} viewBox="0 0 1280 720"
+  return <svg className="slide-connector" data-element-id={el.id} data-kind="connector" width={el.width} height={el.height} viewBox={`0 0 ${el.width} ${el.height}`}
     style={{ position: 'absolute', inset: 0, zIndex: el.z_index, pointerEvents: 'none' }} role={interactive ? 'button' : undefined}
     tabIndex={interactive ? 0 : undefined} aria-label={t.connection} aria-pressed={interactive ? selected : undefined}
     onKeyDown={e => { if (!interactive) return; if (['Delete', 'Backspace'].includes(e.key)) { e.preventDefault(); onDelete?.(el.id) }; if (['Enter', ' '].includes(e.key)) { e.preventDefault(); onSelect?.(el.id) } }}>
