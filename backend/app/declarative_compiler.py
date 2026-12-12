@@ -75,6 +75,7 @@ def compile_plan(deck,source,plan):
         claim(members,node);runtime_nodes.append({'id':node.id,'binding':node.binding,'ref':node.ref,'rect':list(rect),'anchor':node.anchor,
             'flow':node.flow,'padding':node.padding,'gap':node.gap,'layer':node.layer,'treatment':node.treatment,'priority':node.priority})
         if node.binding=='decoration':
+            if node.layer!=0:raise ValueError('Native background decorations must use layer 0')
             if node.treatment not in ('surface','accent'):raise ValueError('Decoration needs a native color treatment')
             identity=uuid5(source.id,'declarative/'+plan.id+'/'+node.id)
             shape=Element.model_validate(dict(id=identity,kind='shape',role='decoration',shape_purpose='background_panel',container_style='panel',
@@ -135,3 +136,30 @@ def accent_text_collisions(deck,slide):
     return ['accent_text_overlap:'+str(p.id)+':'+str(t.id) for p in slide.elements
         if p.kind=='shape' and p.shape_purpose=='background_panel' and p.fill==deck.theme.accent
         for t in slide.elements if t.kind=='text' and overlap(p,t)>4]
+
+
+def connector_text_collisions(slide):
+    from app.visual import connector_points
+    def intersects(a,b,box):
+        x1,y1=a;x2,y2=b;left,top=box.x,box.y;right,bottom=box.x+box.width,box.y+box.height
+        dx,dy=x2-x1,y2-y1;t0,t1=0.0,1.0
+        for p,q in ((-dx,x1-left),(dx,right-x1),(-dy,y1-top),(dy,bottom-y1)):
+            if abs(p)<1e-9:
+                if q<0:return False
+                continue
+            r=q/p
+            if p<0:
+                if r>t1:return False
+                t0=max(t0,r)
+            else:
+                if r<t0:return False
+                t1=min(t1,r)
+        return t0<=t1
+    errors=[]
+    for connector in slide.elements:
+        if connector.kind!='connector':continue
+        raw=connector_points(connector,slide.elements);points=[tuple(map(float,p.split(','))) for p in raw.split()]
+        for a,b in zip(points,points[1:]):
+            for text in slide.elements:
+                if text.kind=='text' and intersects(a,b,text):errors.append('connector_text_overlap:'+str(connector.id)+':'+str(text.id))
+    return sorted(set(errors))

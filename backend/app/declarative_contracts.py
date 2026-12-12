@@ -29,11 +29,16 @@ class LayoutNode(PlanData):
     space:Literal['safe','canvas']='safe'
     anchor:Literal['top_left','center','bottom_left']='top_left'
     priority:int=Field(default=3,ge=1,le=5)
-    layer:int=Field(default=5,ge=0,le=20)
+    layer:int|None=Field(default=None,ge=0,le=20)
     treatment:Literal['plain','panel','surface','accent']='plain'
     flow:Literal['stack','center']='stack'
     padding:float=Field(default=16,ge=0,le=80)
     gap:float=Field(default=12,ge=0,le=60)
+
+    @model_validator(mode='after')
+    def binding_layer_default(self):
+        if self.layer is None:object.__setattr__(self,'layer',0 if self.binding=='decoration' else 5)
+        return self
 
 
 class VisualGroup(PlanData):

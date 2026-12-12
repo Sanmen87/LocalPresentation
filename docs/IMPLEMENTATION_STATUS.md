@@ -18,8 +18,13 @@
 - D: 62 candidates, 31 browser sessions, 62 rounds, **16.628 s**, zero LLM/GPU/image
   calls. Python/Chromium sampled peaks **196,317,184 / 254,185,472 B**. Nine suffix
   checkpoint files total **3,264,385 B**; D remains an isolated harness, not a production run.
-- Full backend **473 passed** (445.87 s), 13 existing warnings. Final declarative module
-  with clean-clone authored alpha and ObjectProtection: **7 passed**. Frontend **70 passed**,
+- Real `google/gemma-4-12b` plan smoke passed one surface-only A4 page: 28.52 s provider
+  latency, 1,052 tokens, one verified load/unload and zero post-plan model calls. Its
+  unadapted draft overflowed; measured adaptation passed. Visual quality remains weaker
+  than authored D/Rich. Real attempts justified binding-aware omitted-layer defaults;
+  explicit unsafe decoration layers and accent/text intersections still reject.
+- Full backend **475 passed** (455.35 s), 13 existing warnings. Final declarative module
+  with clean-clone authored alpha, connector QA and ObjectProtection: **8 passed**. Frontend **70 passed**,
   build passed, **29 schemas** current. Legacy replay retains
   550 files / 272 original hashes, 45/45 PNG and 133 alternatives exactly.
 - Evidence: `test-results/kimi-layout-expressiveness-v1/accepted`; report:

@@ -63,11 +63,18 @@
           "type": "integer"
         },
         "layer": {
-          "default": 5,
-          "maximum": 20,
-          "minimum": 0,
-          "title": "Layer",
-          "type": "integer"
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer"
         },
         "treatment": {
           "default": "plain",

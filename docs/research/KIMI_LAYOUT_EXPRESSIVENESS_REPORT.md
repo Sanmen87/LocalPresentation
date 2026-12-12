@@ -215,10 +215,38 @@ Nine D suffix-checkpoint files total **3,264,385 B**, ranging **90,176–1,277,4
 (the largest contains twelve slides and full reports). These are sampled Windows
 figures, not leak or significance claims.
 
+## Real Gemma GenerativeLayoutPlan smoke
+
+After the authored corpus, `check-declarative-gemma.py` exercised the proposed planner
+contract with installed `google/gemma-4-12b`. The successful isolated run used one actual
+provider call: 28.52 s, 284 prompt + 768 completion tokens, no schema retry. Compiler,
+Shared Core, adaptation and export added zero model calls. Existing model lease/load/
+unload accounting reported one load and one verified unload; no provider/model switch or
+image generation occurred.
+
+The real attempts exposed a contract-ergonomics defect: omitted layer inherited the
+content default 5 even for decorations. Two bounded attempts retained that invalid layer.
+`LayoutNode` now resolves an omitted layer by binding: 0 for decoration, 5 for content;
+an explicitly nonzero decoration layer still rejects. A subsequent model plan placed an
+accent region over text twice. The successful first planner smoke therefore restricted
+model decorations to `surface` only, without weakening the accent QA.
+
+The accepted model plan compiled and exported native PNG/PDF with all approved bindings.
+Its unadapted compiled draft failed actual text overflow; the probe-adapted plan passed.
+Visually it is readable and asymmetric, but weaker than authored D/Rich: one group is
+too narrow and the full-page surface is too uniform. Thus the contract is accessible to
+Gemma, while model plan quality remains a separate constraint rather than something the
+architecture automatically solves.
+
+Connector segment/text-box intersection checks were added to the D harness. All 31
+accepted authored D pages pass the retrospective check, and a pure routing test confirms
+that an intentional crossing is detected. This is additional experimental QA, not a
+change to production gates.
+
 ## Verification
 
-- Full backend: **473 passed** in 445.87 s; final declarative clean-clone/alpha/protection
-  module: **7 passed**. Frontend: **70 passed**; production build passed; **29 schemas** current.
+- Full backend: **475 passed** in 455.35 s; final declarative clean-clone/alpha/connector/
+  protection module: **8 passed**. Frontend: **70 passed**; production build passed; **29 schemas** current.
 - Frozen compatibility: 550 files / 272 original hashes, 45/45 legacy PNG, six native
   decks, decisions and 133 alternatives exact.
 - No production pipeline, renderer, editor, provider, GPU or Presentation IR change.

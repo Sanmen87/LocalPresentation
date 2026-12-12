@@ -11,7 +11,7 @@ from app.canvas import CanvasContext
 from app.composition_context import build_context,digest,canonical
 from app.composition_measurement import MeasurementSession
 from app.db import Store,Project
-from app.declarative_compiler import compile_plan,binding_violations,accent_text_collisions
+from app.declarative_compiler import compile_plan,binding_violations,accent_text_collisions,connector_text_collisions
 from app.declarative_plans import plan_for
 from app.declarative_strategy import DeclarativeStrategy
 from app.measured_composition import compose,CompositionFailure
@@ -32,6 +32,7 @@ def compose_declarative(deck,images,fonts,target):
         selected,report=compose(context,DeclarativeStrategy(compiled,plan),session=session)
         assert not binding_violations(original,selected,images)
         assert not accent_text_collisions(deck,selected),'Declarative accent layer crosses approved text'
+        assert not connector_text_collisions(selected),'Declarative connector crosses approved text'
         result.slides[index]=selected;reports.append(report)
         checkpoints.append({'source_sha256':digest(canonical(original.model_dump(mode='json'))),'plan':plan.model_dump(mode='json'),
           'compiled_slide':compiled.slide.model_dump(mode='json'),'selected_slide':selected.model_dump(mode='json'),'report':report,

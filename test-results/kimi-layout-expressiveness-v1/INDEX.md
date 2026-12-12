@@ -14,6 +14,8 @@ Declarative strategy, with identical approved content, fonts, palette and resour
 - [A4 cover with HTML oracle](accepted/a4-cover/comparison-with-oracle.png)
 - [A4 process with HTML oracle](accepted/a4-diagram/comparison-with-oracle.png)
 - [Landscape media with HTML oracle](accepted/landscape-media/comparison-with-oracle.png)
+- [Real Gemma plan smoke](gemma-plan-smoke-6/report.json)
+- [Real Gemma plan native PNG](gemma-plan-smoke-6/declarative-page-01.png)
 
 Each case contains source/native IR, four PDFs, individual page PNGs, candidate and
 quality/performance reports. D also stores GenerativeLayoutPlan, compiler bindings and
