@@ -52,6 +52,7 @@ export type TemplateCategory = 'education' | 'business' | 'technology' | 'creati
 export type FontFamily = 'Arial' | 'Georgia' | 'Verdana' | 'Tahoma' | 'Trebuchet MS' | 'Courier New'
 export interface FontAsset { id: string; project_id: string; name: string; family: string; byte_size: number; created_at: string; face?:string;weight_min?:number;weight_max?:number;requested_family?:FontFamily;substitution?:boolean;cyrillic?:boolean;requested_weight?:number;actual_weight?:number;weight_adjusted?:boolean }
 export interface Element {
+  vector?: { version: 'vector.v1'; mode: 'line' | 'solid'; opacity: number; contours: [number,number][][] }
   protection?: ObjectProtection | null;
   icon_id?: string | null; icon_badge?:boolean
   id: string; kind: 'text' | 'shape' | 'image' | 'connector' | 'icon'; role: 'eyebrow' | 'title' | 'body' | 'decoration' | 'footer';
@@ -92,7 +93,7 @@ export interface CompositionSpec {
 }
 export interface Theme { name: string; background: string; background_style?: BackgroundStyle | null; foreground: string; accent: string; surface: string; font: FontFamily; font_asset_id?: string | null }
 export interface Presentation {
-  schema_version: '1.7' | '1.8' | '1.9' | '1.10' | '1.11' | '1.12' | '1.13' | '1.14' | '1.15' | '1.16' | '1.17' | '1.18' | '1.19'; project_id: string; title: string; language: 'ru' | 'en'; width: number; height: number; canvas?: CanvasSpec | null;
+  schema_version: '1.7' | '1.8' | '1.9' | '1.10' | '1.11' | '1.12' | '1.13' | '1.14' | '1.15' | '1.16' | '1.17' | '1.18' | '1.19' | '1.20'; project_id: string; title: string; language: 'ru' | 'en'; width: number; height: number; canvas?: CanvasSpec | null;
   theme: Theme; slides: Slide[]; generation: Record<string, string>
 }
 export interface ImageAsset {

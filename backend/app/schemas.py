@@ -259,7 +259,28 @@ class ObjectProtection(Schema):
     content: bool = False
 
 
+Coordinate = Annotated[int, Field(strict=True, ge=0, le=1000)]
+Contour = Annotated[list[tuple[Coordinate, Coordinate]], Field(min_length=2, max_length=512)]
+
+
+class Vector(Schema):
+    """Experimental local coordinates only. No path strings or paint servers."""
+    version: Literal['vector.v1'] = 'vector.v1'
+    mode: Literal['line', 'solid']
+    opacity: float = Field(default=1, ge=0.05, le=1)
+    contours: list[Contour] = Field(min_length=1, max_length=32)
+
+    @model_validator(mode='after')
+    def budget(self):
+        if sum(map(len, self.contours)) > 512:
+            raise ValueError('Vector exceeds 512 vertices')
+        if self.mode == 'solid' and any(len(c) < 3 for c in self.contours):
+            raise ValueError('Polygons require at least three vertices')
+        return self
+
+
 class Element(Schema):
+    vector: Vector | None = Field(default=None, exclude_if=lambda v: v is None)
     id: UUID = Field(default_factory=uuid4)
     kind: Literal["text", "shape", "image", "connector", "icon"]
     icon_id:IconId|None=None
@@ -302,6 +323,9 @@ class Element(Schema):
 
     @model_validator(mode="after")
     def bounds(self,info:ValidationInfo):
+        if self.vector and (self.kind != 'shape' or self.effects or self.radius or
+                            self.shape_purpose != 'background_panel' or self.container_style != 'panel'):
+            raise ValueError('Vector requires an unframed graphic panel')
         if self.text_style:
             if self.kind!='text':raise ValueError('Text style requires text')
             previous=0
@@ -361,6 +385,8 @@ class Slide(Schema):
 
     @model_validator(mode='after')
     def connector_endpoints(self):
+        if sum(len(c) for e in self.elements if e.vector for c in e.vector.contours) > 2048:
+            raise ValueError('Page exceeds 2048 vector vertices')
         nodes = {e.id for e in self.elements if e.kind != 'connector'}
         for element in self.elements:
             if element.kind == 'connector' and (element.connector_from not in nodes or element.connector_to not in nodes):
@@ -369,7 +395,7 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.15","1.16","1.17","1.18","1.19"] = "1.15"
+    schema_version: Literal["1.15","1.16","1.17","1.18","1.19","1.20"] = "1.15"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
@@ -384,18 +410,18 @@ class Presentation(Schema):
     @classmethod
     def canvas_geometry(cls,value):
         if not isinstance(value,dict):return value
-        if value.get('schema_version','1.15') not in {f'1.{i}' for i in range(20)}:
+        if value.get('schema_version','1.15') not in {f'1.{i}' for i in range(21)}:
             raise ValueError('Unsupported Presentation IR version')
         context=CanvasContext.resolve(value.get('canvas'))
         if context.legacy:
             if value.get('width',1280)!=1280 or value.get('height',720)!=720:
                 raise ValueError('Nonlegacy dimensions require an explicit CanvasSpec')
-            if value.get('schema_version')=='1.19':raise ValueError('IR 1.19 requires CanvasSpec')
+            if value.get('schema_version') in ('1.19','1.20'):raise ValueError('IR 1.19+ requires CanvasSpec')
             return value
         for field in ('width','height'):
             if field in value and (not isinstance(value[field],(int,float)) or abs(value[field]-getattr(context,field))>1e-6):
                 raise ValueError('Resolved width/height mirror conflicts with authoritative CanvasSpec')
-        return {**value,'width':context.width,'height':context.height,'schema_version':'1.19'}
+        return {**value,'width':context.width,'height':context.height,'schema_version':'1.20' if value.get('schema_version')=='1.20' else '1.19'}
 
     @field_validator('slides',mode='before')
     @classmethod
@@ -417,6 +443,10 @@ class Presentation(Schema):
             raise ValueError("Slide and element IDs must be unique")
         if self.schema_version=='1.15' and any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
         if self.schema_version in ('1.15','1.16') and any(e.connector_anchor!='auto' for s in self.slides for e in s.elements):self.schema_version='1.17'
+        if self.schema_version != '1.20' and any(e.vector for s in self.slides for e in s.elements):
+            raise ValueError('Vector requires experimental IR 1.20')
+        if self.canvas and self.schema_version == '1.20':
+            return self
         if self.canvas:self.schema_version='1.19'
         elif any(e.protection is not None for s in self.slides for e in s.elements):self.schema_version='1.18'
         return self

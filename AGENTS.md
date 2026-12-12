@@ -1,5 +1,12 @@
 # Local Presentation Studio
 
+- Creative Visual Toolkit research is authorized in an isolated worktree on
+  experiment/creative-visual-toolkit-v1 from ddbec52. Use only owned QA sources,
+  experimental IR 1.20 with bounded numeric contours, existing renderers,
+  Declarative and Shared Core, local Gemma through its existing lease.
+  Preserve defaults, recorded workflows, protected assets and the 30-object cap.
+  No model downloads, diffusion, user-data edits, provider changes or main merge.
+
 - Main consolidation is authorized on `integration/main-consolidation-v1` from main
   `f110c30`: independently audit and merge the accepted chain through Kimi `eedb33e`
   after regression/visual/Gemma acceptance, then tag `checkpoint/pre-creative-visual-toolkit-v1`.

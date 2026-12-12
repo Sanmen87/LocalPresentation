@@ -8,8 +8,8 @@ import hashlib
 
 LAYOUT_FIELDS = ('x','y','width','height','z_index','connector_anchor')
 STYLE_FIELDS = ('font_size','font_family','font_asset_id','text_align','line_height',
-                'color','fill','weight','radius','stroke_width','effects','icon_badge')
-CONTENT_FIELDS = ('text','alt','asset_id','image_prompt','image_generation','image_media','ai','icon_id','object_fit','focal_x','focal_y')
+                'color','fill','weight','radius','stroke_width','effects','icon_badge','vector')
+CONTENT_FIELDS = ('text','alt','asset_id','image_prompt','image_generation','image_media','ai','icon_id','vector','object_fit','focal_x','focal_y')
 MEDIA_FIELDS = ('asset_id','image_prompt','image_generation','image_media','effects',
                 'object_fit','focal_x','focal_y','alt','ai')
 STRUCTURE_FIELDS = ('kind','role','group_id','shape_purpose','connector_from','connector_to')
