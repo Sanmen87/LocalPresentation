@@ -1,5 +1,17 @@
 # Implementation status
 
+## Creative Visual Toolkit v1 · experimental worktree · 2026-12-13
+
+From ddbec52, offline only. See [visual review and reproduction](research/CREATIVE_VISUAL_TOOLKIT_REPORT.md).
+Experimental Canvas IR 1.20 supports bounded numeric graphic layers. The shared
+measured engine compiled 46 authored variants, with exact native replay. Separate
+local Gemma study produced 18 initial and six alternative intents. Five sources
+were compared across A–F, plus eight ablations. The editor used the built React app
+with isolated FastAPI TestClient transport. 487 existing backend tests plus 17
+new tests in a separate run, 70 frontend tests, build and 29 schema checks passed.
+All 45 accepted legacy PNGs, six native decks, 133 alternatives and 33 page PNGs
+matched. The default generation path does not select Creative. No deployment.
+
 ## Main consolidation v1 - independent acceptance - 2026-12-13
 
 - Integration source: main `f110c30`, Kimi `eedb33e`; Editorial `2315b5a` was already

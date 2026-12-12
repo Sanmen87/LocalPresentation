@@ -1,0 +1,187 @@
+{
+  "regression": {
+    "baseline": 550,
+    "original": 272,
+    "legacy_png": 45,
+    "alternatives": 133,
+    "extra_png": {
+      "frozen": 13,
+      "additional": 12
+    },
+    "canvas_png": 33,
+    "note": "Six main cases exact; frozen and additional native IDs normalized only for QA font rows by SHA and creation time."
+  },
+  "authored": {
+    "elements": {
+      "min": 4,
+      "median": 9.0,
+      "max": 20,
+      "total": 464
+    },
+    "vertices": {
+      "min": 0,
+      "median": 72.0,
+      "max": 882,
+      "total": 10547
+    },
+    "text": {
+      "min": 3,
+      "median": 5.0,
+      "max": 8,
+      "total": 242
+    },
+    "ir_bytes": {
+      "min": 9907,
+      "median": 16603.5,
+      "max": 30331,
+      "total": 783218
+    },
+    "checkpoint_bytes": {
+      "min": 20111,
+      "median": 53340.5,
+      "max": 138309,
+      "total": 2661292
+    },
+    "layout_seconds": {
+      "min": 0.6128,
+      "median": 0.6738,
+      "max": 0.8458,
+      "total": 31.6012
+    },
+    "export_seconds": {
+      "min": 1.2865,
+      "median": 1.35955,
+      "max": 1.5475,
+      "total": 62.8771
+    },
+    "probes": {
+      "min": 15,
+      "median": 26.0,
+      "max": 44,
+      "total": 1298
+    }
+  },
+  "resources": [
+    {
+      "python_peak_rss_bytes": 166850560,
+      "chromium_process_tree_peak_rss_bytes": 338833408,
+      "minimum_available_host_ram_bytes": 14036930560,
+      "sample_interval_ms": 100,
+      "samples": 753,
+      "note": "Summed Chromium child RSS can double-count shared pages; sampled peaks are not allocator or leak accounting."
+    },
+    {
+      "python_peak_rss_bytes": 166641664,
+      "chromium_process_tree_peak_rss_bytes": 236916736,
+      "minimum_available_host_ram_bytes": 14734086144,
+      "sample_interval_ms": 100,
+      "samples": 98,
+      "note": "Summed Chromium child RSS can double-count shared pages; sampled peaks are not allocator or leak accounting."
+    }
+  ],
+  "native_replay": true,
+  "editor": {
+    "results": [
+      {
+        "case": "lesson",
+        "seconds_to_vector": 0.22701959998812526,
+        "paths_equal": 12,
+        "stale_revision_rejected": true,
+        "drag_12_events_seconds": 0.20841709998785518,
+        "verified": [
+          "hit",
+          "selection",
+          "drag",
+          "undo",
+          "redo",
+          "resize",
+          "layer",
+          "opacity",
+          "save",
+          "reload",
+          "protection"
+        ]
+      },
+      {
+        "case": "rollout",
+        "seconds_to_vector": 0.26212180001311935,
+        "paths_equal": 3,
+        "stale_revision_rejected": true
+      },
+      {
+        "case": "media",
+        "seconds_to_vector": 0.15924149999045767,
+        "paths_equal": 5,
+        "stale_revision_rejected": true
+      },
+      {
+        "case": "offer",
+        "seconds_to_vector": 0.16226380001171492,
+        "paths_equal": 33,
+        "stale_revision_rejected": true
+      },
+      {
+        "case": "system",
+        "seconds_to_vector": 0.1697240000066813,
+        "paths_equal": 33,
+        "stale_revision_rejected": true
+      }
+    ],
+    "errors": []
+  },
+  "arms": {
+    "detailed": {
+      "accepted": 6,
+      "rendered": 6,
+      "count": 6,
+      "retries": 0,
+      "fallbacks": 0,
+      "prompt_mean": 298.3,
+      "output_mean": 44.2,
+      "http_seconds": 13.362,
+      "unique_pairs": 5
+    },
+    "expanded": {
+      "accepted": 6,
+      "rendered": 6,
+      "count": 6,
+      "retries": 0,
+      "fallbacks": 0,
+      "prompt_mean": 298.3,
+      "output_mean": 35.7,
+      "http_seconds": 11.81,
+      "unique_pairs": 5
+    },
+    "short": {
+      "accepted": 6,
+      "rendered": 6,
+      "count": 6,
+      "retries": 0,
+      "fallbacks": 0,
+      "prompt_mean": 227.3,
+      "output_mean": 35.3,
+      "http_seconds": 11.401,
+      "unique_pairs": 5
+    },
+    "alternative": {
+      "accepted": 6,
+      "rendered": 6,
+      "count": 6,
+      "retries": 0,
+      "fallbacks": 0,
+      "prompt_mean": 348.3,
+      "output_mean": 33.2,
+      "http_seconds": 13.012,
+      "unique_pairs": 6
+    }
+  },
+  "pdfs": {
+    "accepted": 42,
+    "graphs": 4,
+    "atlas-final": 46,
+    "comparison": 30,
+    "comparison/ablation": 8,
+    "gemma": 18,
+    "alternatives": 6
+  }
+}

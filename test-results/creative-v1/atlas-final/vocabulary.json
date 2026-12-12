@@ -1,0 +1,1534 @@
+{
+  "version": "creative.v1",
+  "components": {
+    "poster": "statement or media beside copy",
+    "margin": "graphic leading edge and editorial copy",
+    "band": "headline, full strip, caption",
+    "axis": "two offset reading fields framing a central graphic",
+    "columns": "equal grouped comparison or horizontal process",
+    "steps": "offset group track preserving reading order",
+    "ledger": "vertical comparison or process with margin notes",
+    "satellites": "categories around a shared center without inferred edges",
+    "circuit": "closed directed four-node feedback loop",
+    "hub": "central routing node with two to four connected peers",
+    "gallery": "one mirrored graphic per category above aligned labels",
+    "stack": "grouped horizontal sections below title and strip"
+  },
+  "primitives": [
+    "polyline",
+    "polygon"
+  ],
+  "motifs": {
+    "none": {
+      "tags": [
+        "quiet",
+        "editorial",
+        "restraint"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 0
+    },
+    "signal": {
+      "tags": [
+        "flow",
+        "digital",
+        "interference"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 882
+    },
+    "strata": {
+      "tags": [
+        "layers",
+        "architecture",
+        "axonometric"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 72
+    },
+    "fold": {
+      "tags": [
+        "transition",
+        "faceted",
+        "paper"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 12
+    },
+    "orbit": {
+      "tags": [
+        "focus",
+        "orbital",
+        "technical"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 593
+    },
+    "iris": {
+      "tags": [
+        "observation",
+        "optical",
+        "kinetic"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 108
+    },
+    "weave": {
+      "tags": [
+        "integration",
+        "interlaced",
+        "modular"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 882
+    },
+    "eclipse": {
+      "tags": [
+        "contrast",
+        "geometric",
+        "bauhaus"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 116
+    },
+    "lattice": {
+      "tags": [
+        "structure",
+        "architectural",
+        "wireframe"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 76
+    },
+    "fan": {
+      "tags": [
+        "expansion",
+        "radial",
+        "kinetic"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 108
+    },
+    "vault": {
+      "tags": [
+        "space",
+        "arched",
+        "architectural"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 508
+    },
+    "pulse": {
+      "tags": [
+        "rhythm",
+        "digital",
+        "waveform"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 108
+    },
+    "gauge": {
+      "tags": [
+        "approved",
+        "percentage",
+        "quantitative"
+      ],
+      "colors": [
+        "accent",
+        "surface",
+        "foreground",
+        "background"
+      ],
+      "opacity": [
+        0.05,
+        1
+      ],
+      "density": [
+        3,
+        6,
+        9
+      ],
+      "scale": "fit slot",
+      "orientation": "mirror-x",
+      "canvas": [
+        "landscape",
+        "portrait",
+        "square"
+      ],
+      "layers": [
+        "background"
+      ],
+      "max_vertices": 516
+    }
+  },
+  "plans": [
+    {
+      "case": "rollout",
+      "index": 0,
+      "plan": {
+        "topology": "columns",
+        "motif": "none",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 11,
+      "text": 6,
+      "vertices": 0,
+      "ir_bytes": 15150,
+      "checkpoint_bytes": 35808,
+      "export_seconds": 1.373,
+      "layout_seconds": 0.8458,
+      "probes": 33,
+      "rounds": 2,
+      "png_sha256": "a7d9a02c8fc11343dce269f5f66e9e7e66998ec00271d5a7b269c120b192b856",
+      "folder": "accepted/rollout/0"
+    },
+    {
+      "case": "rollout",
+      "index": 1,
+      "plan": {
+        "topology": "steps",
+        "motif": "fold",
+        "treatment": "display",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 14,
+      "text": 6,
+      "vertices": 12,
+      "ir_bytes": 17665,
+      "checkpoint_bytes": 46200,
+      "export_seconds": 1.3735,
+      "layout_seconds": 0.6706,
+      "probes": 33,
+      "rounds": 2,
+      "png_sha256": "eabcaccf896b7b6774d81ea81c4cbd36f43e438cd109b2148fca374066c98e9f",
+      "folder": "accepted/rollout/1"
+    },
+    {
+      "case": "rollout",
+      "index": 2,
+      "plan": {
+        "topology": "ledger",
+        "motif": "strata",
+        "treatment": "contrast",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 17,
+      "text": 6,
+      "vertices": 54,
+      "ir_bytes": 20610,
+      "checkpoint_bytes": 60472,
+      "export_seconds": 1.3467,
+      "layout_seconds": 0.6241,
+      "probes": 33,
+      "rounds": 2,
+      "png_sha256": "905281aa4a4073ec11589411d183ea11c6ebc260f1a8385c88b899eab16b0e84",
+      "folder": "accepted/rollout/2"
+    },
+    {
+      "case": "rollout",
+      "index": 3,
+      "plan": {
+        "topology": "stack",
+        "motif": "none",
+        "treatment": "quiet",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 11,
+      "text": 6,
+      "vertices": 0,
+      "ir_bytes": 15103,
+      "checkpoint_bytes": 35718,
+      "export_seconds": 1.3005,
+      "layout_seconds": 0.674,
+      "probes": 33,
+      "rounds": 2,
+      "png_sha256": "20a668e5aa4e792b1bfbb653e10bbbc22df5f36a45516c130060e33d1b1d759c",
+      "folder": "accepted/rollout/3"
+    },
+    {
+      "case": "choice",
+      "index": 0,
+      "plan": {
+        "topology": "gallery",
+        "motif": "eclipse",
+        "treatment": "display",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 14,
+      "text": 6,
+      "vertices": 218,
+      "ir_bytes": 19914,
+      "checkpoint_bytes": 68372,
+      "export_seconds": 1.3235,
+      "layout_seconds": 0.7377,
+      "probes": 33,
+      "rounds": 2,
+      "png_sha256": "ee9338190d38973d517221f4aac1617a554d90f9088bdb254a397682656a5d01",
+      "folder": "accepted/choice/0"
+    },
+    {
+      "case": "choice",
+      "index": 1,
+      "plan": {
+        "topology": "satellites",
+        "motif": "fold",
+        "treatment": "contrast",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 11,
+      "text": 6,
+      "vertices": 12,
+      "ir_bytes": 15560,
+      "checkpoint_bytes": 39199,
+      "export_seconds": 1.3072,
+      "layout_seconds": 0.6275,
+      "probes": 33,
+      "rounds": 2,
+      "png_sha256": "caca8858f1bff28e106dc26bdc106c5e9add03929463c1a069c49b269496e13f",
+      "folder": "accepted/choice/1"
+    },
+    {
+      "case": "choice",
+      "index": 2,
+      "plan": {
+        "topology": "ledger",
+        "motif": "vault",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 10,
+      "text": 6,
+      "vertices": 355,
+      "ir_bytes": 18080,
+      "checkpoint_bytes": 68416,
+      "export_seconds": 1.2865,
+      "layout_seconds": 0.6317,
+      "probes": 33,
+      "rounds": 2,
+      "png_sha256": "8f2b467ff310db83abac573451cd5e933375f5baa15765802d57f1e2dac1b0ba",
+      "folder": "accepted/choice/2"
+    },
+    {
+      "case": "choice",
+      "index": 3,
+      "plan": {
+        "topology": "stack",
+        "motif": "weave",
+        "treatment": "display",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 10,
+      "text": 6,
+      "vertices": 294,
+      "ir_bytes": 17471,
+      "checkpoint_bytes": 62566,
+      "export_seconds": 1.3122,
+      "layout_seconds": 0.6458,
+      "probes": 33,
+      "rounds": 2,
+      "png_sha256": "2a482e51109fc2184cb61bceb35ca7c52147160424db382c2625b1ed7b7c6d72",
+      "folder": "accepted/choice/3"
+    },
+    {
+      "case": "system",
+      "index": 0,
+      "plan": {
+        "topology": "columns",
+        "motif": "lattice",
+        "treatment": "display",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 16,
+      "text": 7,
+      "vertices": 52,
+      "ir_bytes": 19638,
+      "checkpoint_bytes": 54114,
+      "export_seconds": 1.3119,
+      "layout_seconds": 0.6662,
+      "probes": 38,
+      "rounds": 2,
+      "png_sha256": "f3bdd58a1c4c6b5b43e2f0a67de7013e9222c97ee0a666ff92543883d0d14b1b",
+      "folder": "accepted/system/0"
+    },
+    {
+      "case": "system",
+      "index": 1,
+      "plan": {
+        "topology": "ledger",
+        "motif": "strata",
+        "treatment": "contrast",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 20,
+      "text": 7,
+      "vertices": 72,
+      "ir_bytes": 23151,
+      "checkpoint_bytes": 69100,
+      "export_seconds": 1.3602,
+      "layout_seconds": 0.6462,
+      "probes": 38,
+      "rounds": 2,
+      "png_sha256": "1913ceab75a92a75d4c467d70318876101f4314bcc980797afc4026af0bd6a42",
+      "folder": "accepted/system/1"
+    },
+    {
+      "case": "system",
+      "index": 2,
+      "plan": {
+        "topology": "steps",
+        "motif": "pulse",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 15,
+      "text": 7,
+      "vertices": 72,
+      "ir_bytes": 19089,
+      "checkpoint_bytes": 52567,
+      "export_seconds": 1.3802,
+      "layout_seconds": 0.6667,
+      "probes": 38,
+      "rounds": 2,
+      "png_sha256": "d3c8b740c93f37920bf9a429f426c84cd490d2b408c9c9c702a5052a6c7eda37",
+      "folder": "accepted/system/2"
+    },
+    {
+      "case": "system",
+      "index": 3,
+      "plan": {
+        "topology": "stack",
+        "motif": "weave",
+        "treatment": "display",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 16,
+      "text": 7,
+      "vertices": 294,
+      "ir_bytes": 22143,
+      "checkpoint_bytes": 76324,
+      "export_seconds": 1.3426,
+      "layout_seconds": 0.6736,
+      "probes": 38,
+      "rounds": 2,
+      "png_sha256": "0f432eba8ad3392ec0cdd001006bb117d4cde66dde47bc037188bfcccc2fa438",
+      "folder": "accepted/system/3"
+    },
+    {
+      "case": "benefits",
+      "index": 0,
+      "plan": {
+        "topology": "satellites",
+        "motif": "iris",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 13,
+      "text": 8,
+      "vertices": 72,
+      "ir_bytes": 17796,
+      "checkpoint_bytes": 49006,
+      "export_seconds": 1.4498,
+      "layout_seconds": 0.6789,
+      "probes": 44,
+      "rounds": 2,
+      "png_sha256": "06db9fd2c85c78d165f1ef535e698e0261171e95c35eeee62d52b7df5536c3cd",
+      "folder": "accepted/benefits/0"
+    },
+    {
+      "case": "benefits",
+      "index": 1,
+      "plan": {
+        "topology": "ledger",
+        "motif": "vault",
+        "treatment": "display",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 13,
+      "text": 8,
+      "vertices": 508,
+      "ir_bytes": 22082,
+      "checkpoint_bytes": 89726,
+      "export_seconds": 1.4764,
+      "layout_seconds": 0.8003,
+      "probes": 44,
+      "rounds": 2,
+      "png_sha256": "4039ece49be17c48b8bba39d4b1b66061570456964c59b54a9758820f952c7b5",
+      "folder": "accepted/benefits/1"
+    },
+    {
+      "case": "benefits",
+      "index": 2,
+      "plan": {
+        "topology": "stack",
+        "motif": "signal",
+        "treatment": "contrast",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 13,
+      "text": 8,
+      "vertices": 588,
+      "ir_bytes": 22729,
+      "checkpoint_bytes": 96875,
+      "export_seconds": 1.5475,
+      "layout_seconds": 0.7885,
+      "probes": 44,
+      "rounds": 2,
+      "png_sha256": "598d49482cb51b12674165333f2e93f9f05bff9ff629bdd6dc9d2c9cd8efd8fc",
+      "folder": "accepted/benefits/2"
+    },
+    {
+      "case": "benefits",
+      "index": 3,
+      "plan": {
+        "topology": "gallery",
+        "motif": "fold",
+        "treatment": "quiet",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 20,
+      "text": 8,
+      "vertices": 36,
+      "ir_bytes": 22972,
+      "checkpoint_bytes": 67674,
+      "export_seconds": 1.5097,
+      "layout_seconds": 0.7349,
+      "probes": 44,
+      "rounds": 2,
+      "png_sha256": "e7ab566d6aa82f1964bc1bc023368e759e82c3520a39008e54bbd55add84a6f4",
+      "folder": "accepted/benefits/3"
+    },
+    {
+      "case": "metric",
+      "index": 0,
+      "plan": {
+        "topology": "poster",
+        "motif": "gauge",
+        "treatment": "contrast",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 6,
+      "text": 4,
+      "vertices": 516,
+      "ir_bytes": 16573,
+      "checkpoint_bytes": 74889,
+      "export_seconds": 1.4243,
+      "layout_seconds": 0.7054,
+      "probes": 21,
+      "rounds": 2,
+      "png_sha256": "00b53f607b264732b5d40a89d1d8c3ccae156ea431a6eb26b37160e97ac590c7",
+      "folder": "accepted/metric/0"
+    },
+    {
+      "case": "metric",
+      "index": 1,
+      "plan": {
+        "topology": "margin",
+        "motif": "fold",
+        "treatment": "display",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 7,
+      "text": 4,
+      "vertices": 12,
+      "ir_bytes": 12388,
+      "checkpoint_bytes": 30819,
+      "export_seconds": 1.3732,
+      "layout_seconds": 0.7612,
+      "probes": 21,
+      "rounds": 2,
+      "png_sha256": "4a365e6fb2abdab770d6d028fd9a079356bb8c282c6303c286866fcc6ef187f3",
+      "folder": "accepted/metric/1"
+    },
+    {
+      "case": "metric",
+      "index": 2,
+      "plan": {
+        "topology": "band",
+        "motif": "vault",
+        "treatment": "contrast",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 6,
+      "text": 4,
+      "vertices": 355,
+      "ir_bytes": 14994,
+      "checkpoint_bytes": 59829,
+      "export_seconds": 1.424,
+      "layout_seconds": 0.6944,
+      "probes": 21,
+      "rounds": 2,
+      "png_sha256": "41d35de5182e28a35dc18705c4d768751a52fc461015da8a133b0417a6db9bba",
+      "folder": "accepted/metric/2"
+    },
+    {
+      "case": "metric",
+      "index": 3,
+      "plan": {
+        "topology": "axis",
+        "motif": "none",
+        "treatment": "quiet",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 4,
+      "text": 4,
+      "vertices": 0,
+      "ir_bytes": 9907,
+      "checkpoint_bytes": 20111,
+      "export_seconds": 1.3346,
+      "layout_seconds": 0.6224,
+      "probes": 21,
+      "rounds": 2,
+      "png_sha256": "7e409b63dcd155423e4431566407ff1c6638913184728984b761dbf359f717eb",
+      "folder": "accepted/metric/3"
+    },
+    {
+      "case": "risk",
+      "index": 0,
+      "plan": {
+        "topology": "poster",
+        "motif": "fan",
+        "treatment": "display",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 5,
+      "text": 3,
+      "vertices": 72,
+      "ir_bytes": 11473,
+      "checkpoint_bytes": 31622,
+      "export_seconds": 1.3622,
+      "layout_seconds": 0.6567,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "8e63c989b2e1563011cd8313aa07b06e16c83bf9618da2d27f196ff598b272bc",
+      "folder": "accepted/risk/0"
+    },
+    {
+      "case": "risk",
+      "index": 1,
+      "plan": {
+        "topology": "margin",
+        "motif": "eclipse",
+        "treatment": "contrast",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 6,
+      "text": 3,
+      "vertices": 116,
+      "ir_bytes": 12673,
+      "checkpoint_bytes": 38539,
+      "export_seconds": 1.3589,
+      "layout_seconds": 0.7037,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "3ff4d85cf86a25415f5d3e529e64ecbfe9f5a15899e3997d3aec5d2e602e5762",
+      "folder": "accepted/risk/1"
+    },
+    {
+      "case": "risk",
+      "index": 2,
+      "plan": {
+        "topology": "band",
+        "motif": "lattice",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 5,
+      "text": 3,
+      "vertices": 52,
+      "ir_bytes": 11277,
+      "checkpoint_bytes": 29958,
+      "export_seconds": 1.2987,
+      "layout_seconds": 0.6354,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "16fe1d27e704488b2b43ce67f2bd7eb392ee8f7ab2abf0107f8e83c93657ba42",
+      "folder": "accepted/risk/2"
+    },
+    {
+      "case": "risk",
+      "index": 3,
+      "plan": {
+        "topology": "axis",
+        "motif": "weave",
+        "treatment": "display",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 5,
+      "text": 3,
+      "vertices": 294,
+      "ir_bytes": 13722,
+      "checkpoint_bytes": 52118,
+      "export_seconds": 1.3416,
+      "layout_seconds": 0.6128,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "ae7f643934d15a0c10aa024af8650f9d91edc0d89a28f363b4358cc442593e66",
+      "folder": "accepted/risk/3"
+    },
+    {
+      "case": "lesson",
+      "index": 0,
+      "plan": {
+        "topology": "poster",
+        "motif": "signal",
+        "treatment": "display",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 5,
+      "text": 3,
+      "vertices": 588,
+      "ir_bytes": 16552,
+      "checkpoint_bytes": 79918,
+      "export_seconds": 1.3144,
+      "layout_seconds": 0.7849,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "7ce642a9c8d92f2846f860fca4590b4ec78ec6e0801488d7db854b72a8222413",
+      "folder": "accepted/lesson/0"
+    },
+    {
+      "case": "lesson",
+      "index": 1,
+      "plan": {
+        "topology": "margin",
+        "motif": "orbit",
+        "treatment": "contrast",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 6,
+      "text": 3,
+      "vertices": 593,
+      "ir_bytes": 17262,
+      "checkpoint_bytes": 83665,
+      "export_seconds": 1.3255,
+      "layout_seconds": 0.6746,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "a82aeebcbcc0998af216eaf104cb99e59bc168626804756c4d1208504ceb2834",
+      "folder": "accepted/lesson/1"
+    },
+    {
+      "case": "lesson",
+      "index": 2,
+      "plan": {
+        "topology": "band",
+        "motif": "pulse",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 4,
+      "text": 3,
+      "vertices": 72,
+      "ir_bytes": 10646,
+      "checkpoint_bytes": 28621,
+      "export_seconds": 1.3492,
+      "layout_seconds": 0.6396,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "61a5d88e6512d57b05d9beaf3cc56d9e3db2496bd0373fda47893c6d5602a7d2",
+      "folder": "accepted/lesson/2"
+    },
+    {
+      "case": "lesson",
+      "index": 3,
+      "plan": {
+        "topology": "axis",
+        "motif": "weave",
+        "treatment": "contrast",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 5,
+      "text": 3,
+      "vertices": 294,
+      "ir_bytes": 13662,
+      "checkpoint_bytes": 52131,
+      "export_seconds": 1.3222,
+      "layout_seconds": 0.7256,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "8f488fb76a2a0fde2dea9ef4602f2e6372a1924bd8b8dbbc6627c9ab307654ca",
+      "folder": "accepted/lesson/3"
+    },
+    {
+      "case": "offer",
+      "index": 0,
+      "plan": {
+        "topology": "poster",
+        "motif": "vault",
+        "treatment": "display",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 7,
+      "text": 5,
+      "vertices": 355,
+      "ir_bytes": 15946,
+      "checkpoint_bytes": 61950,
+      "export_seconds": 1.3452,
+      "layout_seconds": 0.6556,
+      "probes": 26,
+      "rounds": 2,
+      "png_sha256": "7b1d15852c5bd4a557ef1b9982b6816a96368bfaf5cdab36855cdae6af9c018c",
+      "folder": "accepted/offer/0"
+    },
+    {
+      "case": "offer",
+      "index": 1,
+      "plan": {
+        "topology": "margin",
+        "motif": "strata",
+        "treatment": "quiet",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 11,
+      "text": 5,
+      "vertices": 72,
+      "ir_bytes": 16454,
+      "checkpoint_bytes": 48835,
+      "export_seconds": 1.352,
+      "layout_seconds": 0.6736,
+      "probes": 26,
+      "rounds": 2,
+      "png_sha256": "0d575bfd13773ffba2d9e4e19fe348d20a5bd53d7b743fdbeee00e0367053498",
+      "folder": "accepted/offer/1"
+    },
+    {
+      "case": "offer",
+      "index": 2,
+      "plan": {
+        "topology": "band",
+        "motif": "signal",
+        "treatment": "contrast",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 7,
+      "text": 5,
+      "vertices": 588,
+      "ir_bytes": 18280,
+      "checkpoint_bytes": 83883,
+      "export_seconds": 1.4281,
+      "layout_seconds": 0.6861,
+      "probes": 26,
+      "rounds": 2,
+      "png_sha256": "c63ebd95669c583301f94e1c442c037139920035898ad999e576b9d33f957bfe",
+      "folder": "accepted/offer/2"
+    },
+    {
+      "case": "offer",
+      "index": 3,
+      "plan": {
+        "topology": "axis",
+        "motif": "fold",
+        "treatment": "display",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 8,
+      "text": 5,
+      "vertices": 12,
+      "ir_bytes": 13380,
+      "checkpoint_bytes": 32753,
+      "export_seconds": 1.4196,
+      "layout_seconds": 0.651,
+      "probes": 26,
+      "rounds": 2,
+      "png_sha256": "be8f64ad9eaaafa6d4c7a6b80cfe7f7c156ea2f7b25ed04a729845a24fbcd9bd",
+      "folder": "accepted/offer/3"
+    },
+    {
+      "case": "media",
+      "index": 0,
+      "plan": {
+        "topology": "poster",
+        "motif": "none",
+        "treatment": "display",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 4,
+      "text": 3,
+      "vertices": 0,
+      "ir_bytes": 10492,
+      "checkpoint_bytes": 22263,
+      "export_seconds": 1.4171,
+      "layout_seconds": 0.7217,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "bdbc1728fb6d38a80d4290dc886cb4f70ab5022e40ff187266019a2e06a75ae8",
+      "folder": "accepted/media/0"
+    },
+    {
+      "case": "media",
+      "index": 1,
+      "plan": {
+        "topology": "margin",
+        "motif": "orbit",
+        "treatment": "contrast",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 7,
+      "text": 3,
+      "vertices": 593,
+      "ir_bytes": 18604,
+      "checkpoint_bytes": 87751,
+      "export_seconds": 1.4248,
+      "layout_seconds": 0.6942,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "93bcc9ff6b8c8b372bdd38446dd32ee5aebfcbcfa13d79b168ad4fb53e1cfe4f",
+      "folder": "accepted/media/1"
+    },
+    {
+      "case": "media",
+      "index": 2,
+      "plan": {
+        "topology": "band",
+        "motif": "lattice",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 6,
+      "text": 3,
+      "vertices": 52,
+      "ir_bytes": 12592,
+      "checkpoint_bytes": 34183,
+      "export_seconds": 1.3907,
+      "layout_seconds": 0.6841,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "9227be8d93ccaaae053667bb6a9eab14190ee6ebf3700ebe78818b4cae862310",
+      "folder": "accepted/media/2"
+    },
+    {
+      "case": "media",
+      "index": 3,
+      "plan": {
+        "topology": "poster",
+        "motif": "eclipse",
+        "treatment": "contrast",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 7,
+      "text": 3,
+      "vertices": 104,
+      "ir_bytes": 13896,
+      "checkpoint_bytes": 41703,
+      "export_seconds": 1.3787,
+      "layout_seconds": 0.7438,
+      "probes": 15,
+      "rounds": 2,
+      "png_sha256": "f3c77412d57259be55ab383772f8aeb15b5e9709fc513234576c601d84505851",
+      "folder": "accepted/media/3"
+    },
+    {
+      "case": "essay",
+      "index": 0,
+      "plan": {
+        "topology": "poster",
+        "motif": "iris",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 6,
+      "text": 4,
+      "vertices": 72,
+      "ir_bytes": 12336,
+      "checkpoint_bytes": 33809,
+      "export_seconds": 1.316,
+      "layout_seconds": 0.6472,
+      "probes": 21,
+      "rounds": 2,
+      "png_sha256": "35f75276cca6aa818e54a5c36df454c702d5321c193a5c13d35aadb42b8c9078",
+      "folder": "accepted/essay/0"
+    },
+    {
+      "case": "essay",
+      "index": 1,
+      "plan": {
+        "topology": "margin",
+        "motif": "vault",
+        "treatment": "display",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 6,
+      "text": 4,
+      "vertices": 508,
+      "ir_bytes": 16634,
+      "checkpoint_bytes": 74467,
+      "export_seconds": 1.3145,
+      "layout_seconds": 0.696,
+      "probes": 21,
+      "rounds": 2,
+      "png_sha256": "70c347117b536e520fb274774f5949f297c56f899f27b80f67cf7df1f872dce7",
+      "folder": "accepted/essay/1"
+    },
+    {
+      "case": "essay",
+      "index": 2,
+      "plan": {
+        "topology": "band",
+        "motif": "signal",
+        "treatment": "contrast",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 6,
+      "text": 4,
+      "vertices": 588,
+      "ir_bytes": 17460,
+      "checkpoint_bytes": 81911,
+      "export_seconds": 1.3699,
+      "layout_seconds": 0.6515,
+      "probes": 21,
+      "rounds": 2,
+      "png_sha256": "e220b5194488fd955dee3ce70cfb5ab3d08520efe12082ae8dc743965c3ba597",
+      "folder": "accepted/essay/2"
+    },
+    {
+      "case": "essay",
+      "index": 3,
+      "plan": {
+        "topology": "axis",
+        "motif": "pulse",
+        "treatment": "display",
+        "density": 3
+      },
+      "origin": "authored",
+      "elements": 5,
+      "text": 4,
+      "vertices": 36,
+      "ir_bytes": 11203,
+      "checkpoint_bytes": 27009,
+      "export_seconds": 1.3698,
+      "layout_seconds": 0.6425,
+      "probes": 21,
+      "rounds": 2,
+      "png_sha256": "c1e020d1a43f8b68b841e1c0882597c4b9c5d413b5cda25d03c17891933386e1",
+      "folder": "accepted/essay/3"
+    },
+    {
+      "case": "dense",
+      "index": 0,
+      "plan": {
+        "topology": "ledger",
+        "motif": "none",
+        "treatment": "quiet",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 11,
+      "text": 8,
+      "vertices": 0,
+      "ir_bytes": 15910,
+      "checkpoint_bytes": 35896,
+      "export_seconds": 1.4357,
+      "layout_seconds": 0.6869,
+      "probes": 44,
+      "rounds": 2,
+      "png_sha256": "d8f60423e4e97f9c7c33c3e788c6304dccac2478e53feb5919807eaa75299b77",
+      "folder": "accepted/dense/0"
+    },
+    {
+      "case": "dense",
+      "index": 1,
+      "plan": {
+        "topology": "stack",
+        "motif": "lattice",
+        "treatment": "contrast",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 13,
+      "text": 8,
+      "vertices": 76,
+      "ir_bytes": 18201,
+      "checkpoint_bytes": 50313,
+      "export_seconds": 1.4113,
+      "layout_seconds": 0.7247,
+      "probes": 44,
+      "rounds": 2,
+      "png_sha256": "902b0dbfb8090d44af518f490026928344990f6e8a51fe69671f28b855db0975",
+      "folder": "accepted/dense/1"
+    },
+    {
+      "case": "feedback",
+      "index": 0,
+      "plan": {
+        "topology": "circuit",
+        "motif": "iris",
+        "treatment": "display",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 17,
+      "text": 7,
+      "vertices": 72,
+      "ir_bytes": 20498,
+      "checkpoint_bytes": 57511,
+      "export_seconds": 1.2986,
+      "layout_seconds": 0.7878,
+      "probes": 39,
+      "rounds": 2,
+      "png_sha256": "9e40bb00331730722de0c611309c1e18557008db3d13a8146af7454939c7c60a",
+      "folder": "graphs/feedback/0"
+    },
+    {
+      "case": "feedback",
+      "index": 1,
+      "plan": {
+        "topology": "circuit",
+        "motif": "weave",
+        "treatment": "quiet",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 17,
+      "text": 7,
+      "vertices": 882,
+      "ir_bytes": 28593,
+      "checkpoint_bytes": 133328,
+      "export_seconds": 1.3101,
+      "layout_seconds": 0.6575,
+      "probes": 39,
+      "rounds": 2,
+      "png_sha256": "cc6c5e949d774000849ba87d7542dddf0fcb56ed53c8e5a70e3e58b12f64cc7c",
+      "folder": "graphs/feedback/1"
+    },
+    {
+      "case": "routing",
+      "index": 0,
+      "plan": {
+        "topology": "hub",
+        "motif": "lattice",
+        "treatment": "contrast",
+        "density": 6
+      },
+      "origin": "authored",
+      "elements": 19,
+      "text": 8,
+      "vertices": 52,
+      "ir_bytes": 22126,
+      "checkpoint_bytes": 61061,
+      "export_seconds": 1.2955,
+      "layout_seconds": 0.6406,
+      "probes": 44,
+      "rounds": 2,
+      "png_sha256": "4190457e0c787b5461730ab7fed615969253a129493dd09e1e3100fa96ae6446",
+      "folder": "graphs/routing/0"
+    },
+    {
+      "case": "routing",
+      "index": 1,
+      "plan": {
+        "topology": "hub",
+        "motif": "signal",
+        "treatment": "quiet",
+        "density": 9
+      },
+      "origin": "authored",
+      "elements": 19,
+      "text": 8,
+      "vertices": 882,
+      "ir_bytes": 30331,
+      "checkpoint_bytes": 138309,
+      "export_seconds": 1.3693,
+      "layout_seconds": 0.6272,
+      "probes": 44,
+      "rounds": 2,
+      "png_sha256": "ec18d4ecb516780697e121688050d6995681820cdb2e69c00c878e2ef5bdd60f",
+      "folder": "graphs/routing/1"
+    }
+  ],
+  "contract": {
+    "additionalProperties": false,
+    "properties": {
+      "topology": {
+        "enum": [
+          "poster",
+          "margin",
+          "band",
+          "axis",
+          "columns",
+          "steps",
+          "ledger",
+          "satellites",
+          "stack",
+          "gallery",
+          "circuit",
+          "hub"
+        ],
+        "title": "Topology",
+        "type": "string"
+      },
+      "motif": {
+        "enum": [
+          "none",
+          "signal",
+          "strata",
+          "fold",
+          "orbit",
+          "iris",
+          "weave",
+          "eclipse",
+          "lattice",
+          "fan",
+          "vault",
+          "pulse",
+          "gauge"
+        ],
+        "title": "Motif",
+        "type": "string"
+      },
+      "treatment": {
+        "enum": [
+          "quiet",
+          "display",
+          "contrast"
+        ],
+        "title": "Treatment",
+        "type": "string"
+      },
+      "density": {
+        "default": 6,
+        "enum": [
+          3,
+          6,
+          9
+        ],
+        "title": "Density",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "topology",
+      "motif",
+      "treatment"
+    ],
+    "title": "Intent",
+    "type": "object"
+  }
+}
