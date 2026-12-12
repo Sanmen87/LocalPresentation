@@ -1,5 +1,12 @@
 # Presentation IR
 
+Explicit IR 1.19 pages additionally use `canvas-base.v1` layout and
+`page-typography.v1` policies. Their fonts and element coordinates remain CSS
+logical pixels; physical body minima are 14 px (10.5 pt), preferred 15 px
+(11.25 pt). `canvas-classic.v1` and `canvas-editorial.v1` share measured QA,
+preserve native groups/IDs/locks/media and reject unfit content without pagination.
+Legacy policies and their scores keep the previous contracts.
+
 ## IR 1.19: explicit canvas ownership
 
 An optional immutable `canvas` stores CanvasSpec 1.0: authoritative width/height

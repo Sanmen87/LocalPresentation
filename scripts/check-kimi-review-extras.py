@@ -15,8 +15,9 @@ spec=importlib.util.spec_from_file_location('paired',ROOT/'scripts/check-kimi-de
 
 def uid(name):return uuid5(NAMESPACE_URL,'localpresentation:phase4.6.2:'+name)
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--phase463',action='store_true');parser.add_argument('--phase47',action='store_true');args=parser.parse_args()
-    out=ROOT/('test-results/shared-composition-core-v1/additional' if args.phase47 else 'test-results/integration-stabilization/additional' if args.phase463 else 'test-results/kimi-independent-review/additional');out.mkdir(parents=True,exist_ok=True)
+    parser=argparse.ArgumentParser();parser.add_argument('--phase463',action='store_true');parser.add_argument('--phase47',action='store_true');parser.add_argument('--output',type=Path);args=parser.parse_args()
+    out=args.output or ROOT/('test-results/shared-composition-core-v1/additional' if args.phase47 else 'test-results/integration-stabilization/additional' if args.phase463 else 'test-results/kimi-independent-review/additional');out.mkdir(parents=True,exist_ok=True)
+    if args.output:assert not (out/'inputs').exists(),'Preserve earlier acceptance outputs'
     base,_,fonts,_,_=paired.load_case('technical',ROOT/'test-results',out/'inputs')
     title=next(e for s in base.slides for e in s.elements if e.kind=='text' and e.role=='title')
     body=next(e for s in base.slides for e in s.elements if e.kind=='text' and e.role=='body' and e.weight==400)

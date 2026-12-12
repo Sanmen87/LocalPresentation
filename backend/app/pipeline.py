@@ -6,6 +6,7 @@ import logging
 import time
 
 import httpx
+from app.canvas import CanvasContext
 
 from sqlalchemy import select
 
@@ -63,13 +64,13 @@ class Pipeline:
                     raise Conflict('Сначала проверьте и подтвердите текст слайдов')
                 from app.templates import TemplateStore
                 selected = Brief.model_validate({**project.brief, **design.model_dump(mode='json')})
-                if selected.composition_engine == 'v2' and not selected.semantic_design:
+                if not selected.canvas and selected.composition_engine == 'v2' and not selected.semantic_design:
                     raise Conflict('Composition v2 requires semantic design')
-                if selected.typography_engine == 'v2' and (not selected.semantic_design or selected.composition_engine!='v2'):
+                if not selected.canvas and selected.typography_engine == 'v2' and (not selected.semantic_design or selected.composition_engine!='v2'):
                     raise Conflict('Adaptive typography requires Composition Engine v2 and semantic design')
-                if selected.art_direction_engine=='v1' and selected.typography_engine!='v2':raise Conflict('Art direction requires adaptive typography')
+                if not selected.canvas and selected.art_direction_engine=='v1' and selected.typography_engine!='v2':raise Conflict('Art direction requires adaptive typography')
                 if selected.deck_director=='v1' and selected.art_direction_engine!='v1':raise Conflict('Deck visual planning requires art direction v1')
-                if selected.experimental_design=='kimi-editorial-v1' and (selected.composition_engine!='v2' or selected.typography_engine!='v2' or selected.art_direction_engine!='v1'):
+                if not selected.canvas and selected.experimental_design=='kimi-editorial-v1' and (selected.composition_engine!='v2' or selected.typography_engine!='v2' or selected.art_direction_engine!='v1'):
                     raise Conflict('Kimi editorial design requires Composition v2, Adaptive Typography v2 and Art Direction v1')
                 if selected.asset_settings.engine in ('v1','v2') and selected.deck_director!='v1':raise Conflict('Visual asset orchestration requires Deck Visual Director v1')
                 if any(i<1 or i>len(storyboard.outline.slides) for i in selected.director_locks):raise Conflict('Visual lock refers to an absent slide')
@@ -87,6 +88,15 @@ class Pipeline:
                     if any(position < 1 or position > len(storyboard.outline.slides) or name not in all_layouts(selected_template.spec) for position, name in selected.layout_choices.items()):
                         raise Conflict('Выбранный макет отсутствует или указан неверный номер слайда')
                 project.revision += 1; project.updated_at = now()
+            resolved_brief=Brief.model_validate(project.brief)
+            if resolved_brief.canvas and workflow!='text':
+                if project.style_profile and project.style_profile.get('enabled',True):
+                    raise Conflict('Reference style adaptation is not enabled for canvas-base.v1; disable the profile before page composition')
+                if resolved_brief.style not in ('editorial','midnight','botanical'):
+                    raise Conflict('Canvas page design currently supports the three native palettes, not legacy template or free-design geometry')
+                if resolved_brief.deck_director!='legacy' or resolved_brief.asset_settings.engine!='legacy':
+                    raise Conflict('Global visual/image orchestration is not enabled for canvas-base.v1; existing assets remain editable')
+                if resolved_brief.vision_review:raise Conflict('Canvas page vision repair/review is not part of this geometry policy')
             run = Run(project_id=project_id, input=project.brief, provider=self.settings.provider, model=self.settings.selected_model)
             run.artifacts = {'workflow': workflow} if workflow != 'legacy' else {}
             if workflow != 'design' and needs_plan(Brief.model_validate(project.brief)):
@@ -123,6 +133,15 @@ class Pipeline:
                 if source_run and source_run.project_id == project_id:
                     for key in ('plan', 'source_material'):
                         if key in source_run.artifacts: run.artifacts[key] = source_run.artifacts[key]
+            if resolved_brief.canvas and workflow!='text':
+                from app.canvas import CanvasContext
+                from app.page_composition import page_policy,PAGE_VERSION
+                from app.composition_checkpoints import run_contract
+                canvas=CanvasContext.resolve(resolved_brief.canvas)
+                run.artifacts.update(canvas_geometry_version='canvas-geometry.v1',canvas_sha256=canvas.sha256,
+                    canvas_policy_version=PAGE_VERSION,typography_policy=page_policy(canvas,resolved_brief.typography_profile).model_dump(mode='json'),
+                    shared_composition_contract=run_contract())
+                if resolved_brief.experimental_design=='kimi-editorial-v1':run.artifacts['experimental_design_version']='canvas-editorial.v1'
             if workflow != 'text' and project.style_profile and project.style_profile.get('enabled', True):
                 run.artifacts = {**(run.artifacts or {}), 'style_profile': StyleProfile.model_validate(project.style_profile).model_dump(mode='json')}
             if workflow != 'text' and project.brief.get("style") == "template":
@@ -165,12 +184,17 @@ class Pipeline:
                 run = session.get(Run, run_id)
                 project_id, brief = run.project_id, Brief.model_validate(run.input)
                 artifacts, provider_name, model = dict(run.artifacts), run.provider, run.model
+                run_created_at=run.created_at
             measurement_session=None
             if artifacts.get('shared_composition_contract'):
                 from app.composition_checkpoints import verify_run
                 from app.composition_measurement import MeasurementSession
                 verify_run(artifacts['shared_composition_contract'])
                 measurement_session=MeasurementSession()
+            if artifacts.get('canvas_geometry_version'):
+                from app.canvas import CanvasContext
+                if artifacts['canvas_sha256']!=CanvasContext.resolve(brief.canvas).sha256:
+                    raise ValueError('Canvas checkpoint geometry changed; partial results cannot be reused')
             profile = StyleProfile.model_validate(artifacts['style_profile']) if artifacts.get('style_profile') else None
             workflow = artifacts.get('workflow', 'legacy')
             if workflow == 'text': brief = brief.model_copy(update={'include_images': True})
@@ -235,6 +259,10 @@ class Pipeline:
                     stages=tuple(s for name in stages for s in ((name,'asset_plan','assets','media_compose') if name=='compose' else (name,)))
                 if artifacts.get('experimental_design_version'):
                     stages=tuple(s for name in stages for s in (('experimental_design',name) if name=='qa' else (name,)))
+            if artifacts.get('canvas_geometry_version'):
+                stages=(('outline',) if workflow!='design' else ())+(('visual',) if artifacts.get('visual_version') else ())+('compose',)
+                if artifacts.get('experimental_design_version'):stages+=('experimental_design',)
+                stages+=('qa','render')
             if workflow != 'design' and artifacts.get('planning_version'): stages = ('plan', *stages)
             for stage_index, stage in enumerate(stages):
                 await asyncio.sleep(0)
@@ -382,6 +410,23 @@ class Pipeline:
                             context_length, output_tokens, self.settings.inference_timeout,
                             spec_type=ArtisticCompositionSpec if artifacts.get('art_direction_version') else AdaptiveCompositionSpec if artifacts.get('typography_version') else CompositionSpec,typography_context=artifacts.get('typography_policy'),art_context=artifacts.get('art_slide_profiles'),deck_context=artifacts.get('deck_visual'))
                     artifacts.pop('composition_partial', None)
+                elif stage == 'compose' and artifacts.get('canvas_geometry_version'):
+                    from app.page_pipeline import compose_pages
+                    outline=Outline.model_validate(artifacts['outline'])
+                    def page_progress(done,total):
+                        self.update(run_id,artifacts=dict(artifacts),progress=int((stage_index+done/total)*100/len(stages)))
+                    deck=await compose_pages(self.store,project_id,brief,outline,artifacts.get('content_provider',provider_name),
+                        artifacts.get('content_model',model),run_created_at,artifacts,measurement_session,checkpoint,page_progress)
+                    from app.design_system import profile_from_deck
+                    artifacts['design_profile']=profile_from_deck(deck,brief).model_dump(mode='json')
+                    if workflow=='design':
+                        deck.generation.update(content_run_id=str(artifacts['storyboard'].get('source_run_id') or ''),design_provider=provider_name,
+                            design_run_id=run_id,storyboard_sha256=hashlib.sha256(outline.model_dump_json().encode()).hexdigest())
+                    if artifacts.get('plan'):
+                        deck.generation.update(plan_version='1.0',plan_run_id=run_id,slide_count_mode=brief.slide_count_mode,
+                            source_sha256=artifacts['plan']['source_sha256'],context_tokens=str(context_length))
+                    if material.text:deck.generation.update(source_sha256=artifacts['source_material']['sha256'],context_tokens=str(context_length))
+                    artifact=deck.model_dump(mode='json')
                 elif stage == "compose":
                     outline = Outline.model_validate(artifacts["outline"])
                     design = DesignPlan.model_validate(artifacts["design"]) if "design" in artifacts else None
@@ -559,11 +604,11 @@ class Pipeline:
                             contract=identity(deck,deck.slides[index],policy=typography_policy,phase='editorial',position=index,previous=previous,
                                 image_loader=AssetStore(self.store).loader(project_id),font_loader=FontStore(self.store).loader(project_id))
                             verify_identity(entry.get('shared_core_checkpoint'),contract)
-                            selected=Slide.model_validate(entry['slide'])
+                            selected=Slide.model_validate(entry['slide'],context={'canvas':CanvasContext.from_presentation(deck)})
                             previous={'strategy':entry['report']['selected_strategy'],'intent':entry['report'].get('source_intent'),
                                 'icons':[e.icon_id for e in selected.elements if e.kind=='icon']}
                     if saved:
-                        last=saved[-1];last_slide=Slide.model_validate(last['slide'])
+                        last=saved[-1];last_slide=Slide.model_validate(last['slide'],context={'canvas':CanvasContext.from_presentation(deck)})
                         previous={'strategy':last['report']['selected_strategy'],'intent':last['report'].get('source_intent'),
                             'icons':[e.icon_id for e in last_slide.elements if e.kind=='icon']}
                     for index in range(len(saved),len(deck.slides)):
@@ -581,12 +626,12 @@ class Pipeline:
                         previous={'strategy':layout_report['selected_strategy'],'intent':layout_report.get('source_intent'),
                             'icons':[e.icon_id for e in result.elements if e.kind=='icon']};checkpoint()
                     for index,entry in enumerate(saved):
-                        source=Slide.model_validate(entry['input'])
+                        source=Slide.model_validate(entry['input'],context={'canvas':CanvasContext.from_presentation(deck)})
                         if entry['input_sha256']!=input_hash(source,typography_policy):raise ValueError('Experimental design checkpoint input changed')
-                        deck.slides[index]=Slide.model_validate(entry['slide'])
-                    deck.generation['experimental_design_version']=VERSION
+                        deck.slides[index]=Slide.model_validate(entry['slide'],context={'canvas':CanvasContext.from_presentation(deck)})
+                    deck.generation['experimental_design_version']=artifacts['experimental_design_version']
                     artifacts['compose']=deck.model_dump(mode='json')
-                    artifacts['experimental_design_report']={'version':VERSION,'slides':[entry['report'] for entry in saved],
+                    artifacts['experimental_design_report']={'version':artifacts['experimental_design_version'],'slides':[entry['report'] for entry in saved],
                         'candidate_count':sum(entry['report']['candidate_count'] for entry in saved),
                         'fallbacks':[entry['report']['slide_position'] for entry in saved if entry['report']['fallback']],
                         'seconds':round(sum(entry['report']['seconds'] for entry in saved),4),
@@ -605,7 +650,7 @@ class Pipeline:
                     images, fonts = AssetStore(self.store).loader(project_id), FontStore(self.store).loader(project_id)
                     partial = artifacts.get('qa_partial', {})
                     if not partial:
-                        if artifacts.get('composition_version') in ('2.0','2.1','2.2'):
+                        if artifacts.get('canvas_geometry_version') or artifacts.get('composition_version') in ('2.0','2.1','2.2'):
                             from app.renderers.engine import inspect_layout
                             adjustments=[]
                             overflows=await asyncio.to_thread(inspect_layout,deck,images,fonts)

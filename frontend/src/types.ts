@@ -8,6 +8,7 @@ export interface CanvasSpec {
 }
 export interface Brief {
   canvas?: CanvasSpec | null;
+  experimental_design?:'legacy'|'kimi-editorial-v1';
   asset_settings?:AssetSettings;
   deck_director?:'legacy'|'v1';director_locks?:Record<number,{family:CompositionSpec['layout_family']}>;
   name: string; topic: string; audience: string; slide_count: number; language: 'ru' | 'en'; style: 'editorial' | 'midnight' | 'botanical' | 'custom' | 'template'; template_id?: string | null; design_prompt?: string; include_images?: boolean;
@@ -20,7 +21,7 @@ export interface Brief {
   template_variant?: string | null; heading_font?: FontFamily | null; body_font?: FontFamily | null; typography_scale?: number; layout_choices?: Record<number, LayoutName>;
 }
 export type LayoutName = 'cover' | 'content' | 'closing' | 'split_media' | 'cards' | 'columns' | 'statement' | 'section'
-export type DesignSelection = Pick<Brief, 'asset_settings' | 'style' | 'template_id' | 'template_tint' | 'template_variant' | 'heading_font' | 'body_font' | 'typography_scale' | 'layout_choices' | 'design_prompt' | 'include_images' | 'image_policy' | 'slide_image_policies' | 'semantic_design' | 'vision_review' | 'composition_engine' | 'typography_engine' | 'typography_profile' | 'art_direction_engine' | 'art_direction_style' | 'deck_director' | 'director_locks'>
+export type DesignSelection = Pick<Brief, 'experimental_design' | 'asset_settings' | 'style' | 'template_id' | 'template_tint' | 'template_variant' | 'heading_font' | 'body_font' | 'typography_scale' | 'layout_choices' | 'design_prompt' | 'include_images' | 'image_policy' | 'slide_image_policies' | 'semantic_design' | 'vision_review' | 'composition_engine' | 'typography_engine' | 'typography_profile' | 'art_direction_engine' | 'art_direction_style' | 'deck_director' | 'director_locks'>
 export type TypographyProfile = 'corporate' | 'editorial' | 'educational' | 'technological' | 'minimal' | 'marketing'
 export type TypographyRole = 'display' | 'hero_statement' | 'cover_title' | 'slide_title' | 'section_title' | 'card_title' | 'lead' | 'body_large' | 'body' | 'supporting_text' | 'caption' | 'eyebrow' | 'quote' | 'metric' | 'call_to_action' | 'footer'
 export interface TextStyle { version: '2.0'; role: TypographyRole; dominant: boolean; spans: {start:number;end:number;text:string;weight?:400|600|700|null;color?:string|null}[] }

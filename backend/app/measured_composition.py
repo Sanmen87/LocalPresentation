@@ -82,8 +82,9 @@ def evaluate(context, strategy, *, session=None):
         resources.image_loader, resources.font_loader,
         session=session or MeasurementSession(context.budgets.cache_bytes), context=context)
     candidates=[]
-    for slide, measured, item in zip(optimized, rows, prepared):
+    for index,(slide, measured, item) in enumerate(zip(optimized, rows, prepared)):
         try:
+            if str(index) in instrumentation.get('adaptation_errors',{}):raise ValueError(instrumentation['adaptation_errors'][str(index)])
             slide=Slide.model_validate(slide.model_dump(mode='json'),context={'canvas':context.canvas})
             preferred=context.preferred() or context.source.copy().composition or slide.composition or ArtisticCompositionSpec()
             checked=slide if slide.composition else slide.model_copy(update={'composition':preferred})
@@ -122,13 +123,18 @@ def editorial_deck(deck, image_loader=None, font_loader=None, capture=None):
     for index, source in enumerate(original.slides):
         context = build_context(result, source, policy=policy, position=index, previous=previous,
                                 image_loader=image_loader, font_loader=font_loader)
-        selected, report = compose(context, EditorialStrategy(), capture=capture, session=session)
+        if result.canvas:
+            from app.page_composition import CanvasStrategy
+            strategy=CanvasStrategy('editorial')
+        else:strategy=EditorialStrategy()
+        selected, report = compose(context, strategy, capture=capture, session=session)
         result.slides[index] = selected
         previous = {'strategy': report['selected_strategy'], 'intent': report.get('source_intent'),
                     'icons': [e.icon_id for e in selected.elements if e.kind == 'icon']}
         reports.append(report)
-    result.generation['experimental_design_version'] = VERSION
-    return result, {'version': VERSION, 'slides': reports, 'candidate_count': sum(r['candidate_count'] for r in reports),
+    version='canvas-editorial.v1' if result.canvas else VERSION
+    result.generation['experimental_design_version'] = version
+    return result, {'version': version, 'slides': reports, 'candidate_count': sum(r['candidate_count'] for r in reports),
         'fallbacks': [r['slide_position'] for r in reports if r['fallback']],
         'seconds': round(time.perf_counter()-start, 4), 'cpu_seconds': round(time.process_time()-cpu, 4),
         'model_calls': 0, 'gpu_calls': 0,

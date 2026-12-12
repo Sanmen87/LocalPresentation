@@ -1,5 +1,30 @@
 # Implementation status
 
+## Phase 4.8.3 - measured page composition checkpoint - 2026-12-12
+
+- Explicit CanvasSpec routes to `canvas-classic.v1` / opt-in
+  `canvas-editorial.v1`, `canvas-base.v1` geometry and `page-typography.v1`.
+  Both use the existing shared bounded measurement service and preservation
+  gates. Legacy strategies/scores and original margin 1.5 are unchanged.
+- Width-driven groups, portrait stacking, intrinsic process rows, media slots,
+  physical text roles, owning alpha masks and contextual image targets implemented.
+  No text truncation/repagination or added model/GPU calls. Unsupported template,
+  reference layout, global orchestration and scoped AI edit paths reject explicitly.
+- Eleven required authored cases plus a same-asset A4 Landscape check pass real
+  Chromium/PNG/PDF. Preserved Qwen cutout has 68.2% transparent pixels and exact
+  archived bytes. Full source/output IR, measurements, geometry, 96/192/300 DPI
+  PNGs, selectable PDF and contact sheet: `test-results/universal-canvas-v1/pages-final`.
+  Unfit content refuses publication and leaves its authoritative source intact.
+- Actual cancellation/drain/resume for both page strategies, warm cache/DPI
+  invalidation and API workflow: **10 tests passed**. Frontend **70 passed**;
+  build and 28 schema checks pass. Full backend and live browser acceptance pending.
+- Final composition replay: **45/45 PNG bytes**, six complete native decks,
+  candidates/alternatives/decisions exact. Original 550 archived files including
+  all 272 accepted hashes intact. Frozen/additional replays underway.
+- Sampled authored-page run peaks: Python 168,710,144 B, Chromium tree
+  399,556,608 B, minimum available host RAM 12,095,172,608 B. These are sampled
+  process figures, not a memory-leak or full document support claim.
+
 ## Phase 4.8.2 - renderer/editor foundation checkpoint - 2026-12-12
 
 - One existing Chromium renderer now resolves dynamic CSS/page/viewport geometry.

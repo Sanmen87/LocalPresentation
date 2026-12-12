@@ -97,8 +97,10 @@ def measure(deck,candidates,plans,policy,adapt,image_loader=None,font_loader=Non
         for e in candidate.elements:
             if e.kind!='text':continue
             r=policy.roles[e.text_style.role if e.text_style else e.role if e.role in ('footer','eyebrow') else 'body'];target=preferred_size(e,policy) if e.text_style else e.font_size
+            if deck.canvas and e.protection and e.protection.style:target=e.font_size
             sizes=sorted({r.minimum,*[round(r.minimum+(target-r.minimum)*i/5) for i in range(1,6)]})
-            entries[str(e.id)]={'sizes':sizes,'target':target,'cache_base':probe_base(e,render_signature)}
+            entries[str(e.id)]={'sizes':sizes,'target':target,'cache_base':probe_base(e,render_signature),
+                **({'fixed_width':e.width} if deck.canvas and e.protection and e.protection.layout else {})}
         requests.append(entries)
     with rendered_page(render_html(deck.model_copy(update={'slides':candidates}),image_loader,font_loader)) as page:
         bases={v['cache_base'] for request in requests for v in request.values()}
@@ -133,6 +135,7 @@ def measure(deck,candidates,plans,policy,adapt,image_loader=None,font_loader=Non
             for(const [id,e] of nodes) for(const size of itemRequests[id].sizes) {
               const group=groups.find(g=>g.id===e.dataset.groupId);let width=e.clientWidth;
               if(group)width=widths[group.id]-2*group.padding-(group.leading||0);
+              if(itemRequests[id].fixed_width!==undefined)width=itemRequests[id].fixed_width;
               const key='probe:'+itemRequests[id].cache_base+':'+browserVersion+':'+width+':'+size;
               jobs.push({id,size,key,e,width});
             }
@@ -158,7 +161,14 @@ def measure(deck,candidates,plans,policy,adapt,image_loader=None,font_loader=Non
           probeRoot.remove();return {probes:output,added,used,counts};
         }""",{'requests':requests,'plans':plans,'cache':view,'cacheable':cacheable,'browserVersion':page.context.browser.version})
         probes=result['probes'];session.merge(result['added'],result['used'])
-        optimized=[adapt(s,plan,probe,policy) for s,plan,probe in zip(candidates,plans,probes)]
+        optimized=[];adaptation_errors={}
+        for index,(s,plan,probe) in enumerate(zip(candidates,plans,probes)):
+            try:optimized.append(adapt(s,plan,probe,policy))
+            except ValueError as error:
+                if not deck.canvas:raise
+                # This private failed draft is still measured for diagnostics,
+                # but is explicitly invalidated; never promoted to an original.
+                optimized.append(s.model_copy(deep=True));adaptation_errors[str(index)]=str(error)[:500]
         updates=[[dict(id=str(e.id),x=e.x,y=e.y,width=e.width,height=e.height,size=e.font_size) for e in s.elements if e.kind!='connector'] for s in optimized]
         page.evaluate("""updates=>{[...document.querySelectorAll('.slide')].forEach((slide,i)=>{for(const u of updates[i]){const e=slide.querySelector(`[data-element-id="${u.id}"]`);Object.assign(e.style,{left:u.x+'px',top:u.y+'px',width:u.width+'px',height:u.height+'px',fontSize:u.size+'px'});}})}""",updates)
         measured=page.locator('.slide').evaluate_all("""slides=>slides.map(slide=>{const outer=slide.getBoundingClientRect();return [...slide.querySelectorAll('.element,.effect-caption')].map(e=>{
@@ -175,4 +185,5 @@ def measure(deck,candidates,plans,policy,adapt,image_loader=None,font_loader=Non
         cdp.detach()
         return optimized,measured,probes,{'browser_sessions':1,'measurement_rounds':2,'font_probes':sum(len(v['variants']) for p in probes for k,v in p.items() if k!='group_widths'),'font_audit':audit,
             **result['counts'],**session.stats(),'actual_font_probes':result['counts']['probe_cache_misses'],
-            'cacheable_embedded_faces':cacheable,'measurement_revision':MEASUREMENT_REVISION,'measurement_implementation_sha256':implementation}
+            'cacheable_embedded_faces':cacheable,'measurement_revision':MEASUREMENT_REVISION,'measurement_implementation_sha256':implementation,
+            **({'adaptation_errors':adaptation_errors} if adaptation_errors else {})}

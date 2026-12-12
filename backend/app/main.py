@@ -226,6 +226,8 @@ def create_app(settings: Settings | None = None):
     async def regenerate_scope(project_id: UUID, update: RegenerateRequest, request: Request):
         if update.presentation.project_id != project_id:
             raise HTTPException(422, "Presentation belongs to another project")
+        if update.presentation.canvas:
+            raise HTTPException(409,'Scoped LLM rewriting/tool editing is not enabled for canvas-base.v1; use manual editing or regenerate page design')
         slide = next((slide for slide in update.presentation.slides if slide.id == update.slide_id), None)
         if slide is None or update.element_id is not None and not any(el.id == update.element_id for el in slide.elements):
             raise HTTPException(422, "Selected slide or block is absent")

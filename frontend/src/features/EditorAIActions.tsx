@@ -17,6 +17,10 @@ interface Props {
 interface Variant { slide: Slide; element_id: string | null; mock: boolean; provider: string; tool_trace?: {tool:string;error:boolean;summary:string}[] }
 
 export function EditorAIActions({ projectId, revision, deck, slide, elementId, disabled, onApply, onError, onPending }: Props) {
+  return deck.canvas?null:<LegacyEditorAIActions projectId={projectId} revision={revision} deck={deck} slide={slide} elementId={elementId} disabled={disabled} onApply={onApply} onError={onError} onPending={onPending}/>
+}
+
+function LegacyEditorAIActions({ projectId, revision, deck, slide, elementId, disabled, onApply, onError, onPending }: Props) {
   const t = useText(); const client = useQueryClient()
   const ru=useStudio(s=>s.language)==='ru';const [useTools,setUseTools]=useState(true)
   const toolLabels:Record<string,string>=ru?{get_slide:'Чтение слайда',add_image_block:'Добавление фотоблока',set_layout:'Перекомпоновка',set_photo_frame:'Оформление фото',render_preview:'Проверка превью',finish_proposal:'Подготовка предложения'}:{get_slide:'Read slide',add_image_block:'Add image slot',set_layout:'Recompose',set_photo_frame:'Frame photo',render_preview:'Inspect preview',finish_proposal:'Prepare proposal'}

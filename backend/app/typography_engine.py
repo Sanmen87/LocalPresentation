@@ -14,6 +14,14 @@ def checkpoint_hash(slide,spec,profile,policy):
 
 
 def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=None,capture=None,extension=None,*,measurement_session=None):
+    if deck.canvas:
+        from app.canvas import CanvasContext
+        from app.page_composition import CanvasStrategy,page_policy
+        from app.composition_context import build_context
+        from app.measured_composition import compose
+        policy=page_policy(CanvasContext.from_presentation(deck),policy.profile if policy else 'educational')
+        context=build_context(deck,slide,preferred=spec,design=profile,policy=policy,image_loader=image_loader,font_loader=font_loader)
+        return compose(context,CanvasStrategy(),capture=capture,session=measurement_session)
     from app.typography_policy import policy as make_policy
     from app.typography_contracts import TypographyPolicy
     from app.renderers.engine import typography_candidates

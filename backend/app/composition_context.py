@@ -176,9 +176,9 @@ def build_context(deck, source, *, policy, preferred=None, design=None, position
     art = for_slide(deck, source.id)
     if position is None: position = next((i for i, s in enumerate(deck.slides) if s.id == source.id), 0)
     from app.alpha_geometry import masks_for
-    masks=masks_for(source,image_loader)
-    media_area=sum(masks[str(e.id)].histogram()[255] if str(e.id) in masks else e.width*e.height for e in source.elements if e.kind=='image')/(deck.width*deck.height)
     canvas=CanvasContext.from_presentation(deck)
+    masks=masks_for(source,image_loader,canvas)
+    media_area=sum(masks[str(e.id)].histogram()[255] if str(e.id) in masks else e.width*e.height for e in source.elements if e.kind=='image')/(deck.width*deck.height)
     return CompositionContext(source=ModelSnapshot.of(source,canvas=canvas), deck=ModelSnapshot.of(deck),source_media_area=media_area,
         canvas=canvas, groups=groups,
         design=ModelSnapshot.of(design or profile_from_deck(deck)), typography=ModelSnapshot.of(policy),

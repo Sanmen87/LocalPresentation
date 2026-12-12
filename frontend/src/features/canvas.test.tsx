@@ -5,6 +5,8 @@ import { CanvasPicker } from '../components/CanvasPicker'
 import { SlideCanvas } from '../components/SlideCanvas'
 import { createBlock,blockKinds } from './blocks'
 import type { Element,Slide,Theme,Presentation } from '../types'
+import type { Project } from '../types'
+import { CanvasDesignStep } from './CanvasDesignStep'
 
 const theme:Theme={name:'QA',font:'Arial',foreground:'#222222',background:'#FFFFFF',accent:'#006655',surface:'#EEEEEE'}
 const owner={width:210*96/25.4,height:297*96/25.4,canvas:canvasPreset('a4-portrait')!}
@@ -38,4 +40,14 @@ it('creates every manual block inside a portrait page without stretching a legac
     expect(e.x).toBeGreaterThanOrEqual(0);expect(e.y+e.height).toBeLessThanOrEqual(owner.height)
     expect(e.x+e.width).toBeLessThanOrEqual(owner.width)
   }
+})
+
+it('submits the supported page workflow and preserves explicit Editorial opt-in',()=>{
+  const start=vi.fn()
+  const project={id:'owned',brief:{canvas:owner.canvas,style:'editorial',include_images:false}} as Project
+  render(<CanvasDesignStep project={project} disabled={false} onStart={start} onBack={vi.fn()}/>)
+  fireEvent.click(screen.getByLabelText('Попробовать дополнительные варианты Editorial'))
+  fireEvent.click(screen.getByText('Создать страницы'))
+  expect(start).toHaveBeenCalledWith(expect.objectContaining({semantic_design:false,composition_engine:'v2',
+    typography_engine:'v2',experimental_design:'kimi-editorial-v1',deck_director:'legacy'}))
 })

@@ -31,3 +31,15 @@ def test_new_canvas_png_preview_density_is_explicit_and_bounded(client,brief):
         response=client.get(path+query);assert response.status_code==200,response.text
         assert Image.open(io.BytesIO(response.content)).size==size
     assert client.get(path+'?dpi=600').status_code==422
+
+
+def test_image_job_target_uses_page_bounds_without_changing_provider_limits():
+    from app.image_schemas import ImageStart
+    spec=CanvasSpec(width=210,height=297,unit='mm',preset='a4',raster_dpi=96)
+    value=native(spec);image={'kind':'image','x':40,'y':800,'width':300,'height':240,'image_prompt':'Owned existing image target','font_size':15}
+    value['slides'][0]['elements'].append(image)
+    from app.schemas import Presentation
+    deck=Presentation.model_validate(value);target=deck.slides[0].elements[-1]
+    request=ImageStart.model_validate({'revision':1,'presentation':deck.model_dump(mode='json'),'slide_id':str(deck.slides[0].id),
+        'element':target.model_dump(mode='json'),'parameters':{'checkpoint':'installed.safetensors','prompt':'Owned typed parameters','width':1024,'height':576}})
+    assert request.element.y==800 and request.parameters.width==1024 and request.parameters.height==576

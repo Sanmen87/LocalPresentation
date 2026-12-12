@@ -15,6 +15,7 @@ import { useWorkflowText } from './workflowText'
 import { useText } from '../i18n'
 import { DesignMediaOptions } from './DesignMediaOptions'
 import type { DesignSelection, DesignTemplate, FontFamily, LayoutName, Project, TemplateCategory } from '../types'
+import { CanvasDesignStep } from './CanvasDesignStep'
 
 export function DesignPicker({ value, onChange, disabled, templates, templateOnly = false }: {
   value: DesignSelection; onChange: (value: DesignSelection) => void; disabled: boolean; templates: DesignTemplate[]; onError: (message: string) => void; templateOnly?: boolean
@@ -76,6 +77,10 @@ export function DesignPicker({ value, onChange, disabled, templates, templateOnl
 }
 
 export function DesignStep({ project, disabled, onStart, onBack, onError }: { project: Project; disabled: boolean; onStart: (design: DesignSelection) => void; onBack: () => void; onError: (message: string) => void }) {
+  return project.brief.canvas?<CanvasDesignStep project={project} disabled={disabled} onStart={onStart} onBack={onBack}/>:<LegacyDesignStep project={project} disabled={disabled} onStart={onStart} onBack={onBack} onError={onError}/>
+}
+
+function LegacyDesignStep({ project, disabled, onStart, onBack, onError }: { project: Project; disabled: boolean; onStart: (design: DesignSelection) => void; onBack: () => void; onError: (message: string) => void }) {
   const w = useWorkflowText(); const t = useText(); const [selection, setRawSelection] = useState<DesignSelection>({ asset_settings:project.brief.asset_settings,style: project.brief.style, template_id: project.brief.template_id,
     template_variant: project.brief.template_variant, template_tint: project.brief.template_tint, design_prompt: project.brief.design_prompt, include_images: project.brief.include_images,
     heading_font: project.brief.heading_font, body_font: project.brief.body_font, typography_scale: project.brief.typography_scale || 1, layout_choices: {}, composition_engine: project.brief.composition_engine || 'legacy', typography_engine: project.brief.typography_engine || 'legacy', typography_profile: project.brief.typography_profile || 'educational', art_direction_engine: project.brief.art_direction_engine || 'legacy', art_direction_style: project.brief.art_direction_style || 'educational', deck_director:project.brief.deck_director||'legacy',director_locks:project.brief.director_locks||{}, semantic_design: !!project.brief.semantic_design, vision_review: !!project.brief.vision_review,image_policy:project.brief.image_policy||'auto',slide_image_policies:project.brief.slide_image_policies||{} })

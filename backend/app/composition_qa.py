@@ -10,15 +10,17 @@ def overlap(a,b):
 
 
 def assess(deck,original,candidate,profile,measurements,preferred,typography_policy=None,image_loader=None):
+    from app.canvas import CanvasContext
+    canvas=CanvasContext.from_presentation(deck)
     critical=violations(original,candidate)+raster_violations(candidate,image_loader);warnings=[]
     for row in measurements:
         if row['kind']=='connector':continue
-        if row['x']<-.5 or row['y']<-.5 or row['x']+row['width']>1280.5 or row['y']+row['height']>720.5:critical.append('out_of_bounds:'+row['id'])
+        if row['x']<-.5 or row['y']<-.5 or row['x']+row['width']>canvas.width+.5 or row['y']+row['height']>canvas.height+.5:critical.append('out_of_bounds:'+row['id'])
         if row['kind']=='text' or row['caption']:
             if row['scroll_height']>row['client_height']+1 or row['scroll_width']>row['client_width']+1:critical.append('text_overflow:'+row['id'])
     texts=[e for e in candidate.elements if e.kind=='text'];media=[e for e in candidate.elements if e.kind=='image']
     from app.alpha_geometry import masks_for,overlap as alpha_overlap
-    masks=masks_for(candidate,image_loader)
+    masks=masks_for(candidate,image_loader,canvas)
     collision=lambda a,b:alpha_overlap(a,b,masks)
     for e in texts:
         from app.typography_policy import minimum_readable_size
@@ -66,7 +68,7 @@ def assess(deck,original,candidate,profile,measurements,preferred,typography_pol
     # Approximate text footprint, separately from allocated boxes. Penalizes overly
     # empty and overly dense canvases, without rewarding overlapping containers.
     ink=sum(min(e.width*e.height,len(e.text)*e.font_size**2*.52) for e in texts)
-    occupied=(ink+sum(masks[str(e.id)].histogram()[255] if str(e.id) in masks else e.width*e.height for e in media))/(1280*720)
+    occupied=(ink+sum(masks[str(e.id)].histogram()[255] if str(e.id) in masks else e.width*e.height for e in media))/(canvas.width*canvas.height)
     utilization=max(0,1-abs(occupied-.42)/.42)
     ratio_errors=[]
     for e in media:
@@ -83,7 +85,7 @@ def assess(deck,original,candidate,profile,measurements,preferred,typography_pol
     preference=1 if candidate.composition.layout_family==preferred.layout_family else 0
     semantic=1 if (candidate.semantic_kind=='process' and candidate.composition.layout_family=='process' or candidate.semantic_kind=='comparison' and candidate.composition.layout_family=='comparison' or candidate.semantic_kind=='cards' and candidate.composition.layout_family=='bento') else 0
     emphasis=candidate.composition.visual_emphasis
-    emphasis_score=min(1,sum(e.width*e.height for e in media)/(1280*720)/.35) if emphasis=='media' else min(1,max((e.font_size for e in texts if e.role=='title'),default=32)/64) if emphasis=='title' else utilization
+    emphasis_score=min(1,sum(e.width*e.height for e in media)/(canvas.width*canvas.height)/.35) if emphasis=='media' else min(1,max((e.font_size for e in texts if e.role=='title'),default=32)/64) if emphasis=='title' else utilization
     components=dict(readability=min(1,text_size/32),space_use=utilization,image_proportion=image_quality,preferred=preference,semantic=semantic,emphasis=emphasis_score)
     score=round(35*components['readability']+25*utilization+15*image_quality+5*preference+10*semantic+10*emphasis_score,3)
     return dict(valid=not critical,score=score,critical=sorted(set(critical)),warnings=warnings,components=components,

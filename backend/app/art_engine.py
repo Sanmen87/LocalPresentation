@@ -10,6 +10,8 @@ def checkpoint_hash(slide,spec,profile,policy,art,director=None):
     return hashlib.sha256(value.encode()).hexdigest()
 
 def choose(deck,slide,spec,profile,image_loader=None,font_loader=None,policy=None,capture=None,*,measurement_session=None):
+    if deck.canvas:
+        return typography_choose(deck,slide,spec,profile,image_loader,font_loader,policy,capture,measurement_session=measurement_session)
     from app.typography_contracts import TypographyPolicy
     policy=policy or TypographyPolicy.model_validate_json(deck.generation['typography_policy'])
     art=for_slide(deck,slide.id)
