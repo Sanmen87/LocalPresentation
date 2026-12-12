@@ -15,10 +15,12 @@ os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH',str(ROOT/'.cache/ms-playwright'
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--stage',required=True)
     parser.add_argument('--output-root',type=Path,default=ROOT/'test-results/shared-composition-core-v1')
+    parser.add_argument('--fixture-root',type=Path,help='Read-only accepted fixture repository; application code still resolves from this worktree')
     args=parser.parse_args();out=args.output_root/args.stage
     assert not out.exists(),'Archive an existing owned run before repeating it'
     spec=importlib.util.spec_from_file_location('paired',ROOT/'scripts/check-kimi-design.py')
     paired=importlib.util.module_from_spec(spec);spec.loader.exec_module(paired)
+    if args.fixture_root:paired.ROOT=args.fixture_root.resolve()
     if args.stage != 'before':
         from app.measured_composition import editorial_deck
         paired.redesign=editorial_deck
@@ -41,7 +43,7 @@ def main():
             try:yield page
             finally:calls.append(page.evaluate('window.__compositionCounts'))
     engine.rendered_page=instrumented
-    saved=sys.argv;sys.argv=['check-kimi-design.py','--source-root',str(ROOT/'test-results'),'--output',str(out)]
+    saved=sys.argv;sys.argv=['check-kimi-design.py','--source-root',str(paired.ROOT/'test-results'),'--output',str(out)]
     try:paired.main()
     finally:sys.argv=saved;engine.rendered_page=original
     counters={'browser_sessions':len(calls),'calls':calls,

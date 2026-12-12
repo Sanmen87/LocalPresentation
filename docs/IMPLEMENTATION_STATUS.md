@@ -1,5 +1,27 @@
 # Implementation status
 
+## Main consolidation v1 - independent acceptance - 2026-12-13
+
+- Integration source: main `f110c30`, Kimi `eedb33e`; Editorial `2315b5a` was already
+  integrated. Merge `69a1095` and hardening `a1b4337` are reviewed without merging
+  unrelated provider/Qwen branches. Stable default and existing providers are unchanged.
+- Backend **487 passed** (480.24 s); frontend **70 passed**, production build passed;
+  **29 schemas** current. Clean clone reaches migration 0020 / 40 templates / zero
+  projects and idempotent repeat. Frozen replay retains 45/45 PNG, six native decks,
+  scores/candidates and 133 alternatives exactly, with unchanged Chromium counters.
+- Contract hardening covers unknown/missing/reused bindings, media refs, physical safe
+  space, treatment implementation, generated-ID collisions, original-source binding,
+  layer safety and connector/text intersections. Failing/passing evidence is preserved.
+- Final Rich and A/B/C/D visual replays passed after hardening, including A4 commercial,
+  custom canvas, dense text, protected Qwen RGBA and offline no-JS oracle. Declarative
+  production resume is not claimed. Real unfamiliar Gemma plans correctly refused after
+  bounded retries; earlier successful measured plan remains experimental evidence.
+- User brief/presentation/template/asset content is preserved. Prior QA archive metadata
+  and additions are separately identified in `user-data-preservation.json`; integration
+  made no live database writes and left the existing backend running.
+- Full independent report: `docs/research/MAIN_CONSOLIDATION_V1.md`; visual index:
+  `test-results/main-consolidation-v1/INDEX.md`. Final main/tag SHAs are recorded after merge.
+
 ## Stable source release v0.1.0 — user acceptance — 2026-12-06
 
 - User accepted Phase 4.6.3 and explicitly authorized merging the integration
