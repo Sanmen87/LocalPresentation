@@ -207,11 +207,11 @@ export function PresentationEditor(props: Props) {
   function geometry(key: 'x' | 'y' | 'width' | 'height', raw: string) {
     const n = Number(raw); if (!Number.isFinite(n)) return
     if ((key === 'width' || key === 'height') && element.effects?.frame === 'circle') {
-      const size = clamp(Math.round(n), 1, Math.min(canvas.width - element.x, canvas.height - element.y))
+      const size = clamp(value.canvas ? n : Math.round(n), 1, Math.min(canvas.width - element.x, canvas.height - element.y))
       patch(element.id, { width: size, height: size }); return
     }
     const max = key === 'x' ? canvas.width - element.width : key === 'y' ? canvas.height - element.height : key === 'width' ? canvas.width - element.x : canvas.height - element.y
-    patch(element.id, { [key]: clamp(Math.round(n), key === 'width' || key === 'height' ? 1 : 0, max) })
+    patch(element.id, { [key]: clamp(value.canvas ? n : Math.round(n), key === 'width' || key === 'height' ? 1 : 0, max) })
   }
   function layer(action: LayerAction) {
     const next = structuredClone(value)
@@ -294,7 +294,7 @@ export function PresentationEditor(props: Props) {
       </>}
       <BlockEffectsPanel element={element} accent={value.theme.accent} disabled={disabled} onChange={updates => patch(element.id, updates)}/>
       <ObjectProtectionControls element={element} onChange={updates => patch(element.id, updates)}/>
-      {element.kind !== 'connector' && <fieldset className="geometry-fields"><legend>{t.positionSize}</legend><div className="property-row"><label>X<input type="number" min={0} max={canvas.width - element.width} value={element.x} onChange={event => geometry('x', event.target.value)}/></label><label>Y<input type="number" min={0} max={canvas.height - element.height} value={element.y} onChange={event => geometry('y', event.target.value)}/></label></div><div className="property-row"><label>{t.width}<input type="number" min={1} max={canvas.width - element.x} value={element.width} onChange={event => geometry('width', event.target.value)}/></label><label>{t.height}<input type="number" min={1} max={canvas.height - element.y} value={element.height} onChange={event => geometry('height', event.target.value)}/></label></div></fieldset>}
+      {element.kind !== 'connector' && <fieldset className="geometry-fields"><legend>{t.positionSize}</legend><div className="property-row"><label>X<input type="number" step={value.canvas ? "any" : 1} min={0} max={canvas.width - element.width} value={element.x} onChange={event => geometry('x', event.target.value)}/></label><label>Y<input type="number" step={value.canvas ? "any" : 1} min={0} max={canvas.height - element.height} value={element.y} onChange={event => geometry('y', event.target.value)}/></label></div><div className="property-row"><label>{t.width}<input type="number" step={value.canvas ? "any" : 1} min={1} max={canvas.width - element.x} value={element.width} onChange={event => geometry('width', event.target.value)}/></label><label>{t.height}<input type="number" step={value.canvas ? "any" : 1} min={1} max={canvas.height - element.y} value={element.height} onChange={event => geometry('height', event.target.value)}/></label></div></fieldset>}
       <button className="button secondary delete-element" disabled={slide.elements.length <= 1} onClick={() => remove(element.id)}><Trash2 size={15}/>{t.deleteElement}</button>
       <label>{t.notes}<textarea rows={4} maxLength={2000} value={slide.notes} onChange={event => { const next = structuredClone(value); next.slides[index].notes = event.target.value; commit(next) }}/></label>
     </fieldset></Tabs.Content><div className="save-actions"><button className="button primary" disabled={!dirty || disabled || !valid} onClick={onSave}>{saving ? <Loader2 className="spin" size={15}/> : <Check size={15}/>} {t.save}</button>{dirty && <button className="text-button" disabled={disabled} onClick={() => { setPast([]); setFuture([]); onDiscard() }}>{t.discard}</button>}</div></Tabs.Root>

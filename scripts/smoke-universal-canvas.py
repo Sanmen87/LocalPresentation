@@ -112,6 +112,10 @@ def main():
                     expect(page.get_by_label('Y',exact=True)).to_have_value('1000')
                     page.get_by_label('Y',exact=True).fill(str(note['y']))
                     page.get_by_role('button',name='Сохранить',exact=True).click();page.wait_for_timeout(500)
+                    # Explicit manual editing records user authorship, including
+                    # when the original coordinate is restored. This is expected.
+                    note['protection']['provenance']='user'
+                    write(folder/'source-ir-after-explicit-edit.json',deck)
                 page.locator('.slide-thumb').nth(0).click()
                 title=next(e for e in deck['slides'][0]['elements'] if e['role']=='title')
                 page.locator(f'.canvas-stage [data-element-id="{title["id"]}"]').click()
