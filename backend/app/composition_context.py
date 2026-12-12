@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from app.design_system import DesignProfile, profile_from_deck
 from app.schemas import Presentation, Slide, CompositionSpec, AdaptiveCompositionSpec, ArtisticCompositionSpec
 from app.typography_contracts import TypographyPolicy
+from app.canvas import CanvasContext
 
 CONTEXT_REVISION = 'composition-context.v1'
 PRESERVATION_REVISION = 'native-preservation.ir1.18.v1'
@@ -34,33 +35,23 @@ def digest(value: str | bytes) -> str:
 class ModelSnapshot(Generic[T]):
     model: type[T] = field(repr=False)
     payload: str = field(repr=False)
+    canvas:CanvasContext|None=field(default=None,repr=False)
 
     @classmethod
-    def of(cls, value: T) -> ModelSnapshot[T]:
+    def of(cls, value: T, *, canvas=None) -> ModelSnapshot[T]:
         # Preserve ordered token dictionaries: legacy checkpoint hashes serialize
         # policies in authored role order. Fingerprints below remain canonical.
-        return cls(type(value), value.model_dump_json())
+        return cls(type(value), value.model_dump_json(),canvas)
 
     def copy(self) -> T:
-        return self.model.model_validate_json(self.payload)
+        return self.model.model_validate_json(self.payload,context={'canvas':self.canvas} if self.canvas else None)
 
     @property
     def sha256(self) -> str:
         return digest(canonical(json.loads(self.payload)))
 
 
-@dataclass(frozen=True)
-class CanvasDimensions:
-    width: float
-    height: float
-    unit: Literal['px'] = 'px'
-    adapter: str = 'presentation-ir1.18-canvas'
-
-    @classmethod
-    def from_presentation(cls, deck: Presentation):
-        # Existing Presentation validates its legacy canvas. No new size preset
-        # or proportional-rescaling contract is introduced by this adapter.
-        return cls(width=deck.width, height=deck.height)
+CanvasDimensions=CanvasContext  # Compatibility import; one resolved geometry type.
 
 
 @dataclass(frozen=True)
@@ -118,7 +109,7 @@ class VerifiedResources:
 class CompositionContext:
     source: ModelSnapshot[Slide]
     deck: ModelSnapshot[Presentation]
-    canvas: CanvasDimensions
+    canvas: CanvasContext
     groups: tuple[SemanticGroup, ...]
     design: ModelSnapshot[DesignProfile]
     typography: ModelSnapshot[TypographyPolicy]
@@ -149,7 +140,7 @@ class CompositionContext:
 
     def manifest(self, *, strategy_version: str, quality_revision: str):
         return dict(version=self.revision, source_sha256=self.source.sha256,
-            canvas={'width': self.canvas.width, 'height': self.canvas.height, 'unit': self.canvas.unit, 'adapter': self.canvas.adapter},
+            canvas=self.canvas.identity(),
             design_sha256=self.design.sha256, typography_sha256=self.typography.sha256,
             preferred_sha256=digest(self.preferred_json or 'null'), art_sha256=digest(self.art_json or 'null'),
             neighbor_sha256=digest(self.neighbor_json), resources=self.resources.manifest(),
@@ -187,8 +178,9 @@ def build_context(deck, source, *, policy, preferred=None, design=None, position
     from app.alpha_geometry import masks_for
     masks=masks_for(source,image_loader)
     media_area=sum(masks[str(e.id)].histogram()[255] if str(e.id) in masks else e.width*e.height for e in source.elements if e.kind=='image')/(deck.width*deck.height)
-    return CompositionContext(source=ModelSnapshot.of(source), deck=ModelSnapshot.of(deck),source_media_area=media_area,
-        canvas=CanvasDimensions.from_presentation(deck), groups=groups,
+    canvas=CanvasContext.from_presentation(deck)
+    return CompositionContext(source=ModelSnapshot.of(source,canvas=canvas), deck=ModelSnapshot.of(deck),source_media_area=media_area,
+        canvas=canvas, groups=groups,
         design=ModelSnapshot.of(design or profile_from_deck(deck)), typography=ModelSnapshot.of(policy),
         resources=VerifiedResources(tuple(resources), bool(embedded)), position=position, total=len(deck.slides),
         preferred_json=canonical(preferred.model_dump(mode='json')) if preferred else None,

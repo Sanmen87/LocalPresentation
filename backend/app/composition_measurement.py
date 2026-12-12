@@ -14,7 +14,7 @@ from app.composition_context import canonical, digest, MEASUREMENT_REVISION
 def implementation_signature():
     root=Path(__file__).parent
     files=(Path(__file__),*sorted((root/'renderers').glob('*.py')),*sorted((root/'renderers').glob('*.j2')),
-           *(root/name for name in ('block_effects.py','backgrounds.py','visual.py','fonts.py','typography_fonts.py','typography_policy.py','icons.py')))
+           *(root/name for name in ('block_effects.py','backgrounds.py','visual.py','fonts.py','typography_fonts.py','typography_policy.py','icons.py','canvas.py')))
     value=b''.join(p.read_bytes() for p in files)
     return digest(value+platform.platform().encode())
 

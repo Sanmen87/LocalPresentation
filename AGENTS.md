@@ -1,5 +1,15 @@
 # Local Presentation Studio
 
+- Phase 4.8 is authorized on `feature/universal-canvas-v1` from accepted Phase
+  4.7 review `906589d` (application `633b6a0`): versioned CanvasSpec/CanvasContext,
+  legacy adapter, owning bounds, unit conversion, one React/Chromium renderer,
+  real A4/custom PNG/PDF and versioned format-aware base composition/typography.
+  Preserve 45 PNG/native decisions, 272 baseline hashes, protected assets/objects,
+  legacy defaults and recorded runs. Work in gated contract/render/editor/layout
+  stages, isolated QA only. No main/source-Kimi edits/merge, mass user-data resize,
+  provider/GPU/model changes/downloads, image generation, Rich/Flow/pagination,
+  Auto Repair, full Alternatives API/UI or generated executable markup.
+
 - Phase 4.7 is authorized on `feature/shared-composition-core-v1` from accepted
   `95d4e0f`: passive immutable CompositionContext, Classic/Editorial strategy
   adapters, shared bounded Chromium measurements/cache and preservation gates,

@@ -14,7 +14,8 @@ os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH',str(ROOT/'.cache/ms-playwright'
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--stage',required=True)
-    args=parser.parse_args();out=ROOT/'test-results/shared-composition-core-v1'/args.stage
+    parser.add_argument('--output-root',type=Path,default=ROOT/'test-results/shared-composition-core-v1')
+    args=parser.parse_args();out=args.output_root/args.stage
     assert not out.exists(),'Archive an existing owned run before repeating it'
     spec=importlib.util.spec_from_file_location('paired',ROOT/'scripts/check-kimi-design.py')
     paired=importlib.util.module_from_spec(spec);spec.loader.exec_module(paired)

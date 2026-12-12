@@ -84,7 +84,7 @@ def evaluate(context, strategy, *, session=None):
     candidates=[]
     for slide, measured, item in zip(optimized, rows, prepared):
         try:
-            slide=Slide.model_validate(slide.model_dump(mode='json'))
+            slide=Slide.model_validate(slide.model_dump(mode='json'),context={'canvas':context.canvas})
             preferred=context.preferred() or context.source.copy().composition or slide.composition or ArtisticCompositionSpec()
             checked=slide if slide.composition else slide.model_copy(update={'composition':preferred})
             gate=assess(context.deck.copy(),context.source.copy(),checked,context.design.copy(),measured,preferred,context.typography.copy(),resources.image_loader)

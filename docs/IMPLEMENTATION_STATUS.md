@@ -1,5 +1,24 @@
 # Implementation status
 
+## Phase 4.8.1 - Canvas Contract checkpoint - 2026-12-12
+
+- Branch `feature/universal-canvas-v1` from accepted review `906589d` / app
+  `633b6a0`; main and source Kimi untouched, user `.vscode/` untracked/unmodified.
+- Frozen 550 evidence files: all original 272 hashes, 45 accepted PNG/native
+  cases plus Phase 4.7 final/frozen/additional artifacts. Manifest verifies.
+- Added immutable CanvasSpec 1.0 and CanvasContext, px/mm/pt conversion, physical
+  PDF/logical/raster dimensions, safe margins and fixed versioned resource caps.
+  Additive IR 1.19 uses explicit spec; legacy has no new serialized field.
+- Owning Presentation validates resolved dimensions and contextual Element bounds,
+  fonts/connectors/rotation. Standalone legacy validation remains intact. No DB
+  rewrite, template/provider/GPU/model changes or new format UI exposure yet.
+- Stage 4.8.1 real replay: **45/45 PNG bytes**, six canonical native decks and
+  all candidate scores/decisions/alternatives exact. Real Chromium calls still
+  131 width / 2,025 probe / 1,635 final rects. Context/schema tests **34 passed**;
+  final contract-only tests **20 passed**. Exported **28 schemas**.
+- Renderer/editor, canvas-aware layout and complete final acceptance are pending.
+  [Plan and audited boundaries](research/UNIVERSAL_CANVAS_PLAN.md).
+
 ## Phase 4.7 - shared measured core final acceptance - 2026-12-07
 
 - Application checkpoint **633b6a0**, branch `feature/shared-composition-core-v1`

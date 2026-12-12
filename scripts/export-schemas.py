@@ -17,11 +17,12 @@ from app.image_contracts import QwenImageParameters,VisualAssignment,ImageMedia
 from app.image_providers import ImageProviderDescriptor
 from app.image_schemas import ImageStart
 from app.image_study import StudyParameters
+from app.canvas import CanvasSpec
 
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
-    models={'presentation-ir':Presentation,'design-selection':DesignSelection,'reference-settings':ReferenceSettings,
+    models={'canvas-spec-v1':CanvasSpec,'presentation-ir':Presentation,'design-selection':DesignSelection,'reference-settings':ReferenceSettings,
             'storyboard':Storyboard,'style-profile':StyleProfile,'template-spec-v2':TemplateSpec,'composition-spec-v2':CompositionSpec,
             'composition-spec-v2-1':AdaptiveCompositionSpec,'typography-policy-v2':TypographyPolicy,'text-style-v2':TextStyle,
             'composition-spec-v2-2':ArtisticCompositionSpec,'art-direction-profile-v1':ArtDirectionProfile,'visual-grammar-v1':GrammarSpec,

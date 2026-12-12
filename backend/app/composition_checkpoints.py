@@ -13,7 +13,7 @@ def implementation_sha256():
         'typography_engine.py','typography_layout.py','typography_scoring.py','composition_layouts.py','composition.py',
         'composition_qa.py','preservation.py','experimental_engine.py','experimental_layout.py','experimental_quality.py',
         'art_engine.py','art_direction.py','visual_grammar.py','director_layout.py','media_composition.py','alpha_geometry.py',
-        'pipeline.py','schemas.py','typography_contracts.py','design_system.py','art_contracts.py')
+        'pipeline.py','schemas.py','typography_contracts.py','design_system.py','art_contracts.py','canvas.py')
     return digest(implementation_signature().encode()+b''.join((root/name).read_bytes() for name in files))
 
 

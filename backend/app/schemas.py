@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator, field_validator, ValidationInfo
+from app.canvas import CanvasSpec,CanvasContext,MAX_LOGICAL_SIZE,validate_element
 from app.typography_contracts import TextStyle,TypographyProfile
 from app.art_contracts import ArtStyle,ArtObservation,GrammarSpec,IconId
 from app.director_contracts import DirectorLock, Family
@@ -57,6 +58,7 @@ class BackgroundStyle(Schema):
 
 
 class Brief(Schema):
+    canvas:CanvasSpec|None=Field(default=None,exclude_if=lambda value:value is None)
     asset_settings:AssetSettings=Field(default_factory=AssetSettings)
     name: ShortText
     topic: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200000)]
@@ -268,13 +270,13 @@ class Element(Schema):
     container_style: Literal['panel','plain'] | None = None
     text_style: TextStyle | None = None
     protection: ObjectProtection | None = None
-    x: float = Field(ge=0, le=1280)
-    y: float = Field(ge=0, le=720)
-    width: float = Field(gt=0, le=1280)
-    height: float = Field(gt=0, le=720)
+    x: float = Field(ge=0, le=MAX_LOGICAL_SIZE)
+    y: float = Field(ge=0, le=MAX_LOGICAL_SIZE)
+    width: float = Field(gt=0, le=MAX_LOGICAL_SIZE)
+    height: float = Field(gt=0, le=MAX_LOGICAL_SIZE)
     z_index: int = Field(default=1, ge=0, le=20)
     text: str = Field(default="", max_length=600)
-    font_size: int = Field(default=28, ge=16, le=100)
+    font_size: int = Field(default=28, ge=8, le=200)
     font_family: FontFamily | None = None
     font_asset_id: UUID | None = None
     text_align: Literal["left", "center", "right"] = "left"
@@ -299,7 +301,7 @@ class Element(Schema):
     effects: BlockEffects|None=None
 
     @model_validator(mode="after")
-    def bounds(self):
+    def bounds(self,info:ValidationInfo):
         if self.text_style:
             if self.kind!='text':raise ValueError('Text style requires text')
             previous=0
@@ -317,16 +319,15 @@ class Element(Schema):
         if self.effects and self.effects.frame=='circle' and abs(self.width-self.height)>.01:raise ValueError('Circle frames require equal width and height')
         if self.image_generation and self.kind!='image':raise ValueError('Only image blocks may store image generation metadata')
         if self.kind == 'connector':
-            if (self.x, self.y, self.width, self.height) != (0, 0, 1280, 720):
-                raise ValueError('Connector geometry is determined by its endpoints on the full canvas')
+            if self.x!=0 or self.y!=0:
+                raise ValueError('Connector geometry starts at the owning canvas origin')
             if not self.connector_from or not self.connector_to or self.connector_from == self.connector_to:
                 raise ValueError('A connector needs two distinct endpoint elements')
             if self.text:
                 raise ValueError('Use a separate editable text element for connector labels')
         elif self.connector_from or self.connector_to or self.connector_anchor != 'auto':
             raise ValueError('Only connectors may reference endpoints or a routing anchor')
-        if self.x + self.width > 1280 or self.y + self.height > 720:
-            raise ValueError("Element is outside the canvas")
+        validate_element(self,(info.context or {}).get('canvas') or CanvasContext.resolve())
         if self.kind == "text" and not self.text.strip():
             raise ValueError("Text elements must not be empty")
         if self.role == "title" and len(self.text) > 120:
@@ -368,15 +369,39 @@ class Slide(Schema):
 
 
 class Presentation(Schema):
-    schema_version: Literal["1.15","1.16","1.17","1.18"] = "1.15"
+    schema_version: Literal["1.15","1.16","1.17","1.18","1.19"] = "1.15"
     project_id: UUID
     title: ShortText
     language: Literal["ru", "en"] = "ru"
-    width: Literal[1280] = 1280
-    height: Literal[720] = 720
+    canvas:CanvasSpec|None=Field(default=None,exclude_if=lambda value:value is None)
+    width: int|float = Field(default=1280,gt=0,le=MAX_LOGICAL_SIZE)
+    height: int|float = Field(default=720,gt=0,le=MAX_LOGICAL_SIZE)
     theme: Theme
     slides: list[Slide] = Field(min_length=1, max_length=100)
     generation: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode='before')
+    @classmethod
+    def canvas_geometry(cls,value):
+        if not isinstance(value,dict):return value
+        if value.get('schema_version','1.15') not in {f'1.{i}' for i in range(20)}:
+            raise ValueError('Unsupported Presentation IR version')
+        context=CanvasContext.resolve(value.get('canvas'))
+        if context.legacy:
+            if value.get('width',1280)!=1280 or value.get('height',720)!=720:
+                raise ValueError('Nonlegacy dimensions require an explicit CanvasSpec')
+            if value.get('schema_version')=='1.19':raise ValueError('IR 1.19 requires CanvasSpec')
+            return value
+        for field in ('width','height'):
+            if field in value and (not isinstance(value[field],(int,float)) or abs(value[field]-getattr(context,field))>1e-6):
+                raise ValueError('Resolved width/height mirror conflicts with authoritative CanvasSpec')
+        return {**value,'width':context.width,'height':context.height,'schema_version':'1.19'}
+
+    @field_validator('slides',mode='before')
+    @classmethod
+    def owning_canvas(cls,value,info):
+        context=CanvasContext.resolve(info.data.get('canvas'))
+        return [Slide.model_validate(s.model_dump(mode='json') if isinstance(s,Slide) else s,context={'canvas':context}) for s in value]
 
     @model_validator(mode="before")
     @classmethod
@@ -392,7 +417,8 @@ class Presentation(Schema):
             raise ValueError("Slide and element IDs must be unique")
         if self.schema_version=='1.15' and any(e.image_media is not None or isinstance(e.image_generation,(QwenImageGeneration,ProviderImageGeneration)) for s in self.slides for e in s.elements):self.schema_version='1.16'
         if self.schema_version in ('1.15','1.16') and any(e.connector_anchor!='auto' for s in self.slides for e in s.elements):self.schema_version='1.17'
-        if any(e.protection is not None for s in self.slides for e in s.elements):self.schema_version='1.18'
+        if self.canvas:self.schema_version='1.19'
+        elif any(e.protection is not None for s in self.slides for e in s.elements):self.schema_version='1.18'
         return self
 
 
