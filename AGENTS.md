@@ -1,5 +1,14 @@
 # Local Presentation Studio
 
+- Additional layout-expressiveness research is authorized on
+  `experiment/kimi-rich-design-v1`: an isolated typed GenerativeLayoutPlan, native
+  Visual Component Compiler and Declarative LayoutStrategy over the unchanged Shared
+  Measured Composition Core; paired Classic/Editorial/Rich/Declarative evidence and a
+  no-JS/no-network static HTML oracle. Preserve production workflows, IR 1.19, 45 PNG
+  parity, CanvasSpec, protection, physical A4 readability and existing checkpoints.
+  Do not add generated executable markup, expand IR without evidence, remove resource
+  limits, route the oracle to production or claim non-native HTML is editable IR.
+
 - Phase 4.9 is authorized on `experiment/kimi-rich-design-v1` from saved
   `feature/universal-canvas-v1` `dd91c74`: an independent design audit, typed Rich
   Visual Component Registry and opt-in Rich LayoutStrategy over the existing Shared

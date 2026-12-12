@@ -18,6 +18,7 @@ from app.image_providers import ImageProviderDescriptor
 from app.image_schemas import ImageStart
 from app.image_study import StudyParameters
 from app.canvas import CanvasSpec
+from app.declarative_contracts import GenerativeLayoutPlan
 
 
 def main():
@@ -30,7 +31,8 @@ def main():
             'visual-asset-plan-v1':AssetPlan,'visual-resource-execution-v1-1':AssetResource,'visual-asset-settings-v1':AssetSettings,
             'visual-asset-plan-v2':AssetPlanV2,'visual-resource-execution-v1-2':AssetResourceV2,
             'image-provider-v1':ImageProviderDescriptor,'image-start-v2':ImageStart,'qwen-image-parameters-v1':QwenImageParameters,
-            'visual-assignment-v1':VisualAssignment,'image-media-v1':ImageMedia,'qwen-image-study-parameters-v1':StudyParameters}
+            'visual-assignment-v1':VisualAssignment,'image-media-v1':ImageMedia,'qwen-image-study-parameters-v1':StudyParameters,
+            'generative-layout-plan-v1':GenerativeLayoutPlan}
     stale=[]
     for name,model in models.items():
         path=ROOT/'examples'/(name+'.schema.json');expected=model.model_json_schema()

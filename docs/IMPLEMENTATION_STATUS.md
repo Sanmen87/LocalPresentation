@@ -1,5 +1,30 @@
 # Implementation status
 
+## Additional layout-expressiveness research - 2026-12-12
+
+- Isolated `generative-layout-plan.v1`, native `visual-component-compiler.v1` and
+  `declarative-generative.v1` implemented without production pipeline or IR 1.19 changes.
+  Plans cover relative frames/anchors/priority/layers/nested visual groups/relations;
+  exact geometry, typography, alpha and mandatory gates remain in the shared core.
+- Final A/B/C/D corpus: **31 pages per strategy** across nine A4/16:9/Qwen/commercial
+  cases. Same-ID normalized frame delta: Editorial/Classic **0**, Rich/Classic **0.11599**,
+  Declarative/Classic **0.14535**, Declarative/Rich **0.09137**. D adds native editable
+  geometry, not only new scores or layout-family labels.
+- Offline static HTML oracle passed three cases with JavaScript disabled, offline CSP
+  and data resources only. It is explicitly non-native and outside production.
+- Full-page review found and fixed an accent-panel/text collision; experiment now adds
+  an accent/text hard check. D preserves approved IDs/text/media/connectors/protection,
+  physical A4 readability and the 30-element limit. No IR expansion is currently justified.
+- D: 62 candidates, 31 browser sessions, 62 rounds, **16.628 s**, zero LLM/GPU/image
+  calls. Python/Chromium sampled peaks **196,317,184 / 254,185,472 B**. Nine suffix
+  checkpoint files total **3,264,385 B**; D remains an isolated harness, not a production run.
+- Full backend **473 passed** (445.87 s), 13 existing warnings. Final declarative module
+  with clean-clone authored alpha and ObjectProtection: **7 passed**. Frontend **70 passed**,
+  build passed, **29 schemas** current. Legacy replay retains
+  550 files / 272 original hashes, 45/45 PNG and 133 alternatives exactly.
+- Evidence: `test-results/kimi-layout-expressiveness-v1/accepted`; report:
+  `docs/research/KIMI_LAYOUT_EXPRESSIVENESS_REPORT.md`.
+
 ## Phase 4.9 - Rich Design experiment - 2026-12-12
 
 - Branch `experiment/kimi-rich-design-v1` from saved `dd91c74`; main and source
