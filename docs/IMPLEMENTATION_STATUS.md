@@ -1,5 +1,29 @@
 # Implementation status
 
+## Phase 4.8 - final verification - 2026-12-12
+
+- Application `bc58191` (`b20a933` backend + fractional-input frontend fix),
+  `feature/universal-canvas-v1`; main untouched, no merge/push.
+- **459 backend passed** (611.25 s), **70 frontend passed**, production build
+  passed, **28 schemas** current. Fresh final-backend clone: migration 0020,
+  40 templates / zero projects / four exact authored inputs / idempotent.
+- **45/45 accepted PNG bytes**, six full native decks, scores/candidates and
+  alternatives exact; original 550 frozen files / 272 baseline hashes intact.
+  Frozen Classic/Editorial and dense/protected-Qwen additional cases also retain
+  PNG/native parity (new owned font row IDs normalized to verified SHA only there).
+- Eleven required authored new-format cases plus the same Qwen asset on A4
+  Landscape pass real Chromium/PNG/PDF, including controlled unfit refusal.
+  Live A4 Portrait/Landscape editor/export, fractional geometry, drag at two zooms,
+  resize, crop undo, explicit provenance, save/reload and 390 px mobile pass.
+- Initial legacy Editorial resume regression and process-citation text-loss edge
+  case fixed and covered. Original user records in all ten tables preserved.
+- Real Gemma legacy and A4 browser workflows both passed, including repeated text
+  generation, approval/design, manual edits, reload/mobile and selectable PDF.
+  Four actual source-text LLM calls across both projects; zero layout LLM calls.
+  This is page geometry/basic measured composition,
+  not Rich Design/Flow, arbitrary legacy-template conversion or Gamma-level quality.
+- [Architecture and evidence report](research/UNIVERSAL_CANVAS_REPORT.md).
+
 ## Phase 4.8.3 - measured page composition checkpoint - 2026-12-12
 
 - Explicit CanvasSpec routes to `canvas-classic.v1` / opt-in

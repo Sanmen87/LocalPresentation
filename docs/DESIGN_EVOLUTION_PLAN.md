@@ -201,8 +201,16 @@ explore a strategy from complete immutable semantic/font/protection input and
 must reject all-invalid results. New runs reject incompatible partial dependency
 fingerprints; recorded legacy runs keep their previous resume contract.
 
-CanvasSpec Foundation remains a separate future migration. Current context
-dimensions are an adapter to the fixed IR; bounds, CSS/PDF viewport, alpha masks,
-typography units and editor transforms still require coordinated migration.
-Rich components, Document Flow, Alternatives UI/API and Auto Repair remain
-proposals. No new fixed canvas geometry or placeholder Rich strategy is added.
+## Phase 4.8 implementation boundary
+
+Explicit CanvasSpec 1.0 / IR 1.19 now supplies owning geometry and unit conversion
+to the existing renderer/editor and separate versioned base page strategies.
+Absent CanvasSpec retains the exact legacy adapter, strategies and export path.
+The audit/staged plan is in [Universal Canvas plan](research/UNIVERSAL_CANVAS_PLAN.md);
+acceptance, measurements and remaining format restrictions are in
+[Universal Canvas report](research/UNIVERSAL_CANVAS_REPORT.md).
+
+This establishes A4/custom page geometry, physical typography, measured groups,
+media/alpha bounds and checkpoint identities. It does not implement document
+flow/pagination, rich components, format conversion of filled projects, global
+page art direction, Alternatives UI/API or Auto Repair.
