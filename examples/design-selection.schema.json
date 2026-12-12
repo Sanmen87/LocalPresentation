@@ -334,7 +334,8 @@
       "default": "legacy",
       "enum": [
         "legacy",
-        "kimi-editorial-v1"
+        "kimi-editorial-v1",
+        "kimi-rich-v1"
       ],
       "title": "Experimental Design",
       "type": "string"

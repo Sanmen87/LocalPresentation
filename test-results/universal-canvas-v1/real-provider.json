@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "case": "web-legacy-gemma",
+      "project_id": "8d9de22e-a9d7-4d6c-a601-7903fcab1e85",
+      "project_name": "Smoke · 8794bd",
+      "provider": "lmstudio",
+      "model": "google/gemma-4-12b",
+      "completed_runs": 4,
+      "actual_llm_calls": 2,
+      "layout_llm_calls": 0,
+      "generated_images": 0,
+      "pdf_boxes": [
+        [
+          960.0,
+          540.0
+        ],
+        [
+          960.0,
+          540.0
+        ],
+        [
+          960.0,
+          540.0
+        ]
+      ],
+      "run_seconds": [
+        0.397595,
+        31.238377,
+        0.233751,
+        50.711462
+      ],
+      "request_seconds": [
+        null,
+        24.133,
+        null,
+        23.699
+      ]
+    },
+    {
+      "case": "web-a4-gemma",
+      "project_id": "8bcf211d-103e-44fb-8619-5420b8136dc6",
+      "project_name": "Smoke · a3021f",
+      "provider": "lmstudio",
+      "model": "google/gemma-4-12b",
+      "completed_runs": 4,
+      "actual_llm_calls": 2,
+      "layout_llm_calls": 0,
+      "generated_images": 0,
+      "pdf_boxes": [
+        [
+          595.275591,
+          841.889764
+        ],
+        [
+          595.275591,
+          841.889764
+        ],
+        [
+          595.275591,
+          841.889764
+        ]
+      ],
+      "run_seconds": [
+        3.348797,
+        32.057418,
+        3.600127,
+        29.564575
+      ],
+      "request_seconds": [
+        null,
+        24.631,
+        null,
+        23.414
+      ]
+    }
+  ],
+  "mock": false,
+  "heavy_regressions_finished_before_real_ai": true
+}

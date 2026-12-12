@@ -5,9 +5,10 @@ import { useText } from '../i18n'
 import { useStudio } from '../store'
 import { backgroundCss, tintBackground } from '../features/backgrounds'
 import type { Brief, DesignTemplate, System } from '../types'
+import { CanvasPicker } from './CanvasPicker'
 
-export function BriefForm({ initial, onSubmit, pending, submitLabel, templates = [], templateName, system, contentOnly = false }: {
-  initial?: Brief; onSubmit: (brief: Brief) => void; pending: boolean; submitLabel: string; templates?: DesignTemplate[]; templateName?: string | null; system?: System; contentOnly?: boolean
+export function BriefForm({ initial, onSubmit, pending, submitLabel, templates = [], templateName, system, contentOnly = false, allowCanvasChange = false }: {
+  initial?: Brief; onSubmit: (brief: Brief) => void; pending: boolean; submitLabel: string; templates?: DesignTemplate[]; templateName?: string | null; system?: System; contentOnly?: boolean; allowCanvasChange?: boolean
 }) {
   const t = useText(); const language = useStudio(state => state.language)
   const [brief, setBrief] = useState<Brief>(initial || { name: '', topic: '', audience: '', slide_count: 6, language, style: 'editorial', design_prompt: '', include_images: true })
@@ -35,6 +36,7 @@ export function BriefForm({ initial, onSubmit, pending, submitLabel, templates =
     } catch { setSourceError(t.sourceFileError) } finally { setReading(false) }
   }
   return <form className="brief-form" onSubmit={event => { event.preventDefault(); onSubmit(brief) }}>
+    <CanvasPicker value={brief.canvas} disabled={!!initial && !allowCanvasChange} onChange={canvas => { const next = { ...brief }; if (canvas) next.canvas = canvas; else delete next.canvas; setBrief(next) }}/>
     <label>{t.name}<input required maxLength={120} value={brief.name} onChange={event => update('name', event.target.value)} placeholder={t.namePlaceholder}/></label>
     <label>{t.topic}<textarea required minLength={3} maxLength={200000} rows={4} value={brief.topic} onChange={event => update('topic', event.target.value)} placeholder={t.topicPlaceholder}/></label>
     <div className="source-material"><div className="source-heading"><strong>{t.sourceText}</strong><button className="button secondary small" type="button" disabled={pending || reading} onClick={() => fileInput.current?.click()}>{reading ? t.loading : t.loadSourceFile}</button></div>

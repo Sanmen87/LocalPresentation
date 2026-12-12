@@ -615,6 +615,112 @@
       "title": "BlockEffects",
       "type": "object"
     },
+    "CanvasSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Version",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 100000,
+          "title": "Width",
+          "type": "number"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 100000,
+          "title": "Height",
+          "type": "number"
+        },
+        "unit": {
+          "default": "px",
+          "enum": [
+            "px",
+            "mm",
+            "pt"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "preset": {
+          "default": "custom",
+          "enum": [
+            "custom",
+            "legacy",
+            "16:9",
+            "4:3",
+            "a4",
+            "a5",
+            "square",
+            "9:16"
+          ],
+          "title": "Preset",
+          "type": "string"
+        },
+        "orientation": {
+          "anyOf": [
+            {
+              "enum": [
+                "portrait",
+                "landscape",
+                "square"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Orientation"
+        },
+        "physical_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PhysicalSize"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "safe_margins": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SafeMargins"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "raster_dpi": {
+          "default": 144,
+          "maximum": 300,
+          "minimum": 72,
+          "title": "Raster Dpi",
+          "type": "integer"
+        },
+        "limits": {
+          "const": "bounded-v1",
+          "default": "bounded-v1",
+          "title": "Limits",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "title": "CanvasSpec",
+      "type": "object"
+    },
     "CompositionSpec": {
       "additionalProperties": false,
       "properties": {
@@ -870,26 +976,26 @@
           "default": null
         },
         "x": {
-          "maximum": 1280,
+          "maximum": 4096,
           "minimum": 0,
           "title": "X",
           "type": "number"
         },
         "y": {
-          "maximum": 720,
+          "maximum": 4096,
           "minimum": 0,
           "title": "Y",
           "type": "number"
         },
         "width": {
           "exclusiveMinimum": 0,
-          "maximum": 1280,
+          "maximum": 4096,
           "title": "Width",
           "type": "number"
         },
         "height": {
           "exclusiveMinimum": 0,
-          "maximum": 720,
+          "maximum": 4096,
           "title": "Height",
           "type": "number"
         },
@@ -908,8 +1014,8 @@
         },
         "font_size": {
           "default": 28,
-          "maximum": 100,
-          "minimum": 16,
+          "maximum": 200,
+          "minimum": 8,
           "title": "Font Size",
           "type": "integer"
         },
@@ -1855,6 +1961,27 @@
       "title": "ObjectProtection",
       "type": "object"
     },
+    "PhysicalSize": {
+      "additionalProperties": false,
+      "properties": {
+        "width_mm": {
+          "exclusiveMinimum": 0,
+          "title": "Width Mm",
+          "type": "number"
+        },
+        "height_mm": {
+          "exclusiveMinimum": 0,
+          "title": "Height Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "width_mm",
+        "height_mm"
+      ],
+      "title": "PhysicalSize",
+      "type": "object"
+    },
     "Presentation": {
       "additionalProperties": false,
       "properties": {
@@ -1864,7 +1991,8 @@
             "1.15",
             "1.16",
             "1.17",
-            "1.18"
+            "1.18",
+            "1.19"
           ],
           "title": "Schema Version",
           "type": "string"
@@ -1889,17 +2017,44 @@
           "title": "Language",
           "type": "string"
         },
+        "canvas": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CanvasSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "width": {
-          "const": 1280,
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
           "default": 1280,
-          "title": "Width",
-          "type": "integer"
+          "gt": 0,
+          "le": 4096,
+          "title": "Width"
         },
         "height": {
-          "const": 720,
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
           "default": 720,
-          "title": "Height",
-          "type": "integer"
+          "gt": 0,
+          "le": 4096,
+          "title": "Height"
         },
         "theme": {
           "$ref": "#/$defs/Theme"
@@ -2436,6 +2591,37 @@
         "prompt"
       ],
       "title": "QwenImageParameters",
+      "type": "object"
+    },
+    "SafeMargins": {
+      "additionalProperties": false,
+      "properties": {
+        "top": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Top",
+          "type": "number"
+        },
+        "right": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Right",
+          "type": "number"
+        },
+        "bottom": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Bottom",
+          "type": "number"
+        },
+        "left": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Left",
+          "type": "number"
+        }
+      },
+      "title": "SafeMargins",
       "type": "object"
     },
     "Slide": {

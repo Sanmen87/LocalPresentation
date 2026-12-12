@@ -1,5 +1,27 @@
 # Implementation status
 
+## Main consolidation v1 - independent acceptance - 2026-12-13
+
+- Integration source: main `f110c30`, Kimi `eedb33e`; Editorial `2315b5a` was already
+  integrated. Merge `69a1095` and hardening `a1b4337` are reviewed without merging
+  unrelated provider/Qwen branches. Stable default and existing providers are unchanged.
+- Backend **487 passed** (480.24 s); frontend **70 passed**, production build passed;
+  **29 schemas** current. Clean clone reaches migration 0020 / 40 templates / zero
+  projects and idempotent repeat. Frozen replay retains 45/45 PNG, six native decks,
+  scores/candidates and 133 alternatives exactly, with unchanged Chromium counters.
+- Contract hardening covers unknown/missing/reused bindings, media refs, physical safe
+  space, treatment implementation, generated-ID collisions, original-source binding,
+  layer safety and connector/text intersections. Failing/passing evidence is preserved.
+- Final Rich and A/B/C/D visual replays passed after hardening, including A4 commercial,
+  custom canvas, dense text, protected Qwen RGBA and offline no-JS oracle. Declarative
+  production resume is not claimed. Real unfamiliar Gemma plans correctly refused after
+  bounded retries; earlier successful measured plan remains experimental evidence.
+- User brief/presentation/template/asset content is preserved. Prior QA archive metadata
+  and additions are separately identified in `user-data-preservation.json`; integration
+  made no live database writes and left the existing backend running.
+- Full independent report: `docs/research/MAIN_CONSOLIDATION_V1.md`; visual index:
+  `test-results/main-consolidation-v1/INDEX.md`. Final main/tag SHAs are recorded after merge.
+
 ## Stable source release v0.1.0 — user acceptance — 2026-12-06
 
 - User accepted Phase 4.6.3 and explicitly authorized merging the integration
@@ -10,6 +32,254 @@
   ownership remain unchanged. Models, user databases, local QA archives and
   configuration secrets are not part of the source release.
 - [Release notes](releases/v0.1.0.md) record checks and remaining limitations.
+
+## Additional layout-expressiveness research - 2026-12-12
+
+- Isolated `generative-layout-plan.v1`, native `visual-component-compiler.v1` and
+  `declarative-generative.v1` implemented without production pipeline or IR 1.19 changes.
+  Plans cover relative frames/anchors/priority/layers/nested visual groups/relations;
+  exact geometry, typography, alpha and mandatory gates remain in the shared core.
+- Final A/B/C/D corpus: **31 pages per strategy** across nine A4/16:9/Qwen/commercial
+  cases. Same-ID normalized frame delta: Editorial/Classic **0**, Rich/Classic **0.11599**,
+  Declarative/Classic **0.14535**, Declarative/Rich **0.09137**. D adds native editable
+  geometry, not only new scores or layout-family labels.
+- Offline static HTML oracle passed three cases with JavaScript disabled, offline CSP
+  and data resources only. It is explicitly non-native and outside production.
+- Full-page review found and fixed an accent-panel/text collision; experiment now adds
+  an accent/text hard check. D preserves approved IDs/text/media/connectors/protection,
+  physical A4 readability and the 30-element limit. No IR expansion is currently justified.
+- D: 62 candidates, 31 browser sessions, 62 rounds, **16.628 s**, zero LLM/GPU/image
+  calls. Python/Chromium sampled peaks **196,317,184 / 254,185,472 B**. Nine suffix
+  checkpoint files total **3,264,385 B**; D remains an isolated harness, not a production run.
+- Real `google/gemma-4-12b` plan smoke passed one surface-only A4 page: 28.52 s provider
+  latency, 1,052 tokens, one verified load/unload and zero post-plan model calls. Its
+  unadapted draft overflowed; measured adaptation passed. Visual quality remains weaker
+  than authored D/Rich. Real attempts justified binding-aware omitted-layer defaults;
+  explicit unsafe decoration layers and accent/text intersections still reject.
+- Full backend **475 passed** (455.35 s), 13 existing warnings. Final declarative module
+  with clean-clone authored alpha, connector QA and ObjectProtection: **8 passed**. Frontend **70 passed**,
+  build passed, **29 schemas** current. Legacy replay retains
+  550 files / 272 original hashes, 45/45 PNG and 133 alternatives exactly.
+- Evidence: `test-results/kimi-layout-expressiveness-v1/accepted`; report:
+  `docs/research/KIMI_LAYOUT_EXPRESSIVENESS_REPORT.md`.
+
+## Phase 4.9 - Rich Design experiment - 2026-12-12
+
+- Branch `experiment/kimi-rich-design-v1` from saved `dd91c74`; main and source
+  branches untouched. Independent audit: `docs/research/KIMI_RICH_DESIGN_AUDIT.md`.
+- Added frozen `rich-components.v1` (hero, process, comparison, bento, image/caption)
+  and opt-in `canvas-rich.v1` over the existing shared measured core. Presentation IR
+  remains 1.19; no new renderer, scheduler, inference dependency or DB migration.
+- **467 backend passed** (460.58 s), **70 frontend passed**, production build and
+  **28 schemas** passed. Rich targeted real-Chromium/API/cancel-resume: **8 passed**.
+- Frozen verification retains 550 files / 272 original hashes, **45/45 PNG**, six native
+  decks, decisions/candidates and **133 alternatives** exactly. Margin remains 1.5.
+- Paired authored corpus: 50 valid pages for each Classic/Editorial/Rich plus one
+  three-way controlled unfit refusal and four held-out free-art pages. Native IR,
+  individual PNG/PDF, component/candidate/quality/performance reports and contact sheets
+  are in `test-results/kimi-rich-design-v1/accepted-final`; all pages visually reviewed.
+- Rich measured 50 pages / 104 candidates / 50 browser sessions / 100 rounds with zero
+  LLM/GPU/image calls. Commercial values are explicitly demonstration fixtures. Sparse
+  text-only pages and underfilled short-content panels remain documented art limits.
+- Real installed `google/gemma-4-12b` smoke passed three A4 pages with verbatim approved
+  text: four actual outline/scene calls, no retries, 5,705 total tokens and 52.017 s
+  provider latency. Rich added zero layout calls and retained original on all three.
+- See `docs/research/KIMI_RICH_DESIGN_REPORT.md` for measurements, weaker cases and
+  integration recommendations. No Gamma-level quality or Document Flow is claimed.
+
+## Phase 4.8 - final verification - 2026-12-12
+
+- Application `bc58191` (`b20a933` backend + fractional-input frontend fix),
+  `feature/universal-canvas-v1`; main untouched, no merge/push.
+- **459 backend passed** (611.25 s), **70 frontend passed**, production build
+  passed, **28 schemas** current. Fresh final-backend clone: migration 0020,
+  40 templates / zero projects / four exact authored inputs / idempotent.
+- **45/45 accepted PNG bytes**, six full native decks, scores/candidates and
+  alternatives exact; original 550 frozen files / 272 baseline hashes intact.
+  Frozen Classic/Editorial and dense/protected-Qwen additional cases also retain
+  PNG/native parity (new owned font row IDs normalized to verified SHA only there).
+- Eleven required authored new-format cases plus the same Qwen asset on A4
+  Landscape pass real Chromium/PNG/PDF, including controlled unfit refusal.
+  Live A4 Portrait/Landscape editor/export, fractional geometry, drag at two zooms,
+  resize, crop undo, explicit provenance, save/reload and 390 px mobile pass.
+- Initial legacy Editorial resume regression and process-citation text-loss edge
+  case fixed and covered. Original user records in all ten tables preserved.
+- Real Gemma legacy and A4 browser workflows both passed, including repeated text
+  generation, approval/design, manual edits, reload/mobile and selectable PDF.
+  Four actual source-text LLM calls across both projects; zero layout LLM calls.
+  This is page geometry/basic measured composition,
+  not Rich Design/Flow, arbitrary legacy-template conversion or Gamma-level quality.
+- [Architecture and evidence report](research/UNIVERSAL_CANVAS_REPORT.md).
+
+## Phase 4.8.3 - measured page composition checkpoint - 2026-12-12
+
+- Explicit CanvasSpec routes to `canvas-classic.v1` / opt-in
+  `canvas-editorial.v1`, `canvas-base.v1` geometry and `page-typography.v1`.
+  Both use the existing shared bounded measurement service and preservation
+  gates. Legacy strategies/scores and original margin 1.5 are unchanged.
+- Width-driven groups, portrait stacking, intrinsic process rows, media slots,
+  physical text roles, owning alpha masks and contextual image targets implemented.
+  No text truncation/repagination or added model/GPU calls. Unsupported template,
+  reference layout, global orchestration and scoped AI edit paths reject explicitly.
+- Eleven required authored cases plus a same-asset A4 Landscape check pass real
+  Chromium/PNG/PDF. Preserved Qwen cutout has 68.2% transparent pixels and exact
+  archived bytes. Full source/output IR, measurements, geometry, 96/192/300 DPI
+  PNGs, selectable PDF and contact sheet: `test-results/universal-canvas-v1/pages-final`.
+  Unfit content refuses publication and leaves its authoritative source intact.
+- Actual cancellation/drain/resume for both page strategies, warm cache/DPI
+  invalidation and API workflow: **10 tests passed**. Frontend **70 passed**;
+  build and 28 schema checks pass. Full backend and live browser acceptance pending.
+- Final composition replay: **45/45 PNG bytes**, six complete native decks,
+  candidates/alternatives/decisions exact. Original 550 archived files including
+  all 272 accepted hashes intact. Frozen/additional replays underway.
+- Sampled authored-page run peaks: Python 168,710,144 B, Chromium tree
+  399,556,608 B, minimum available host RAM 12,095,172,608 B. These are sampled
+  process figures, not a memory-leak or full document support claim.
+
+## Phase 4.8.2 - renderer/editor foundation checkpoint - 2026-12-12
+
+- One existing Chromium renderer now resolves dynamic CSS/page/viewport geometry.
+  New PNG exports use exact CDP clip dimensions at 96/192/300 DPI; PDF MediaBox
+  is exact A4 points with native selectable text and structure tags retained.
+  DPI changes do not change PDF geometry. Legacy export path remains separate
+  only as a compatibility branch of the same renderer, not a second renderer.
+- Existing React canvas/connector SVG, inspector limits, new manual blocks/images,
+  fit/zoom, thumbnail ratio and preview callers use owning dimensions. Format
+  picker is creation-only; filled format updates return conflict without revision
+  change. Actual integrated browser acceptance follows composition integration.
+- Real export/contract checks **23 passed**; renderer/API/legacy checks **23 passed**.
+  Frontend **69 passed**, production build passes. Full six-case renderer replay
+  again preserves **45/45 PNG bytes**, six canonical native decks, candidate
+  scores/decisions and native alternatives. No known stage regression remains.
+- New-format semantic composition/generation integration and eleven authored
+  acceptance cases are next; this is not a full A4 document/flow implementation.
+
+## Phase 4.8.1 - Canvas Contract checkpoint - 2026-12-12
+
+- Branch `feature/universal-canvas-v1` from accepted review `906589d` / app
+  `633b6a0`; main and source Kimi untouched, user `.vscode/` untracked/unmodified.
+- Frozen 550 evidence files: all original 272 hashes, 45 accepted PNG/native
+  cases plus Phase 4.7 final/frozen/additional artifacts. Manifest verifies.
+- Added immutable CanvasSpec 1.0 and CanvasContext, px/mm/pt conversion, physical
+  PDF/logical/raster dimensions, safe margins and fixed versioned resource caps.
+  Additive IR 1.19 uses explicit spec; legacy has no new serialized field.
+- Owning Presentation validates resolved dimensions and contextual Element bounds,
+  fonts/connectors/rotation. Standalone legacy validation remains intact. No DB
+  rewrite, template/provider/GPU/model changes or new format UI exposure yet.
+- Stage 4.8.1 real replay: **45/45 PNG bytes**, six canonical native decks and
+  all candidate scores/decisions/alternatives exact. Real Chromium calls still
+  131 width / 2,025 probe / 1,635 final rects. Context/schema tests **34 passed**;
+  final contract-only tests **20 passed**. Exported **28 schemas**.
+- Renderer/editor, canvas-aware layout and complete final acceptance are pending.
+  [Plan and audited boundaries](research/UNIVERSAL_CANVAS_PLAN.md).
+
+## Phase 4.7 - shared measured core final acceptance - 2026-12-07
+
+- Application checkpoint **633b6a0**, branch `feature/shared-composition-core-v1`
+  from accepted **95d4e0f**. Main `f110c30` and source Kimi `5791f9d` unchanged.
+  Classic remains default; Editorial opt-in; production original margin 1.5.
+- Shared immutable context, functional strategies, measured candidate mechanics,
+  minimum-font floors, bounded execution cache, protected final measurements and
+  versioned run/checkpoint/resource identities implemented. Independent quality
+  policies retained; global mixed-score/budget selector and automatic fallback
+  deferred with reasons. No Rich/Flow/CanvasSpec migration or Alternatives UI.
+- **424 backend passed** (520.41 s); **65 frontend passed**; build passed;
+  **27 schemas** checked. Fresh-clone migrations: four authored inputs match SHA,
+  0020 / 40 templates / zero projects, idempotent and no workaround files.
+- **45/45 PNG bytes**, six complete native decks, scores/decisions/alternatives
+  exact. All 272 baseline files preserved. Six frozen Classic + six Editorial
+  PNGs exact; dense technical and protected user/Qwen RGBA PNGs exact.
+- Native editor/protection/undo/redo/reload, alpha and React/Chromium connectors,
+  PNG/HTML/PDF/mobile pass. Generic browser smoke passes with three-page PDF and
+  zero JS errors. One backend stays running after guarded backup/deployment;
+  existing ten tables, ten projects and 40 templates preserved before QA.
+- Actual installed **Gemma 4 12B**: new four-slide topic, text 56.36 s / design
+  121.92 s including actual partial cancellation/resume without prefix rebuild.
+  Ten provider calls, one bounded schema retry, no extra composition inference
+  or image generation. 130 health samples all 200; container peak 414,397,235 B,
+  host minimum available 3,139,309,568 B. No heavy tests ran alongside this AI study.
+- Actual 45-slide work: 147 candidates / 45 browsers / 90 rounds unchanged;
+  canvas widths 310 -> 131; probe rects 2,461 -> 2,025; final rects 1,635 unchanged.
+  Six-case Editorial time 29.9808 -> 30.1660 s: no demonstrated latency gain.
+  Separate frozen Classic/Editorial timings, CPU/RSS and cache bytes are reported.
+- Same-input checkpoint payload study: 2,643,996 -> 2,989,323 bytes (+13.06%).
+  Visual inspection confirms preservation; fresh Gemma still repeats two-column
+  scenes. No commercial-generator quality, statistically proven acceleration or
+  long-duration leak-free claim. Models/fonts/providers/GPU policies unchanged.
+- Full architecture, actual metrics, scope/limits and CanvasSpec recommendations:
+  [Shared Core report](research/SHARED_COMPOSITION_CORE_REPORT.md). Local evidence:
+  `test-results/shared-composition-core-v1/`. No automatic merge to main.
+
+## Phase 4.7 - versioned run/checkpoint acceptance checkpoint - 2026-12-07
+
+- Both adapters use the shared measured core. New design runs freeze engine,
+  implementation, policy, source, resource and relevant neighbor identities;
+  mismatched partial results are rejected. Legacy run hashes remain readable.
+- Strict new-run Editorial composition reports all-invalid failure explicitly;
+  recorded legacy fallback remains compatible. New Classic browser workers drain
+  before cancellation acknowledgement. Cache stays execution-scoped and bounded.
+- Final actual measurement facts use a compact columnar report without another
+  source/native-IR copy. No global mixed-score ranker or automatic independent
+  production fallback; production original margin remains 1.5.
+- Full backend: **424 passed, 2 warnings, 520.41 s**. Targeted legacy Classic and
+  Editorial resume: **2 passed**; new context/checkpoint/strict-failure/worker-drain
+  checks: **14 passed**. Full final visual/native, frontend/build/schema, clean-
+  clone migrations, editor/export and actual Gemma acceptance still pending.
+- Frozen sensitivity: original selected 4/7/8 slides at 0/1.5/3 points; changing
+  from production would alter 3/0/1 selections. No production margin change.
+- Docker was found stopped before web acceptance. LM Studio listens on 1234;
+  no providers, model instances, weights or GPU policies have been changed.
+
+## Phase 4.7.2 — both strategies share measured mechanics — 2026-12-07
+
+- Editorial now uses the same preparation/measurement/native-validation/hard-QA
+  service as Classic. Strategies own geometry/adaptation and independent quality/
+  selection policies; common source-media facts and minimum-font floors reused.
+- Full six-case replay after extraction: **45/45 PNG bytes and all six canonical
+  native decks exact**, no fallback/overflow. Actual work remains 45 browsers,
+  131 canvas widths, 2,025 probe rects and 1,635 uncached final element rects.
+- Targeted context/cache/Editorial suite: **24 passed**, actual Chromium.
+  Existing original-margin/tie/alternatives/async cancellation behavior retained.
+- Run/checkpoint fingerprints, strict independent failure handling and final
+  full/clean-clone/editor/real-Gemma acceptance remain pending. No global mixed
+  score ranker or global six-candidate budget introduced.
+
+## Phase 4.7.2 — measurement / Classic mechanics checkpoint — 2026-12-07
+
+- Extracted the actual Chromium probe implementation into a shared service with
+  an execution-scoped, bounded intrinsic-facts cache. Final geometry, overflow
+  and physical-font audit remain real and uncached. Same-ID changed font bytes,
+  text/style/width/theme/revision invalidation and fresh final clipping tested.
+- Measurement-only replay: 45 PNGs and all six canonical native decks exactly
+  match acceptance. Actual calls: canvas widths 310 → 131; probe rects 2,461 →
+  2,025; final element rects unchanged at 1,635; still 45 browser sessions.
+- Classic now uses shared preparation/measurement/hard-validation mechanics,
+  retaining its own quality policy. Frozen real-Gemma replay preserves all six
+  Classic and six Editorial PNG bytes. Provisional Classic drafts must remain
+  measurable before final geometry validation; this ordering was regression
+  checked. Editorial mechanics extraction and full acceptance are still pending.
+- Targeted suite: 32 passed initially; a preserved monkeypatch hook regression
+  was corrected and its test passed. Cache invalidation tests passed (the LRU
+  test budget was corrected to force eviction and now passes). Full suite pending.
+- No production deployment, provider/model/GPU changes or main merge.
+
+## Phase 4.7.1 — context/adapter parity checkpoint — 2026-12-07
+
+- Branch `feature/shared-composition-core-v1` starts exactly at accepted `95d4e0f`;
+  main remains release merge `f110c30`, source Kimi worktree untouched.
+- Added frozen canonical CompositionContext, existing-canvas adapter, semantic/
+  protection views, verified font/image snapshots, bounded budgets/revisions and
+  functional Classic/Editorial LayoutStrategy adapters. Existing execution and
+  scoring/selection mechanics are still delegated unchanged in this checkpoint.
+- Preserved 272 baseline files. Actual instrumented replay: **45/45 accepted PNG
+  files and all six canonical native decks identical** through Editorial adapter.
+  Frozen telemetry Classic + Editorial: **12/12 PNG files identical**. Two
+  context/Classic exact-native parity tests pass with actual Chromium.
+- Before and adapters both use 45 measured browser sessions; actual instrumented
+  counts match: 310 canvas widths, 2,461 probe rect reads, 1,635 final element rect
+  reads. No load-reduction claim yet. Evidence: local ignored
+  `test-results/shared-composition-core-v1/`. Shared measurement extraction follows
+  only after this parity checkpoint; no providers/models/GPU/runtime changes.
 
 ## Phase 4.6.3 — stabilized experimental integration — 2026-12-06
 

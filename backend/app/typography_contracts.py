@@ -26,9 +26,9 @@ class TextStyle(TypographyData):
 
 
 class RolePolicy(TypographyData):
-    minimum:int=Field(ge=16,le=100)
-    preferred:int=Field(ge=16,le=100)
-    maximum:int=Field(ge=16,le=100)
+    minimum:int=Field(ge=8,le=200)
+    preferred:int=Field(ge=8,le=200)
+    maximum:int=Field(ge=8,le=200)
     weights:list[Literal[400,600,700]]=Field(min_length=1,max_length=3)
     preferred_weight:Literal[400,600,700]=400
     line_height:float=Field(ge=1,le=1.6)
@@ -45,7 +45,7 @@ class RolePolicy(TypographyData):
 
 
 class TypographyPolicy(TypographyData):
-    version:Literal['2.0']='2.0'
+    version:Literal['2.0','page-typography.v1']='2.0'
     profile:TypographyProfile='educational'
     roles:dict[TypographyRole,RolePolicy]
     container_mode:Literal['content','balanced']='content'
@@ -56,4 +56,5 @@ class TypographyPolicy(TypographyData):
     @model_validator(mode='after')
     def complete(self):
         if set(self.roles)!=set(get_args(TypographyRole)):raise ValueError('A typography policy must define every supported role')
+        if self.version=='2.0' and any(r.minimum<16 or r.maximum>100 for r in self.roles.values()):raise ValueError('Legacy typography bounds remain 16..100 px')
         return self

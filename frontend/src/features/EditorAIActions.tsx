@@ -17,6 +17,10 @@ interface Props {
 interface Variant { slide: Slide; element_id: string | null; mock: boolean; provider: string; tool_trace?: {tool:string;error:boolean;summary:string}[] }
 
 export function EditorAIActions({ projectId, revision, deck, slide, elementId, disabled, onApply, onError, onPending }: Props) {
+  return deck.canvas?null:<LegacyEditorAIActions projectId={projectId} revision={revision} deck={deck} slide={slide} elementId={elementId} disabled={disabled} onApply={onApply} onError={onError} onPending={onPending}/>
+}
+
+function LegacyEditorAIActions({ projectId, revision, deck, slide, elementId, disabled, onApply, onError, onPending }: Props) {
   const t = useText(); const client = useQueryClient()
   const ru=useStudio(s=>s.language)==='ru';const [useTools,setUseTools]=useState(true)
   const toolLabels:Record<string,string>=ru?{get_slide:'Чтение слайда',add_image_block:'Добавление фотоблока',set_layout:'Перекомпоновка',set_photo_frame:'Оформление фото',render_preview:'Проверка превью',finish_proposal:'Подготовка предложения'}:{get_slide:'Read slide',add_image_block:'Add image slot',set_layout:'Recompose',set_photo_frame:'Frame photo',render_preview:'Inspect preview',finish_proposal:'Prepare proposal'}
@@ -63,7 +67,7 @@ export function EditorAIActions({ projectId, revision, deck, slide, elementId, d
       {mode === 'block' && selected?.kind === 'image' && <p className="form-help">{t.aiImageScope}</p>}
       {mode==='slide'&&<label>{ru?'Режим редактирования':'Editing mode'}<select disabled={regenerate.isPending} value={useTools?'tools':'rewrite'} onChange={e=>{setUseTools(e.target.value==='tools');setVariant(null)}}><option value="tools">{ru?'Компоновка и изображения — сохранить текст':'Layout and images — preserve text'}</option><option value="rewrite">{ru?'Переписать содержание слайда':'Rewrite slide content'}</option></select></label>}
       <label>{t.aiInstruction}<textarea autoFocus rows={3} minLength={3} maxLength={2000} value={instruction} disabled={regenerate.isPending} placeholder={t.aiInstructionPlaceholder} onChange={event => setInstruction(event.target.value)}/></label>
-      <div className="ai-preview-grid"><section><h3>{t.currentVersion}</h3><SlideCanvas slide={slide} theme={deck.theme} projectId={projectId}/></section>{variant && <section><h3>{t.proposedVersion}{variant.mock && <span className="mock-inline">MOCK</span>}</h3><SlideCanvas slide={variant.slide} theme={deck.theme} projectId={projectId}/></section>}</div>
+      <div className="ai-preview-grid"><section><h3>{t.currentVersion}</h3><SlideCanvas canvas={deck} slide={slide} theme={deck.theme} projectId={projectId}/></section>{variant && <section><h3>{t.proposedVersion}{variant.mock && <span className="mock-inline">MOCK</span>}</h3><SlideCanvas canvas={deck} slide={variant.slide} theme={deck.theme} projectId={projectId}/></section>}</div>
       {variant && <p className="form-help">{t.aiApplyHelp}</p>}
       {!!variant?.tool_trace?.length&&<details><summary>{ru?'Шаги редактирования':'Editing steps'}</summary><ol>{variant.tool_trace.map((step,i)=><li key={i}>{toolLabels[step.tool]||step.tool}{step.error?ru?' — исправление аргументов':' — argument correction':''}</li>)}</ol></details>}
       <div className="confirm-actions"><button className="button secondary" onClick={close}>{variant ? t.discardVariant : t.cancel}</button><button className="button secondary" disabled={instruction.trim().length < 3 || regenerate.isPending} onClick={generate}>{regenerate.isPending ? <Loader2 className="spin" size={16}/> : <Sparkles size={16}/>} {regenerate.isPending ? t.aiGenerating : t.aiGenerate}</button>{variant && <button className="button primary" onClick={apply}>{t.applyVariant}</button>}</div>

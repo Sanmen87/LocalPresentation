@@ -37,7 +37,7 @@ export function SavedImagePicker({ open, onOpenChange, projectId, revision, deck
       <strong>{asset.source?.mock ? 'MOCK · ' : ''}{sourceTitle(asset) || (asset.source ? (ru ? 'Созданное изображение' : 'Generated image') : asset.name)}</strong>
       <small>{asset.width} × {asset.height}{element.asset_id === asset.id ? (ru ? ' · На слайде' : ' · On slide') : ''}</small>
     </button>)}</div>
-    {current && candidate && <section><h3>{ru ? 'Как будет на текущем слайде' : 'Preview on current slide'}</h3><SlideCanvas slide={candidate} theme={deck.theme} projectId={projectId}/>
+    {current && candidate && <section><h3>{ru ? 'Как будет на текущем слайде' : 'Preview on current slide'}</h3><SlideCanvas canvas={deck} slide={candidate} theme={deck.theme} projectId={projectId}/>
       {current.source?.prompt && <details><summary>{ru ? 'Исходный промпт изображения' : 'Original image prompt'}</summary><p className="image-library-prompt">{current.source.prompt}</p></details>}
       <p className="form-help">{ru ? 'Изменится только картинка. Размер, рамка и текущий промпт блока сохранятся. Вставку можно отменить.' : 'Only the image changes. Size, frame and current block prompt are preserved. Insertion can be undone.'}</p>
     </section>}{!candidate && <p className="muted">{ru ? 'Выберите миниатюру для просмотра на слайде.' : 'Select a thumbnail to preview it on the slide.'}</p>}</div>

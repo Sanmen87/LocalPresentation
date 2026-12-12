@@ -1295,7 +1295,7 @@ legend {
   background: #111
 }
 .canvas-stage:fullscreen .slide-viewport {
-  width: min(100vw,177.77vh)
+  width: min(100vw,calc(100vh * var(--canvas-aspect, 1.7777778)))
 }
 .slide-viewport {
   width: 100%;
@@ -2084,3 +2084,6 @@ legend {
 .reference-style-preview strong { font-size: clamp(24px, 3vw, 36px); }
 .reference-style-preview span { width: 100px; height: 7px; display: block; border-radius: 8px; margin-top: 24px; }
 @media (max-width: 680px) { .reference-grid { grid-template-columns: 1fr; } .reference-tabs button { padding: 8px 4px; font-size: .8rem; } .reference-manager-modal { padding: 18px; } }
+
+.canvas-stage { overflow:auto; }
+.canvas-zoom { display:flex; align-items:center; gap:8px; max-width:220px; margin:8px 0; }

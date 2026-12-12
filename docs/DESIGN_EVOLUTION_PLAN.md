@@ -181,3 +181,36 @@ components and CanvasSpec can proceed behind adapters after contracts stabilize;
 Flow follows both. Every step records algorithm/preservation/canvas versions in
 new checkpoints. Keep old completed native IR readable and reject incompatible
 partial policies rather than silently mixing results.
+
+## Phase 4.7 implementation boundary
+
+The authorized feature branch now implements passive CompositionContext and
+functional Classic/Editorial adapters over shared measured candidate mechanics.
+It reuses the existing hard gates/renderers/resource ownership, introduces bounded
+execution-scoped intrinsic probe reuse and additive checkpoint identities, and
+retains independent quality policies and production Classic → optional Editorial.
+The staged plan and current acceptance state are in
+[Shared Composition Core plan](research/SHARED_COMPOSITION_CORE_PLAN.md) and
+[implementation report](research/SHARED_COMPOSITION_CORE_REPORT.md).
+
+The unified global score/budget selector remains deferred: Classic and Editorial
+scores are not interchangeable, and reducing the accepted sequential 6+6/2+2
+search has not been justified by visual evidence. No automatic independent
+strategy fallback is enabled in production. Internal strict composition can
+explore a strategy from complete immutable semantic/font/protection input and
+must reject all-invalid results. New runs reject incompatible partial dependency
+fingerprints; recorded legacy runs keep their previous resume contract.
+
+## Phase 4.8 implementation boundary
+
+Explicit CanvasSpec 1.0 / IR 1.19 now supplies owning geometry and unit conversion
+to the existing renderer/editor and separate versioned base page strategies.
+Absent CanvasSpec retains the exact legacy adapter, strategies and export path.
+The audit/staged plan is in [Universal Canvas plan](research/UNIVERSAL_CANVAS_PLAN.md);
+acceptance, measurements and remaining format restrictions are in
+[Universal Canvas report](research/UNIVERSAL_CANVAS_REPORT.md).
+
+This establishes A4/custom page geometry, physical typography, measured groups,
+media/alpha bounds and checkpoint identities. It does not implement document
+flow/pagination, rich components, format conversion of filled projects, global
+page art direction, Alternatives UI/API or Auto Repair.

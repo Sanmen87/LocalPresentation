@@ -708,26 +708,26 @@
           "default": null
         },
         "x": {
-          "maximum": 1280,
+          "maximum": 4096,
           "minimum": 0,
           "title": "X",
           "type": "number"
         },
         "y": {
-          "maximum": 720,
+          "maximum": 4096,
           "minimum": 0,
           "title": "Y",
           "type": "number"
         },
         "width": {
           "exclusiveMinimum": 0,
-          "maximum": 1280,
+          "maximum": 4096,
           "title": "Width",
           "type": "number"
         },
         "height": {
           "exclusiveMinimum": 0,
-          "maximum": 720,
+          "maximum": 4096,
           "title": "Height",
           "type": "number"
         },
@@ -746,8 +746,8 @@
         },
         "font_size": {
           "default": 28,
-          "maximum": 100,
-          "minimum": 16,
+          "maximum": 200,
+          "minimum": 8,
           "title": "Font Size",
           "type": "integer"
         },

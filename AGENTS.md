@@ -1,10 +1,57 @@
 # Local Presentation Studio
 
+- Main consolidation is authorized on `integration/main-consolidation-v1` from main
+  `f110c30`: independently audit and merge the accepted chain through Kimi `eedb33e`
+  after regression/visual/Gemma acceptance, then tag `checkpoint/pre-creative-visual-toolkit-v1`.
+  Preserve stable defaults, user data/resources, providers/GPU and all hard gates; Rich
+  and Declarative remain experimental, HTML oracle stays research-only. No Creative
+  Visual Toolkit, Document Flow, force push, history rewrite or automatic experiment
+  activation. Record source/main/checkpoint SHAs and origin/main separately.
+
 - On 2026-12-06 the user explicitly accepted the Phase 4.6.3 checkpoint and
   authorized merging `integration/kimi-editorial-v1.1` into main and publishing
   stable source release `v0.1.0`. This satisfies the earlier final-user-acceptance
   merge gate. Keep legacy default, Editorial opt-in and existing Qwen research/
   commercial restrictions; publication does not change those runtime policies.
+
+- Additional layout-expressiveness research is authorized on
+  `experiment/kimi-rich-design-v1`: an isolated typed GenerativeLayoutPlan, native
+  Visual Component Compiler and Declarative LayoutStrategy over the unchanged Shared
+  Measured Composition Core; paired Classic/Editorial/Rich/Declarative evidence and a
+  no-JS/no-network static HTML oracle. Preserve production workflows, IR 1.19, 45 PNG
+  parity, CanvasSpec, protection, physical A4 readability and existing checkpoints.
+  Do not add generated executable markup, expand IR without evidence, remove resource
+  limits, route the oracle to production or claim non-native HTML is editable IR.
+
+- Phase 4.9 is authorized on `experiment/kimi-rich-design-v1` from saved
+  `feature/universal-canvas-v1` `dd91c74`: an independent design audit, typed Rich
+  Visual Component Registry and opt-in Rich LayoutStrategy over the existing Shared
+  Measured Composition Core/CanvasSpec, native editable components and paired visual
+  acceptance including fixed A4 commercial pages. Preserve Classic/Editorial contracts,
+  45 PNG/native decisions, 272 baseline hashes, protected assets/objects, margin 1.5,
+  legacy defaults and recorded runs. No main/source-branch edits/merge, Document Flow,
+  pagination, new providers/GPU/model/font downloads, image generation, Auto Repair,
+  full Alternatives API/UI or generated executable markup.
+
+- Phase 4.8 is authorized on `feature/universal-canvas-v1` from accepted Phase
+  4.7 review `906589d` (application `633b6a0`): versioned CanvasSpec/CanvasContext,
+  legacy adapter, owning bounds, unit conversion, one React/Chromium renderer,
+  real A4/custom PNG/PDF and versioned format-aware base composition/typography.
+  Preserve 45 PNG/native decisions, 272 baseline hashes, protected assets/objects,
+  legacy defaults and recorded runs. Work in gated contract/render/editor/layout
+  stages, isolated QA only. No main/source-Kimi edits/merge, mass user-data resize,
+  provider/GPU/model changes/downloads, image generation, Rich/Flow/pagination,
+  Auto Repair, full Alternatives API/UI or generated executable markup.
+
+- Phase 4.7 is authorized on `feature/shared-composition-core-v1` from accepted
+  `95d4e0f`: passive immutable CompositionContext, Classic/Editorial strategy
+  adapters, shared bounded Chromium measurements/cache and preservation gates,
+  versioned checkpoints and equivalence/performance/regression acceptance.
+  Preserve all 45 accepted PNGs/native IR, measured timeline rows, object locks,
+  legacy defaults, providers/GPU ownership and installed models. Stage 4.7.3
+  global orchestration/fallback is conditional on proven contracts/parity;
+  scores/margin must not silently change. No main/source-Kimi edits or merge,
+  Rich/Flow/CanvasSpec migration, Alternatives UI/API, image generation or repair.
 
 - Phase 4.6.3 stabilization is authorized on the integration branch: deterministic
   replay/regression and generic Classic timeline fix without weaker hard gates;

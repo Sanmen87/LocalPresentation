@@ -147,6 +147,7 @@ def install(app, store, settings, get_project, editable):
     @app.post('/api/projects/{project_id}/style-preview')
     async def style_preview(project_id: UUID, update: StylePreviewRequest):
         if update.presentation.project_id != project_id: raise AssetError('Presentation belongs to another project')
+        if update.presentation.canvas:raise Conflict('Legacy template geometry cannot be applied to a canvas page without an explicit adaptation policy')
         with store.session() as session:
             editable(session, str(project_id), update.revision)
             AssetStore(store).validate_references(session, update.presentation); FontStore(store).validate_references(session, update.presentation)

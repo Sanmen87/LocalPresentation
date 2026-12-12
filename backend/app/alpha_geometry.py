@@ -33,24 +33,34 @@ def raw_image(value):
     if not isinstance(value,str) or not value.startswith(('data:image/png;base64,','data:image/jpeg;base64,','data:image/webp;base64,')):raise ValueError('Alpha geometry requires the verified local raster loader')
     return base64.b64decode(value.split(',',1)[1],validate=True)
 
-def world_mask(e,loader):
+def world_mask(e,loader,canvas=None):
     """Native 1280x720 mask, with actual contain/cover and object-position geometry."""
     data=raw_image(loader(str(e.asset_id)))
     with Image.open(io.BytesIO(data)) as image:
         alpha=image.convert('RGBA').getchannel('A')
         scale=(min if e.object_fit=='contain' else max)(e.width/image.width,e.height/image.height)
         size=(max(1,round(image.width*scale)),max(1,round(image.height*scale)))
-        alpha=alpha.resize(size,Image.Resampling.LANCZOS)
+        if canvas and not canvas.legacy:
+            # Render only the visible local slot. An extreme cover ratio must
+            # not allocate an unbounded full resized source bitmap.
+            ox=(e.width-image.width*scale)*e.focal_x/100;oy=(e.height-image.height*scale)*e.focal_y/100
+            alpha=alpha.transform((max(1,math.ceil(e.width)),max(1,math.ceil(e.height))),Image.Transform.AFFINE,
+                (1/scale,0,-ox/scale,0,1/scale,-oy/scale),Image.Resampling.BICUBIC)
+            offset=(0,0)
+        else:
+            alpha=alpha.resize(size,Image.Resampling.LANCZOS)
+            offset=(round((e.width-size[0])*e.focal_x/100),round((e.height-size[1])*e.focal_y/100))
     width,height=max(1,math.ceil(e.width)),max(1,math.ceil(e.height));local=Image.new('L',(width,height))
-    local.paste(alpha,(round((e.width-size[0])*e.focal_x/100),round((e.height-size[1])*e.focal_y/100)))
+    local.paste(alpha,offset)
     # One pixel conservatism bounds CSS subpixel/antialiasing differences.
     from PIL import ImageFilter
     local=local.point([0 if n<=VISIBLE else 255 for n in range(256)]).filter(ImageFilter.MaxFilter(3))
-    canvas=Image.new('L',(1280,720));canvas.paste(local,(math.floor(e.x),math.floor(e.y)));return canvas
+    dimensions=(math.ceil(canvas.width),math.ceil(canvas.height)) if canvas else (1280,720)
+    world=Image.new('L',dimensions);world.paste(local,(math.floor(e.x),math.floor(e.y)));return world
 
-def masks_for(slide,loader):
+def masks_for(slide,loader,canvas=None):
     if not loader:return {}
-    return {str(e.id):world_mask(e,loader) for e in slide.elements if is_cutout(e)}
+    return {str(e.id):world_mask(e,loader,canvas) for e in slide.elements if is_cutout(e)}
 
 def overlap(a,b,masks):
     left,top=math.floor(max(a.x,b.x)),math.floor(max(a.y,b.y));right,bottom=math.ceil(min(a.x+a.width,b.x+b.width)),math.ceil(min(a.y+a.height,b.y+b.height))
@@ -65,7 +75,7 @@ def actual_media(data,kind='isolated_object',purpose='transparent_cutout'):
     alpha=analyze(data)
     return dict(version='1.0',kind=kind,purpose=purpose,asset_sha256=hashlib.sha256(data).hexdigest(),alpha=alpha,overlap_policy='no_visible_text_overlap')
 
-def fit_visible(e,loader):
+def fit_visible(e,loader,canvas=None):
     """Use the authored media slot for visible pixels; retain the full editable PNG.
 
     At most eight arithmetic trials, no model/browser calls. Both the source
@@ -75,11 +85,12 @@ def fit_visible(e,loader):
     data=raw_image(loader(str(e.asset_id)));a=analyze(data)
     if not a or not a['has_transparency'] or not a['visible_bbox']:return None
     l,t,r,b=a['visible_bbox'];iw,ih=a['width'],a['height'];x,y,w,h=e.x,e.y,e.width,e.height
-    scale=min(w/(r-l),h/(b-t),1280/iw,720/ih)
+    cw,ch=(canvas.width,canvas.height) if canvas else (1280,720)
+    scale=min(w/(r-l),h/(b-t),cw/iw,ch/ih)
     for _ in range(8):
         fw,fh=iw*scale,ih*scale
-        xmin=max(0,x-l*scale);xmax=min(1280-fw,x+w-r*scale)
-        ymin=max(0,y-t*scale);ymax=min(720-fh,y+h-b*scale)
+        xmin=max(0,x-l*scale);xmax=min(cw-fw,x+w-r*scale)
+        ymin=max(0,y-t*scale);ymax=min(ch-fh,y+h-b*scale)
         if xmin<=xmax and ymin<=ymax:
             from app.composition_layouts import box
             px=min(xmax,max(xmin,x+w/2-(l+r)*scale/2));py=min(ymax,max(ymin,y+h/2-(t+b)*scale/2))

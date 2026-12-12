@@ -42,6 +42,14 @@ class ImageStart(RevisionRequest):
     element:Element
     parameters:SerializeAsAny[ImageParameters|QwenImageParameters|ImageData]
 
+    @field_validator('element',mode='plain',json_schema_input_type=Element)
+    @classmethod
+    def owning_canvas(cls,value,info):
+        from app.canvas import CanvasContext
+        deck=info.data.get('presentation')
+        canvas=CanvasContext.from_presentation(deck) if deck else CanvasContext.resolve()
+        return Element.model_validate(value.model_dump(mode='json') if isinstance(value,Element) else value,context={'canvas':canvas})
+
     @field_validator('parameters',mode='before')
     @classmethod
     def provider_parameters(cls,value):return parse_parameters(value)

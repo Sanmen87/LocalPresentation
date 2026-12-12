@@ -128,7 +128,8 @@ def choose(deck,slide,preferred,profile,image_loader=None,font_loader=None):
             if row['kind']!='text' or row['caption']:continue
             e=by_id[row['id']];ratio=max(row['scroll_height']/max(1,row['client_height']),row['scroll_width']/max(1,row['client_width']))
             if ratio<=1.01:continue
-            floor=16 if e.role in ('footer','eyebrow') else 32 if e.role=='title' else 22
+            from app.typography_policy import minimum_readable_size
+            floor=minimum_readable_size(e)
             size=max(floor,min(e.font_size-1,int(e.font_size/ratio**.55)))
             if size<e.font_size and not (e.protection and e.protection.style):e.font_size=size;changed=True
     if changed:measured=measure_candidates(deck,candidates,image_loader,font_loader)

@@ -18,9 +18,22 @@ def sha(value):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--case',choices=['telemetry','heldout'],required=True)
-    case=parser.parse_args().case
-    out=ROOT/'test-results/integration-stabilization'/('live-'+case);out.mkdir(parents=True,exist_ok=True)
+    parser.add_argument('--phase47',action='store_true');args=parser.parse_args();case=args.case
+    phase='4.7' if args.phase47 else '4.6.3'
+    out=ROOT/('test-results/shared-composition-core-v1' if args.phase47 else 'test-results/integration-stabilization')/('live-'+case);out.mkdir(parents=True,exist_ok=True)
     def write(name,value):(out/name).write_text(json.dumps(value,ensure_ascii=False,indent=2),encoding='utf-8')
+    if args.phase47:
+        from threading import Thread
+        def sample_container():
+            samples=[]
+            while True:
+                try:
+                    raw=subprocess.check_output(['docker','stats','--no-stream','--format','{{json .}}','prezentations-backend-1'],cwd=ROOT,timeout=10)
+                    samples.append({'unix':time.time(),'docker_stats':json.loads(raw),'host_available_bytes':psutil.virtual_memory().available})
+                except Exception as error:samples.append({'unix':time.time(),'error':str(error)[:300]})
+                write('container-samples.json',samples)
+                time.sleep(2)
+        Thread(target=sample_container,daemon=True).start()
     statepath=out/'state.json';state=json.loads(statepath.read_text(encoding='utf-8')) if statepath.exists() else {}
     def save():write('state.json',state)
     def snapshot(rid):
@@ -42,11 +55,14 @@ def main():
         if 'project_id' not in state:
             if case=='telemetry':
                 fixture=json.loads((ROOT/'backend/tests/fixtures/gemma_telemetry_failure.json').read_text(encoding='utf-8'))
-                brief=fixture['brief'];brief={**brief,'name':'QA Phase 4.6.3 telemetry','experimental_design':'legacy'}
+                brief=fixture['brief'];brief={**brief,'name':'QA Phase '+phase+' telemetry','experimental_design':'legacy'}
             else:
-                brief=dict(name='QA Phase 4.6.3 heldout',topic='Воспроизводимая сборка локального приложения: фиксация зависимостей, проверка SHA256 артефакта, изолированный пробный запуск, откат к проверенной версии. Четыре кратких инженерных слайда, до двух коротких пунктов на каждом. Объясни назначение проверок и их последовательность, без вымышленных показателей или результатов тестов.',audience='Инженеры локальной инфраструктуры',slide_count=4,context_tokens=16384,language='ru',style='midnight',include_images=False)
+                brief=dict(name='QA Phase '+phase+' heldout',topic='Воспроизводимая сборка локального приложения: фиксация зависимостей, проверка SHA256 артефакта, изолированный пробный запуск, откат к проверенной версии. Четыре кратких инженерных слайда, до двух коротких пунктов на каждом. Объясни назначение проверок и их последовательность, без вымышленных показателей или результатов тестов.',audience='Инженеры локальной инфраструктуры',slide_count=4,context_tokens=16384,language='ru',style='midnight',include_images=False)
+            if args.phase47 and case=='heldout':
+                brief['topic']='Как проверять учебные источники: найти первоисточник, сопоставить дату и контекст, отделить факт от мнения, сохранить ссылку для повторной проверки. Четыре кратких слайда, до двух коротких пунктов на каждом. Без вымышленных цитат, чисел и организаций.'
+                brief['audience']='Преподаватели и студенты'
             p=api('POST','/projects',json=brief);state['project_id']=p['id'];save()
-        pid=state['project_id'];p=api('GET','/projects/'+pid);assert p['brief']['name']=='QA Phase 4.6.3 '+case
+        pid=state['project_id'];p=api('GET','/projects/'+pid);assert p['brief']['name']=='QA Phase '+phase+' '+case
         if 'design_run' not in state:
             if case=='telemetry':
                 outline=json.loads((ROOT/'backend/tests/fixtures/gemma_telemetry_failure.json').read_text(encoding='utf-8'))['outline']
@@ -78,6 +94,9 @@ def main():
             if run['status'] not in ('running','queued','cancelled') or run['status']=='cancelled' and state.get('resumed'):break
             time.sleep(.15 if run['stage']=='experimental_design' else 1)
         final=snapshot(rid);write('design-run.json',final);assert run['status']=='completed',run
+        if args.phase47:
+            assert final['artifacts']['shared_composition_contract']['engine_revision']=='shared-measured-composition.v1'
+            assert all(r['shared_core']['version']=='shared-measured-composition.v1' for r in final['artifacts']['composition_report'])
         p=api('GET','/projects/'+pid);write('presentation-ir.json',p['presentation']);write('final-project.json',p)
         report=api('GET',f'/runs/{rid}/visual')['experimental_design_report'];write('editorial-report.json',report)
         if state.get('cancelled'):
