@@ -1,5 +1,19 @@
 # Implementation status
 
+## Composition-aware art direction · isolated research · 2026-12-13
+
+See [paired visual audit, findings, measurements and reproduction](research/COMPOSITION_AWARE_ART.md).
+Branch `experiment/composition-aware-art-v1` from `6a1d577`. Two eight-page
+native IR 1.20 decks use one authored art plan and the existing measured core.
+Four original JPEGs versus four selected Qwen XPU outputs from six local jobs.
+All 68 text regions matched pixel-for-pixel, four controls were identical,
+and 16 SQLite reloads reproduced the page pixels. Both exports recovered all
+approved text. Real Gemma reviewed 20 unique images. All five provider leases
+reported verified unload. 78 targeted tests passed with two warnings. Full
+regression and browser editor acceptance were outside this run. Low host RAM,
+unreliable Vision classifications and subject-count deviations remain open.
+No production registration, model, scheduler, renderer or main-branch change.
+
 ## Creative Visual Toolkit v1 · experimental worktree · 2026-12-13
 
 From ddbec52, offline only. See [visual review and reproduction](research/CREATIVE_VISUAL_TOOLKIT_REPORT.md).
