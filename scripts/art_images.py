@@ -35,8 +35,16 @@ async def run(runtime,revised,scenery):
     out = ROOT/('scenery' if scenery else 'revision' if revised else 'images')
     out.mkdir(exist_ok=True,parents=True)
     plan = study(revised,scenery)
+    write_json(out/'plan.json',plan.model_dump(mode='json'))
+    requests=[(n,plan.request(n,WIDE)) for n,page in enumerate(plan.pages,1)
+              if page.plate and (not revised or n==2) and (not scenery or n==6)]
+    await generate(runtime,out,requests)
+
+
+async def generate(runtime,out,requests):
+    check_idle()
     token = (runtime/'owner-token.txt').read_text().strip()
-    settings = Settings(data_dir=ROOT/'qwen-local',experimental_images=True,qwen_owner_token=token,
+    settings = Settings(data_dir=out.parent/'qwen-local',experimental_images=True,qwen_owner_token=token,
                         qwen_comfyui_url='http://127.0.0.1:8189')
     resources = ResourceManager()
     remote = ImageProviderRegistry(settings,resources).qwen
@@ -46,13 +54,10 @@ async def run(runtime,revised,scenery):
         raise RuntimeError('Unowned server')
     if not (await remote.discover())['workflows']:
         raise RuntimeError('Workflow unavailable')
-    write_json(out/'plan.json',plan.model_dump(mode='json'))
     try:
         async with resources.lease(remote,'field-notes-v1'):
-            for n,page in enumerate(plan.pages,1):
-                if not page.plate or revised and n!=2 or scenery and n!=6:
-                    continue
-                p = QwenImageParameters(**plan.request(n,WIDE))
+            for n,request in requests:
+                p = QwenImageParameters(**request)
                 adapter.authorize(p,settings)
                 log = out/f'{n}.json'
                 image = out/f'{n}.png'

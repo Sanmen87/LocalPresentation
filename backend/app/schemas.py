@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator, field_validator, ValidationInfo
 from app.canvas import CanvasSpec,CanvasContext,MAX_LOGICAL_SIZE,validate_element
+from app.adaptive_contracts import Professional
 from app.typography_contracts import TextStyle,TypographyProfile
 from app.art_contracts import ArtStyle,ArtObservation,GrammarSpec,IconId
 from app.director_contracts import DirectorLock, Family
@@ -718,6 +719,7 @@ class ColorVariant(Schema):
 
 
 class TemplateSpec(Schema):
+    professional: Professional | None = Field(default=None, exclude_if=lambda v:v is None)
     version: Literal['1.0', '2.0'] = '1.0'
     tokens: ThemeTokens | None = None
     variants: list[ColorVariant] = Field(default_factory=list, max_length=8)
@@ -732,6 +734,8 @@ class TemplateSpec(Schema):
 
     @model_validator(mode='after')
     def unique_variants(self):
+        if self.professional and (self.version!='2.0' or not self.tokens or self.style_profile):
+            raise ValueError('Professional requires typed v2 tokens without a competing reference profile')
         if len({v.id for v in self.variants}) != len(self.variants):
             raise ValueError('Color variant IDs must be unique')
         return self

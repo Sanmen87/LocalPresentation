@@ -1,0 +1,578 @@
+{
+  "version": "2.0",
+  "name": "Ателье · Тихая роскошь",
+  "description": "Альбом мастерской. Арочные проёмы, широкие поля, винный фон и тёплый металл.",
+  "category": "creative",
+  "spec": {
+    "professional": {
+      "version": "professional.v1",
+      "key": "atelier",
+      "concept": "Альбом мастерской. Арочные проёмы, широкие поля, винный фон и тёплый металл.",
+      "recipes": [
+        {
+          "role": "cover",
+          "layouts": [
+            "margin",
+            "poster"
+          ],
+          "motifs": [
+            "vault",
+            "none"
+          ],
+          "align": "right"
+        },
+        {
+          "role": "section",
+          "layouts": [
+            "poster",
+            "margin"
+          ],
+          "motifs": [
+            "eclipse",
+            "none"
+          ]
+        },
+        {
+          "role": "statement",
+          "layouts": [
+            "margin",
+            "poster"
+          ],
+          "motifs": [
+            "none",
+            "vault"
+          ],
+          "align": "right"
+        },
+        {
+          "role": "comparison",
+          "layouts": [
+            "columns",
+            "ledger"
+          ],
+          "treatments": [
+            "open",
+            "rail"
+          ],
+          "align": "center"
+        },
+        {
+          "role": "process",
+          "layouts": [
+            "columns",
+            "ledger"
+          ],
+          "motifs": [
+            "none",
+            "vault"
+          ],
+          "treatments": [
+            "open",
+            "index"
+          ]
+        },
+        {
+          "role": "groups",
+          "layouts": [
+            "columns",
+            "ledger"
+          ],
+          "treatments": [
+            "open",
+            "rail"
+          ]
+        },
+        {
+          "role": "metric",
+          "layouts": [
+            "margin",
+            "poster"
+          ],
+          "motifs": [
+            "none",
+            "gauge"
+          ],
+          "align": "right"
+        },
+        {
+          "role": "media",
+          "layouts": [
+            "margin",
+            "poster"
+          ],
+          "align": "right",
+          "placement": "framed",
+          "share": 0.42
+        },
+        {
+          "role": "closing",
+          "layouts": [
+            "poster",
+            "axis"
+          ],
+          "motifs": [
+            "eclipse",
+            "none"
+          ]
+        }
+      ],
+      "art": {
+        "medium": "fine art still life photograph",
+        "lighting": "soft window light",
+        "texture": "brushed brass, linen and walnut",
+        "angle": "eye level intimate crop",
+        "environment": "warm plaster wall",
+        "avoid": "labels, clutter, artificial glow",
+        "focus": 0.44,
+        "saturation": "muted",
+        "temperature": "warm",
+        "frame": "matte"
+      },
+      "hero": 1.04,
+      "opacity": 0.94,
+      "stroke": 3,
+      "licence": "original-native"
+    },
+    "version": "2.0",
+    "tokens": {
+      "colors": {
+        "background": "#301E26",
+        "surface": "#49333A",
+        "foreground": "#F8EADB",
+        "heading": "#FFF9F2",
+        "accent": "#F5C486",
+        "muted": "#EDD3B3",
+        "on_accent": "#301E26"
+      },
+      "typography": {
+        "body_font": "Trebuchet MS",
+        "display": 64,
+        "title": 46,
+        "body": 24,
+        "caption": 17,
+        "heading_line_height": 1.07,
+        "body_line_height": 1.24
+      },
+      "radius": 2,
+      "spacing": 46
+    },
+    "variants": [
+      {
+        "id": "inverse",
+        "name": "Обратная полярность",
+        "colors": {
+          "background": "#FFF8EE",
+          "surface": "#F5E6D3",
+          "foreground": "#39282C",
+          "heading": "#482538",
+          "accent": "#8A3B22",
+          "muted": "#704845",
+          "on_accent": "#FFFFFF"
+        }
+      }
+    ],
+    "theme": {
+      "name": "custom",
+      "background": "#301E26",
+      "foreground": "#F8EADB",
+      "accent": "#F5C486",
+      "surface": "#49333A",
+      "font": "Trebuchet MS"
+    },
+    "cover": {
+      "elements": [
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "c67f29dc-5ad3-55c9-b955-1417e9649487",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 64.0,
+            "y": 32.0,
+            "width": 1152.0,
+            "height": 2.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "b9f76295-bf46-5998-b3cd-05faa35933d6",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 48.0,
+            "y": 48.0,
+            "width": 1184.0,
+            "height": 2.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "6a8e41c7-7227-556b-bac9-031472d1ebc4",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 48.0,
+            "y": 650.0,
+            "width": 1184.0,
+            "height": 2.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "523d4906-bb74-51fe-9a6c-ac509101be3a",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 48.0,
+            "y": 48.0,
+            "width": 2.0,
+            "height": 604.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "63a4bc56-eae5-5e6d-9016-eba565b5ca29",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 1230.0,
+            "y": 48.0,
+            "width": 2.0,
+            "height": 604.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "title",
+          "element": {
+            "id": "058761fa-3810-5c59-ada6-ad47a3836c2a",
+            "kind": "text",
+            "role": "title",
+            "x": 80.0,
+            "y": 160.0,
+            "width": 1120.0,
+            "height": 232.0,
+            "z_index": 3,
+            "text": "Title",
+            "font_size": 52,
+            "color": "#22251F",
+            "fill": "#E5E3D8",
+            "weight": 700
+          },
+          "color_token": "heading",
+          "typography_role": "display"
+        },
+        {
+          "slot": "body",
+          "element": {
+            "id": "2badffc1-4ad6-55be-bf3a-f1e7e41ebd1a",
+            "kind": "text",
+            "x": 80.0,
+            "y": 448.0,
+            "width": 1120.0,
+            "height": 192.0,
+            "z_index": 3,
+            "text": "Text",
+            "font_size": 26,
+            "color": "#3B3D35",
+            "fill": "#E5E3D8"
+          },
+          "color_token": "foreground",
+          "typography_role": "body"
+        },
+        {
+          "slot": "page",
+          "element": {
+            "id": "6cfdd7ee-2e9d-594e-ad46-fad75d99011d",
+            "kind": "text",
+            "role": "footer",
+            "x": 1104.0,
+            "y": 668.0,
+            "width": 112.0,
+            "height": 24.0,
+            "z_index": 3,
+            "text": "01 / 03",
+            "font_size": 16,
+            "text_align": "right",
+            "color": "#828477",
+            "fill": "#E5E3D8"
+          },
+          "color_token": "muted",
+          "typography_role": "caption"
+        }
+      ]
+    },
+    "content": {
+      "elements": [
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "b05f8b14-9f39-5c04-95af-d22f522b0486",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 64.0,
+            "y": 32.0,
+            "width": 1152.0,
+            "height": 2.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "title",
+          "element": {
+            "id": "10bdbf53-9183-5567-abbe-174df5cb5bc9",
+            "kind": "text",
+            "role": "title",
+            "x": 64.0,
+            "y": 68.0,
+            "width": 1120.0,
+            "height": 142.0,
+            "z_index": 3,
+            "text": "Title",
+            "font_size": 40,
+            "color": "#22251F",
+            "fill": "#E5E3D8",
+            "weight": 700
+          },
+          "color_token": "heading",
+          "typography_role": "title"
+        },
+        {
+          "slot": "body",
+          "element": {
+            "id": "7f10b75d-47c4-5a64-82e3-1f33538ac412",
+            "kind": "text",
+            "x": 64.0,
+            "y": 264.0,
+            "width": 860.0,
+            "height": 340.0,
+            "z_index": 3,
+            "text": "Text",
+            "color": "#3B3D35",
+            "fill": "#E5E3D8"
+          },
+          "color_token": "foreground",
+          "typography_role": "body"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "bd8d512c-8c5a-5463-81b5-879403f78b91",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 1048.0,
+            "y": 264.0,
+            "width": 168.0,
+            "height": 340.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#E5E3D8",
+            "radius": 16
+          },
+          "fill_token": "surface"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "25b2a2c2-220d-501b-95ee-9a8925a7bb6f",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 1096.0,
+            "y": 312.0,
+            "width": 72.0,
+            "height": 244.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#806346",
+            "radius": 8
+          },
+          "fill_token": "accent"
+        },
+        {
+          "slot": "page",
+          "element": {
+            "id": "b8a71d51-81c5-54e3-a6c5-407a1a953c68",
+            "kind": "text",
+            "role": "footer",
+            "x": 1104.0,
+            "y": 668.0,
+            "width": 112.0,
+            "height": 24.0,
+            "z_index": 3,
+            "text": "01 / 03",
+            "font_size": 16,
+            "text_align": "right",
+            "color": "#828477",
+            "fill": "#E5E3D8"
+          },
+          "color_token": "muted",
+          "typography_role": "caption"
+        }
+      ]
+    },
+    "closing": {
+      "elements": [
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "07566916-459e-59e6-a8fb-b18a20d15beb",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 64.0,
+            "y": 32.0,
+            "width": 1152.0,
+            "height": 2.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "4a72ab80-abda-5f30-a774-d43f7197de11",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 48.0,
+            "y": 48.0,
+            "width": 1184.0,
+            "height": 2.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "bedf0286-9eeb-5d13-8839-1e2f4630487c",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 48.0,
+            "y": 650.0,
+            "width": 1184.0,
+            "height": 2.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "9e9f7595-2e17-5c8d-9b04-d8256db3826f",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 48.0,
+            "y": 48.0,
+            "width": 2.0,
+            "height": 604.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "decoration",
+          "element": {
+            "id": "aecbc0ed-f553-5242-9345-49fccf2ef92b",
+            "kind": "shape",
+            "role": "decoration",
+            "x": 1230.0,
+            "y": 48.0,
+            "width": 2.0,
+            "height": 604.0,
+            "z_index": 0,
+            "color": "#3B3D35",
+            "fill": "#828477"
+          },
+          "fill_token": "muted"
+        },
+        {
+          "slot": "title",
+          "element": {
+            "id": "037eafd7-466c-5272-9794-ae1785947cdb",
+            "kind": "text",
+            "role": "title",
+            "x": 80.0,
+            "y": 160.0,
+            "width": 1120.0,
+            "height": 232.0,
+            "z_index": 3,
+            "text": "Title",
+            "font_size": 52,
+            "color": "#22251F",
+            "fill": "#E5E3D8",
+            "weight": 700
+          },
+          "color_token": "heading",
+          "typography_role": "display"
+        },
+        {
+          "slot": "body",
+          "element": {
+            "id": "4c89b116-4120-51cb-8fbc-c2cae8e38825",
+            "kind": "text",
+            "x": 80.0,
+            "y": 448.0,
+            "width": 1120.0,
+            "height": 192.0,
+            "z_index": 3,
+            "text": "Text",
+            "font_size": 26,
+            "color": "#3B3D35",
+            "fill": "#E5E3D8"
+          },
+          "color_token": "foreground",
+          "typography_role": "body"
+        },
+        {
+          "slot": "page",
+          "element": {
+            "id": "0f5b720f-c715-568f-9064-369bfdddcf17",
+            "kind": "text",
+            "role": "footer",
+            "x": 1104.0,
+            "y": 668.0,
+            "width": 112.0,
+            "height": 24.0,
+            "z_index": 3,
+            "text": "01 / 03",
+            "font_size": 16,
+            "text_align": "right",
+            "color": "#828477",
+            "fill": "#E5E3D8"
+          },
+          "color_token": "muted",
+          "typography_role": "caption"
+        }
+      ]
+    }
+  }
+}

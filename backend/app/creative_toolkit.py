@@ -296,12 +296,12 @@ class CreativeStrategy(DeclarativeStrategy):
         return super().adapt(context,candidate,runtime,custom)
 
 
-def render_intent(deck, intent, images=None, fonts=None, position=0):
+def render_intent(deck, intent, images=None, fonts=None, position=0, *, direction=None):
     source = deck.slides[position]
     canvas = CanvasContext.from_presentation(deck)
     if canvas.legacy:
         raise ValueError('Explicit CanvasSpec required')
-    plan,layers = arrange(intent,source,canvas)
+    plan,layers = direction.arrange(intent,source,canvas) if direction else arrange(intent,source,canvas)
     compiled = compile_plan(deck,source,plan)
     originals = {e.id:e for e in source.elements}
     for e in compiled.slide.elements:
@@ -319,11 +319,14 @@ def render_intent(deck, intent, images=None, fonts=None, position=0):
                 e.color = deck.theme.accent
             if (intent.topology in ('band','satellites','stack','gallery') or e.group_id and source.semantic_kind=='process') and e.role!='footer':
                 e.text_align = 'center'
+    if direction:
+        direction.paint(compiled.slide)
     compiled.deck.schema_version = '1.20'
     draft = Presentation.model_validate_json(compiled.deck.model_dump_json())
     context = build_context(draft,draft.slides[position],policy=page_policy(canvas),
                             image_loader=images,font_loader=fonts,position=position)
-    selected,report = compose(context,CreativeStrategy(compiled,plan,intent))
+    strategy = direction.strategy(compiled,plan,intent) if direction else CreativeStrategy(compiled,plan,intent)
+    selected,report = compose(context,strategy)
     # Compare against pre-compile IDs as well as the compiled draft checked in core.
     old = {e.id for e in source.elements}
     filtered = selected.model_copy(update={'elements':[e for e in selected.elements if e.id in old]})

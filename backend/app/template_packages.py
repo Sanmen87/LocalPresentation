@@ -5,7 +5,7 @@ import json
 from typing import Literal
 from uuid import UUID, uuid4
 
-from pydantic import Field
+from pydantic import Field,model_validator
 from sqlalchemy import func, select
 
 from app.assets import AssetError
@@ -28,12 +28,31 @@ class PackageFont(Schema):
 
 class TemplatePackage(Schema):
     format: Literal['lps-template']='lps-template'
-    version: Literal['1.0']='1.0'
+    version: Literal['1.0','2.0']='1.0'
     name: ShortText
     description: str=Field(default='',max_length=1000)
     category: TemplateCategory='personal'
     spec: TemplateSpec
     fonts: list[PackageFont]=Field(default_factory=list,max_length=32)
+
+    @model_validator(mode='after')
+    def generation(self):
+        if bool(self.spec.professional)!=(self.version=='2.0'):
+            raise ValueError('Package generation and professional contract disagree')
+        if self.spec.professional:
+            from app.design_system import contrast
+            if self.fonts or font_ids(self.spec) or self.spec.design_prompt:
+                raise ValueError('Professional packages use installed fonts and closed design recipes only')
+            for c in [self.spec.tokens.colors,*(v.colors for v in self.spec.variants)]:
+                if any(contrast(getattr(c,key),bg)<4.5 for key in ('heading','foreground','accent','muted')
+                       for bg in (c.background,c.surface)) or contrast(c.accent,c.on_accent)<4.5:
+                    raise ValueError('Insufficient professional palette contrast')
+            for layout in all_layouts(self.spec).values():
+                for block in layout.elements:
+                    e=block.element
+                    if e.asset_id or e.ai or e.image_media or e.image_generation or e.protection:
+                        raise ValueError('Project state is forbidden in portable recipes')
+        return self
 
 
 def export_package(store,session,template_id):
@@ -47,7 +66,7 @@ def export_package(store,session,template_id):
         except OSError as error:raise AssetError('Файл шрифта шаблона не найден') from error
         if len(data)!=metadata['byte_size'] or hashlib.sha256(data).hexdigest()!=metadata['sha256']:raise AssetError('Шрифт шаблона повреждён')
         fonts.append(PackageFont(id=fid,name=metadata['name'],sha256=metadata['sha256'],data=base64.b64encode(data).decode()))
-    result=TemplatePackage(name=row.name,description=row.description,category=row.category,spec=spec,fonts=fonts)
+    result=TemplatePackage(version='2.0' if spec.professional else '1.0',name=row.name,description=row.description,category=row.category,spec=spec,fonts=fonts)
     if len(result.model_dump_json().encode())>MAX_PACKAGE:raise AssetError('Переносимый шаблон превышает 8 МиБ вместе со шрифтами')
     return result
 

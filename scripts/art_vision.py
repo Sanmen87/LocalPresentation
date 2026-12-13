@@ -31,7 +31,7 @@ class Critique(BaseModel):
     risk: str = Field(max_length=220)
 
 
-async def run(groups):
+async def run(groups,count=8):
     from art_images import check_idle
     check_idle()
     with socket.socket() as sock:
@@ -49,7 +49,7 @@ async def run(groups):
     output.mkdir(exist_ok=True)
     async with manager.lease(provider,'art-vision-v1'):
         for group in groups:
-            for n in range(1,9):
+            for n in range(1,count+1):
                 src = ROOT/group/f'{n}.png'
                 buf = io.BytesIO()
                 Image.open(src).convert('RGB').save(buf,'JPEG',quality=89)

@@ -104,13 +104,19 @@ def install(app, store, settings, get_project, editable):
         with store.session() as session: return run_data(session.get(Run, run_id))
 
     @app.post('/api/templates/{template_id}/preview')
-    async def preview(template_id: UUID, update: TemplatePreviewRequest):
+    async def preview(template_id: UUID, update: TemplatePreviewRequest, compact: bool=False):
         with store.session() as session:
             row = session.get(DesignTemplate, str(template_id))
             if row is None: raise KeyError('Template not found')
             spec = template_spec(row); applied = AppliedTemplate(template_id=template_id, name=row.name, spec=spec)
         choices = {**update.design.model_dump(mode='json'), 'style': 'template', 'template_id': str(template_id), 'layout_choices': {}}
         brief = Brief(name='Знакомство с идеей', topic='Демонстрационное содержимое шаблона', **choices)
+        if spec.professional:
+            from app.adaptive_pipeline import preview as measured_preview
+            try:
+                return await asyncio.to_thread(measured_preview,spec.model_dump_json(),brief.model_dump_json(),compact)
+            except ValueError as error:
+                raise AssetError(str(error)) from error
         # Explicit samples demonstrate several real available layouts.
         brief.layout_choices = {i: name for i, name in ((2, 'cards'), (3, 'split_media'), (4, 'statement')) if name in all_layouts(spec)}
         try: return compose_template(str(uuid4()), brief, preview_outline(), 'mock' if spec.source_provider == 'mock' else 'manual', 'authored-preview', applied).model_dump(mode='json')
@@ -156,6 +162,8 @@ def install(app, store, settings, get_project, editable):
             # Restyling does not import template font files: existing uploaded fonts
             # stay owned by this project, and font pairs use built-in families.
             spec = template_spec(row)
+            if spec.professional:
+                raise Conflict('Professional применяется только при первоначальном оформлении')
             spec.theme.font_asset_id = None
             try: result = restyle(update.presentation, spec, update.design)
             except ValueError as error: raise AssetError(str(error)) from error

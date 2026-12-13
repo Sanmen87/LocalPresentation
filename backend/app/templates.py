@@ -32,23 +32,26 @@ def template_spec(row):
 
 
 def supports_images(spec):
+    if spec.professional:return True
     return any(b.slot == 'image' for b in spec.layouts.get('split_media', spec.content).elements) if spec.version == '2.0' else all(any(b.slot == 'image' for b in layout.elements) for layout in (spec.cover, spec.content, spec.closing))
 
 
 def summary(row):
     spec = template_spec(row)
-    preview_style = effective_style(spec.cover, spec.theme)
+    preview_style = spec.theme.background_style if spec.professional else effective_style(spec.cover, spec.theme)
+    pro = spec.professional
     tint_style = next((style for layout in (spec.cover, spec.content, spec.closing)
                        if (style := effective_style(layout, spec.theme)) and (style.layers or style.pattern)), None)
     return {"id": row.id, "name": row.name, "description": row.description, "revision": row.revision,
             **{key: value for key, value in catalog_metadata().get(row.builtin_key, {'catalog_collection': 'personal', 'catalog_order': 200}).items() if key != 'category'},
             "created_at": row.created_at, "category": row.category, "builtin_key": row.builtin_key,
             "theme": spec.theme.model_dump(mode="json"), "font_count": len(row.fonts),
-            "tint_color": tint_color(tint_style),
+            "tint_color": None if pro else tint_color(tint_style),
             "supports_images": supports_images(spec),
+            **({'professional':pro.model_dump(mode='json')} if pro else {}),
             'version': spec.version, 'variants': [v.model_dump(mode='json') for v in spec.variants],
             'layouts': list(all_layouts(spec)), 'tokens': spec.tokens.model_dump(mode='json') if spec.tokens else None,
-            "source_provider": spec.source_provider, "preview_background": spec.cover.background or spec.theme.background,
+            "source_provider": spec.source_provider, "preview_background": spec.theme.background if pro else spec.cover.background or spec.theme.background,
             "preview_style": preview_style.model_dump(mode="json") if preview_style is not None else None}
 
 

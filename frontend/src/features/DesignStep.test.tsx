@@ -9,6 +9,18 @@ vi.mock('./TemplatePreview', () => ({ TemplatePreview: ({ compact }: { compact?:
 const row: DesignTemplate = { id: 'template-1', name: 'Teaching template', description: '', category: 'education', revision: 1, created_at: '', font_count: 0, supports_images: true, source_provider: 'manual',
   theme: { name: 'custom', background: '#FFFFFF', foreground: '#000000', accent: '#338855', surface: '#EEEEEE', font: 'Arial' }, variants: [{ id: 'forest', name: 'Forest', colors: { background: '#FFFFFF', surface: '#EEEEEE', foreground: '#000000', heading: '#000000', accent: '#338855', muted: '#444444', on_accent: '#FFFFFF' } }] }
 afterEach(cleanup)
+it('returns from Professional to the entire gallery in one click', () => {
+  useStudio.setState({ language: 'en' })
+  const pro = { ...row, id: 'phase', name: 'Phase', professional: { key: 'phase' } } as DesignTemplate
+  render(<DesignPicker value={{ style: 'editorial', include_images: false }} disabled={false}
+    onChange={vi.fn()} templates={[row, pro]} onError={vi.fn()}/>)
+  const all = screen.getByRole('button', { name: 'All topics' })
+  fireEvent.click(screen.getByRole('button', { name: 'Professional' }))
+  expect(all).toHaveAttribute('aria-pressed', 'false')
+  expect(screen.getAllByTestId('small-preview')).toHaveLength(1)
+  fireEvent.click(all)
+  expect(screen.getAllByTestId('small-preview')).toHaveLength(5)
+})
 function show(disabled = false) {
   const changed = vi.fn(); useStudio.setState({ language: 'en' })
   function Harness() {

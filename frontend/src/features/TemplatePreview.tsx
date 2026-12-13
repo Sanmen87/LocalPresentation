@@ -8,7 +8,7 @@ import type { DesignSelection, Presentation } from '../types'
 
 export function TemplatePreview({ id, preset, compact = false, selection = {} as DesignSelection }: { id?: string; preset?: 'editorial' | 'midnight' | 'botanical'; compact?: boolean; selection?: DesignSelection }) {
   const w = useWorkflowText(); const [index, setIndex] = useState(0)
-  const query = useQuery({ queryKey: ['template-preview', id || preset, selection], queryFn: () => api<Presentation>(preset ? `/design-presets/${preset}/preview` : `/templates/${id}/preview`, 'POST', { design: { ...selection, style: preset || 'template', template_id: preset ? null : id } }), staleTime: 60000, enabled: !!(id || preset) })
+  const query = useQuery({ queryKey: ['template-preview', id || preset, selection, compact], queryFn: () => api<Presentation>(preset ? `/design-presets/${preset}/preview` : `/templates/${id}/preview${compact?'?compact=true':''}`, 'POST', { design: { ...selection, style: preset || 'template', template_id: preset ? null : id } }), staleTime: 60000, enabled: !!(id || preset) })
   const ids = [...new Set([query.data?.theme.font_asset_id, ...(query.data?.slides.flatMap(s => s.elements.map(e => e.font_asset_id)) || [])].filter((v): v is string => !!v))].sort().join(',')
   const [fontError, setFontError] = useState('')
   useEffect(() => {

@@ -147,7 +147,21 @@ class Pipeline:
             if workflow != 'text' and project.brief.get("style") == "template":
                 if project.template_snapshot is None:
                     raise Conflict("Choose a saved template before generation")
-                run.artifacts = {**(run.artifacts or {}), "template": AppliedTemplate.model_validate(project.template_snapshot).model_dump(mode="json")}
+                applied=AppliedTemplate.model_validate(project.template_snapshot)
+                run.artifacts = {**(run.artifacts or {}), "template": applied.model_dump(mode="json")}
+                if applied.spec.professional:
+                    from app.adaptive_pipeline import implementation
+                    from app.composition_checkpoints import run_contract
+                    if workflow!='design' or project.presentation:
+                        raise Conflict('Professional доступен при первом оформлении утверждённого текста')
+                    if (run.artifacts.get('style_profile') or resolved_brief.layout_choices or resolved_brief.template_tint
+                            or any(getattr(resolved_brief,k)!='legacy' for k in ('composition_engine','typography_engine',
+                                'art_direction_engine','experimental_design','deck_director'))):
+                        raise Conflict('Professional требует собственных рецептов без стороннего профиля и ручных макетов')
+                    run.artifacts.pop('visual_version',None)
+                    run.artifacts.update(professional_version=applied.spec.professional.version,professional_sha=implementation(),
+                                         shared_composition_contract=run_contract())
+                    run.stage='compose'
             session.add(run)
             session.flush()
             run_id = run.id
@@ -262,6 +276,8 @@ class Pipeline:
                 stages=(('outline',) if workflow!='design' else ())+(('visual',) if artifacts.get('visual_version') else ())+('compose',)
                 if artifacts.get('experimental_design_version'):stages+=('experimental_design',)
                 stages+=('qa','render')
+            if artifacts.get('professional_version'):
+                stages=('compose','qa','render')
             if workflow != 'design' and artifacts.get('planning_version'): stages = ('plan', *stages)
             for stage_index, stage in enumerate(stages):
                 await asyncio.sleep(0)
@@ -409,6 +425,13 @@ class Pipeline:
                             context_length, output_tokens, self.settings.inference_timeout,
                             spec_type=ArtisticCompositionSpec if artifacts.get('art_direction_version') else AdaptiveCompositionSpec if artifacts.get('typography_version') else CompositionSpec,typography_context=artifacts.get('typography_policy'),art_context=artifacts.get('art_slide_profiles'),deck_context=artifacts.get('deck_visual'))
                     artifacts.pop('composition_partial', None)
+                elif stage=='compose' and artifacts.get('professional_version'):
+                    from app.adaptive_pipeline import compose_professional
+                    def professional_progress(done,total):
+                        self.update(run_id,artifacts=dict(artifacts),progress=int((stage_index+done/total)*100/len(stages)))
+                    deck=await compose_professional(self.store,project_id,brief,artifacts,self.resources,provider,run_id,
+                        run_created_at,self.settings.inference_timeout,checkpoint,professional_progress)
+                    artifact=deck.model_dump(mode='json')
                 elif stage == 'compose' and artifacts.get('canvas_geometry_version'):
                     from app.page_pipeline import compose_pages
                     outline=Outline.model_validate(artifacts['outline'])
@@ -650,10 +673,12 @@ class Pipeline:
                     images, fonts = AssetStore(self.store).loader(project_id), FontStore(self.store).loader(project_id)
                     partial = artifacts.get('qa_partial', {})
                     if not partial:
-                        if artifacts.get('canvas_geometry_version') or artifacts.get('composition_version') in ('2.0','2.1','2.2'):
+                        if artifacts.get('professional_version') or artifacts.get('canvas_geometry_version') or artifacts.get('composition_version') in ('2.0','2.1','2.2'):
                             from app.renderers.engine import inspect_layout
                             adjustments=[]
                             overflows=await asyncio.to_thread(inspect_layout,deck,images,fonts)
+                            if artifacts.get('professional_version') and overflows:
+                                raise ValueError('Professional export overflow')
                         else:
                             deck, adjustments, overflows = await asyncio.to_thread(fit_scene_text, deck, images, fonts)
                         partial = {'adjustments': adjustments, 'overflows': overflows, 'slides': []}
@@ -670,7 +695,8 @@ class Pipeline:
                                 with Image.open(BytesIO(png)) as image:
                                     output = BytesIO(); image.convert('RGB').save(output, format='JPEG', quality=85)
                                 data = output.getvalue()
-                                payload = {'approved_slide': artifacts['outline']['slides'][index], 'scene': artifacts['visual'][index]}
+                                scene=artifacts['professional_pages'][index]['actual'] if artifacts.get('professional_version') else artifacts['visual'][index]
+                                payload = {'approved_slide': artifacts['outline']['slides'][index], 'scene': scene}
                                 if artifacts.get('visual_version')==3:
                                     from app.design_system import DesignProfile,profile_guidance
                                     payload.update(design_context=profile_guidance(DesignProfile.model_validate(artifacts['design_profile'])),

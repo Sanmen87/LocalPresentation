@@ -1,5 +1,33 @@
 # Implementation status
 
+## Adaptive Templates 2.0 · experimental worktree · 2026-12-13
+
+Branch `experiment/adaptive-templates-v2` from `027d0c3`.
+[Audit of 40 families](research/ADAPTIVE_V2_AUDIT.md) ·
+[Authoring guide and schema](ADAPTIVE_TEMPLATE_AUTHORING_GUIDE.md) ·
+[Visual review, performance, limitations and reproduction](research/ADAPTIVE_V2_ACCEPTANCE.md).
+
+Five opt-in Professional families use the existing template library, frozen
+snapshots, Creative/Rich operators and measured native IR 1.20. Use a new
+standard landscape project after text approval. Existing presentations,
+A4 and redesign stay outside this pilot. The UI offers an authored pass or
+a bounded local model choice. Web image creation remains manual.
+
+Three real Gemma plans and 15 Vision reviews were recorded. Vision did
+not modify the pages. Three sequential research-only Qwen trials confirmed
+release, only the last satisfied both subject count and lettering criteria.
+The original 120-page catalog, 90 double-rendered component cases, 95
+verified comparison pages including C/D duplicates, five separate dense
+examples and three browser runs are documented in the review. Some editorial
+comparisons still work better in Legacy. No production default, model,
+scheduler or user project was changed.
+
+Final backend suite passed 519 tests in 671.27 s with 13 warnings.
+Frontend passed 73 tests across 26 files. The build passed with a chunk
+size warning. The final browser run checked the gallery filter, saved
+edit, reload and text on all five PDF pages. LM Studio was empty after
+the verified unload.
+
 ## Composition-aware art direction · isolated research · 2026-12-13
 
 See [paired visual audit, findings, measurements and reproduction](research/COMPOSITION_AWARE_ART.md).

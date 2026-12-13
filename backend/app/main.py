@@ -183,6 +183,16 @@ def create_app(settings: Settings | None = None):
     async def portable_template(template_id: UUID):
         with store.session() as session:return export_package(store,session,template_id).model_dump(mode='json')
 
+    @app.post('/api/templates/professional')
+    async def install_professional():
+        from app.professional_collection import collection
+        packages=await asyncio.to_thread(collection)
+        with store.session.begin() as session:
+            installed={r.spec['professional']['key'] for r in session.scalars(select(DesignTemplate)) if r.spec.get('professional')}
+            added=[import_package(store,session,p,validate_package(p)) for p in packages if p.spec.professional.key not in installed]
+        templates.mirror()
+        return added
+
     @app.post('/api/templates/import',status_code=201)
     async def import_portable_template(package: TemplatePackage):
         normalized=await asyncio.to_thread(validate_package,package)
